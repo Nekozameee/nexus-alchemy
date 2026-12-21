@@ -90,11 +90,11 @@
     <main class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
       <!-- 左カラム：合成 / 分解ワークベンチ -->
-      <section class="lg:col-span-5 glass rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
-        <div class="flex items-start justify-between gap-2">
+     <div class="flex items-start justify-between gap-2">
           <div>
             <h2 id="bench-title" class="text-base font-extrabold text-white">🔮 直感錬金台</h2>
             <p id="bench-desc" class="text-xs text-slate-400 mt-0.5">2つの要素を組み合わせて新しいものを生み出そう。</p>
+          </div> <!-- ← この </div> を1行追加する！ -->
           <!-- 化学モード用：合成/分解/原子切替 -->
           <div id="chem-action-toggle" class="hidden bg-slate-900/80 p-1 rounded-xl border border-slate-700/60 flex text-xs font-bold shrink-0">
             <button id="chem-sub-synth" type="button" class="px-2.5 py-1 rounded-lg bg-sky-500/30 text-sky-200 transition">合成</button>
