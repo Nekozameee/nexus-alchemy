@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nexus Alchemy｜直感×化学×英語 プロトタイプ</title>
+  <title>Nexus Alchemy｜直感×化学×英語</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter -->
@@ -32,10 +32,6 @@
     .pop-in {
       animation: popIn 0.22s ease-out;
     }
-    .slot-active {
-      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.45);
-    }
-    /* スクロールバー調整 */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
   </style>
@@ -51,13 +47,13 @@
         </div>
         <div>
           <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">Nexus Alchemy</h1>
-          <p class="text-xs text-slate-400">直感・化学・英語を行き来して「つながり」で世界を創るプロトタイプ</p>
+          <p class="text-xs text-slate-400">直感・化学・英語を行き来して「つながり」で世界を創る</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
         <div class="px-3 py-1.5 rounded-xl bg-slate-900/70 border border-slate-700/60 text-xs font-semibold text-slate-300">
-          発見: <span id="progress-count" class="text-white font-bold">4</span> / <span id="total-count">16</span>
+          発見: <span id="progress-count" class="text-white font-bold">4</span> / <span id="total-count">27</span>
         </div>
         <button id="open-map-btn" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-indigo-200 text-xs font-bold transition">
           🕸 全体マップ
@@ -68,7 +64,7 @@
       </div>
     </header>
 
-    <!-- モード切替タブ -->
+    <!-- モード切替タブ（化学・言語は発見すると表示） -->
     <nav class="flex flex-wrap gap-2">
       <button id="tab-intuitive" data-mode="intuitive" type="button"
         class="mode-tab flex-1 min-w-[110px] px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center justify-center gap-1.5 bg-amber-500/20 border-amber-400/60 text-amber-200 shadow-lg">
@@ -77,12 +73,12 @@
 
       <button id="tab-chem" data-mode="chem" type="button"
         class="mode-tab hidden flex-1 min-w-[110px] px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center justify-center gap-1.5 bg-slate-900/60 border-slate-700/70 text-slate-400 pop-in">
-        <span>🧪</span><span id="chem-tab-label">化学モード</span>
+        <span>🧪</span><span>化学モード</span>
       </button>
 
       <button id="tab-lang" data-mode="lang" type="button"
         class="mode-tab hidden flex-1 min-w-[110px] px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center justify-center gap-1.5 bg-slate-900/60 border-slate-700/70 text-slate-400 pop-in">
-        <span>🔤</span><span id="lang-tab-label">言語モード</span>
+        <span>🔤</span><span>言語モード</span>
       </button>
     </nav>
 
@@ -90,13 +86,15 @@
     <main class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
       <!-- 左カラム：合成 / 分解ワークベンチ -->
-     <div class="flex items-start justify-between gap-2">
+      <section class="lg:col-span-5 glass rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+        <!-- タイトル行 -->
+        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
           <div>
             <h2 id="bench-title" class="text-base font-extrabold text-white">🔮 直感錬金台</h2>
-            <p id="bench-desc" class="text-xs text-slate-400 mt-0.5">2つの要素を組み合わせて新しいものを生み出そう。</p>
-          </div> <!-- ← この </div> を1行追加する！ -->
+            <p id="bench-desc" class="text-xs text-slate-400 mt-0.5">2つの要素を混ぜて新しいモノを生み出そう。</p>
+          </div>
           <!-- 化学モード用：合成/分解/原子切替 -->
-          <div id="chem-action-toggle" class="hidden bg-slate-900/80 p-1 rounded-xl border border-slate-700/60 flex text-xs font-bold shrink-0">
+          <div id="chem-action-toggle" class="hidden bg-slate-900/80 p-1 rounded-xl border border-slate-700/60 flex text-xs font-bold shrink-0 self-start">
             <button id="chem-sub-synth" type="button" class="px-2.5 py-1 rounded-lg bg-sky-500/30 text-sky-200 transition">合成</button>
             <button id="chem-sub-decomp" type="button" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition">分解</button>
             <button id="chem-sub-atom" type="button" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition">原子</button>
@@ -104,18 +102,18 @@
         </div>
 
         <!-- スロット表示エリア -->
-        <div id="slots-container" class="flex items-center justify-center gap-2 sm:gap-3 py-2">
+        <div id="slots-container" class="flex items-center justify-center gap-2 sm:gap-3 py-2 flex-wrap">
           <!-- JSで動的描画 -->
         </div>
 
         <!-- アクションボタン -->
         <div class="flex gap-2">
           <button id="execute-btn" type="button"
-            class="flex-1 py-3 px-4 rounded-xl font-extrabold text-sm text-white bg-gradient-to-r from-amber-500 via-sky-500 to-emerald-500 hover:opacity-95 active:scale-[0.98] transition shadow-lg">
+            class="flex-1 py-3 px-4 rounded-xl font-extrabold text-sm text-white bg-gradient-to-r from-amber-500 via-sky-500 to-emerald-500 hover:opacity-95 active:scale-[0.98] transition shadow-lg whitespace-nowrap">
             ✨ 錬成する！
           </button>
           <button id="clear-btn" type="button"
-            class="py-3 px-4 rounded-xl font-bold text-xs text-slate-200 bg-slate-800/80 hover:bg-slate-700/80 border border-slate-600/50 transition">
+            class="py-3 px-4 rounded-xl font-bold text-xs text-slate-200 bg-slate-800/80 hover:bg-slate-700/80 border border-slate-600/50 transition whitespace-nowrap">
             クリア
           </button>
         </div>
@@ -128,7 +126,7 @@
 
         <!-- 結果 / ステータスメッセージカード -->
         <div id="result-card" class="rounded-xl bg-slate-900/75 border border-slate-700/60 p-3.5 text-xs text-slate-300 leading-relaxed min-h-[76px] flex flex-col justify-center gap-2">
-          <p>まずは <strong>火 ＋ 水</strong> や <strong>火 ＋ 土</strong> を試してみよう！</p>
+          <p>まずは <strong>火 ＋ 水</strong> や <strong>水 ＋ 土</strong> を試してみよう！</p>
         </div>
 
         <!-- 元素周期表パネル（「元素周期表」を発見すると化学モードで表示） -->
@@ -145,11 +143,9 @@
 
       <!-- 右カラム：所持リスト（要素の選択画面） -->
       <section class="lg:col-span-7 glass rounded-2xl p-4 sm:p-5 shadow-xl space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <h2 class="text-base font-extrabold text-white">🎒 所持している要素</h2>
-            <p class="text-xs text-slate-400">タップしてスロットに入れよう。下のバーは「全錬成ルートの何％を見つけたか」を表します。</p>
-          </div>
+        <div>
+          <h2 class="text-base font-extrabold text-white">🎒 所持している要素</h2>
+          <p class="text-xs text-slate-400 mt-0.5">タップしてスロットに入れよう。下のバーは「全錬成ルートの何％を見つけたか」を表します。</p>
         </div>
         <div id="inventory-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
           <!-- JSで動的描画 -->
@@ -176,69 +172,65 @@
   </div>
 
   <script>
-    /**
-     * =========================================================
-     * 1. データ構造（nodes / recipes / bridges）
-     * =========================================================
-     */
+    // =========================================================
+    // 1. データ定義（nodes / recipes / bridges）
+    // =========================================================
     const NODES = {
       // --- 直感モード（モノ・自然） ---
-      fire:      { id: "fire",      label: "火",       emoji: "🔥", domain: "intuitive", desc: "熱と光のエネルギー。" },
-      water:     { id: "water",     label: "水",       emoji: "💧", domain: "intuitive", desc: "すべての生命と化学の出発点。化学モードで分解できる。" },
-      earth:     { id: "earth",     label: "土",       emoji: "🟫", domain: "intuitive", desc: "鉱物や砂をふくむ大地。" },
-      air:       { id: "air",       label: "空気",     emoji: "🌬️", domain: "intuitive", desc: "地球をつつむ気体。" },
-      steam:     { id: "steam",     label: "水蒸気",   emoji: "💨", domain: "intuitive", desc: "水が熱せられて気体になった姿。" },
-      hot_water: { id: "hot_water", label: "お湯",     emoji: "♨️", domain: "intuitive", desc: "温められた水。火＋水の別ルート結果。" },
-      sand:      { id: "sand",      label: "砂",       emoji: "🏜️", domain: "intuitive", desc: "細かく砕けた岩石。ガラスの材料。" },
-      glass:     { id: "glass",     label: "ガラス",   emoji: "🪟", domain: "intuitive", desc: "砂を高温で溶かした透明な物質。レンズや望遠鏡の材料。" },
-      telescope: { id: "telescope", label: "望遠鏡",   emoji: "🔭", domain: "intuitive", desc: "遠くの星や景色を拡大して見る道具。" },
+      fire:      { id: "fire",      label: "火",           emoji: "🔥", domain: "intuitive", desc: "熱と光のエネルギー。" },
+      water:     { id: "water",     label: "水",           emoji: "💧", domain: "intuitive", desc: "すべての生命と化学の出発点。化学モードで分解できる。" },
+      earth:     { id: "earth",     label: "土",           emoji: "🟫", domain: "intuitive", desc: "鉱物や砂をふくむ大地。" },
+      air:       { id: "air",       label: "空気",         emoji: "🌬️", domain: "intuitive", desc: "地球をつつむ気体。" },
+      steam:     { id: "steam",     label: "水蒸気",       emoji: "💨", domain: "intuitive", desc: "水が熱せられて気体になった姿。" },
+      hot_water: { id: "hot_water", label: "お湯",         emoji: "♨️", domain: "intuitive", desc: "温められた水。火＋水の別ルート結果。" },
+      sand:      { id: "sand",      label: "砂",           emoji: "🏜️", domain: "intuitive", desc: "細かく砕けた岩石。ガラスの材料。" },
+      glass:     { id: "glass",     label: "ガラス",       emoji: "🪟", domain: "intuitive", desc: "砂を高温で溶かした透明な物質。望遠鏡の材料。" },
+      telescope: { id: "telescope", label: "望遠鏡",       emoji: "🔭", domain: "intuitive", desc: "遠くの星や景色を拡大して見る道具。" },
 
       // --- 進化・概念（モード解禁のカギ） ---
-      mud:       { id: "mud",       label: "泥",       emoji: "🟤", domain: "intuitive", desc: "水と土が混ざり合った場所。生命が芽生えるゆりかご。" },
-      life:      { id: "life",      label: "生命",     emoji: "🌱", domain: "intuitive", desc: "増え、適応し、進化する存在の誕生。" },
-      human:     { id: "human",     label: "人間",     emoji: "🧍", domain: "intuitive", desc: "考え、道具や言葉を生み出す存在。" },
-      knowledge: { id: "knowledge", label: "学問",     emoji: "📚", domain: "intuitive", desc: "観察や記録を積み重ねた知恵の体系。" },
-      chemistry: { id: "chemistry", label: "化学",     emoji: "🧪", domain: "intuitive", desc: "物質の性質や結びつきを解き明かす学問。化学モードが誕生！" },
+      mud:            { id: "mud",            label: "泥",         emoji: "🟤", domain: "intuitive", desc: "水と土が混ざり合った場所。生命が芽生えるゆりかご。" },
+      life:           { id: "life",           label: "生命",       emoji: "🌱", domain: "intuitive", desc: "増え、適応し、進化する存在の誕生。" },
+      human:          { id: "human",          label: "人間",       emoji: "🧍", domain: "intuitive", desc: "考え、道具や言葉を生み出す存在。" },
+      knowledge:      { id: "knowledge",      label: "学問",       emoji: "📚", domain: "intuitive", desc: "観察や記録を積み重ねた知恵の体系。" },
+      chemistry:      { id: "chemistry",      label: "化学",       emoji: "🧪", domain: "intuitive", desc: "物質の性質や結びつきを解き明かす学問。化学モードが誕生！" },
       periodic_table: { id: "periodic_table", label: "元素周期表", emoji: "📊", domain: "intuitive", desc: "元素を性質と原子番号順に並べた表。化学モードに周期表が表示されます！" },
-      language:  { id: "language",  label: "言語",     emoji: "💬", domain: "intuitive", desc: "意味や考えを共有する仕組み。言語モードが誕生！" },
+      language:       { id: "language",       label: "言語",       emoji: "💬", domain: "intuitive", desc: "意味や考えを共有する仕組み。言語モードが誕生！" },
 
-      // --- 化学モード（元素・分子） ---
-      H:         { id: "H",         label: "H (水素)", emoji: "⚛️", domain: "chem",      desc: "原子番号1。最も軽い元素。水を電気分解するか、陽子1・中性子0で生み出せる。" },
-      He:        { id: "He",        label: "He (ヘリウム)", emoji: "🎈", domain: "chem", desc: "原子番号2。陽子2・中性子2でできる安定な気体。" },
-      C:         { id: "C",         label: "C (炭素)", emoji: "⬛", domain: "chem",      desc: "原子番号6。陽子6・中性子6。生命をつくる基本元素。" },
-      N:         { id: "N",         label: "N (窒素)", emoji: "🌬️", domain: "chem",     desc: "原子番号7。陽子7・中性子7。空気の約78%を占める。" },
-      O:         { id: "O",         label: "O (酸素)", emoji: "🫧", domain: "chem",      desc: "原子番号8。陽子8・中性子8。燃焼や呼吸に関わる元素。" },
+      // --- 化学モード（元素） ---
+      H:  { id: "H",  label: "H (水素)",     emoji: "⚛️", domain: "chem", desc: "原子番号1。最も軽い元素。水を電気分解するか、陽子1・中性子0で生み出せる。" },
+      He: { id: "He", label: "He (ヘリウム)", emoji: "🎈", domain: "chem", desc: "原子番号2。陽子2・中性子2でできる安定な気体。" },
+      C:  { id: "C",  label: "C (炭素)",     emoji: "⬛", domain: "chem", desc: "原子番号6。陽子6・中性子6。生命をつくる基本元素。" },
+      N:  { id: "N",  label: "N (窒素)",     emoji: "🌬️", domain: "chem", desc: "原子番号7。陽子7・中性子7。空気の約78%を占める。" },
+      O:  { id: "O",  label: "O (酸素)",     emoji: "🫧", domain: "chem", desc: "原子番号8。陽子8・中性子8。燃焼や呼吸に関わる元素。" },
 
       // --- 英語モード（接頭辞・語根・英単語） ---
-      "tele-":      { id: "tele-",      label: "tele-",     sub: "遠く",    emoji: "🧩", domain: "lang", desc: "「遠く」を表す接頭辞。" },
-      "scope":      { id: "scope",      label: "scope",     sub: "見る",    emoji: "🧩", domain: "lang", desc: "「見る・観察する」を表す語根。" },
-      "hydro-":     { id: "hydro-",     label: "hydro-",    sub: "水",      emoji: "🧩", domain: "lang", desc: "「水」を表す接頭辞。" },
+      "tele-":      { id: "tele-",      label: "tele-",     sub: "遠く",     emoji: "🧩", domain: "lang", desc: "「遠く」を表す接頭辞。" },
+      "scope":      { id: "scope",      label: "scope",     sub: "見る",     emoji: "🧩", domain: "lang", desc: "「見る・観察する」を表す語根。" },
+      "hydro-":     { id: "hydro-",     label: "hydro-",    sub: "水",       emoji: "🧩", domain: "lang", desc: "「水」を表す接頭辞。" },
       "gen":        { id: "gen",        label: "gen",       sub: "生み出す", emoji: "🧩", domain: "lang", desc: "「生む・作る」を表す語根。" },
-      en_telescope: { id: "en_telescope", label: "telescope", sub: "望遠鏡", emoji: "📘", domain: "lang", desc: "tele-（遠く）＋ scope（見る）＝ 望遠鏡。" },
-      en_hydrogen:  { id: "en_hydrogen",  label: "hydrogen",  sub: "水素",   emoji: "📘", domain: "lang", desc: "hydro-（水）＋ gen（生む）＝ 水素（水を生成する気体）。" }
+      en_telescope: { id: "en_telescope", label: "telescope", sub: "望遠鏡",   emoji: "📘", domain: "lang", desc: "tele-（遠く）＋ scope（見る）＝ 望遠鏡。" },
+      en_hydrogen:  { id: "en_hydrogen",  label: "hydrogen",  sub: "水素",     emoji: "📘", domain: "lang", desc: "hydro-（水）＋ gen（生む）＝ 水素（水を生成する気体）。" }
     };
 
     const INITIAL_UNLOCKED = ["fire", "water", "earth", "air"];
 
-    // 直感レシピ（1つの組み合わせから複数生まれる「多対多」にも対応）
     const INTUITIVE_RECIPES = [
-      { inputs: ["fire", "water"],    outputs: ["steam", "hot_water"], note: "「火＋水」からは、温度や状態によって『水蒸気』と『お湯』の両方が生まれました！" },
-      { inputs: ["water", "earth"],   outputs: ["mud"],                note: "水と土が混ざり合って『泥』ができました。ここから生命が生まれるかも？" },
-      { inputs: ["mud", "fire"],      outputs: ["life"],               note: "温かい泥の中でエネルギーが結びつき、『生命』が誕生しました！" },
-      { inputs: ["mud", "steam"],     outputs: ["life"],               note: "熱水と泥の環境から『生命』が誕生しました！" },
-      { inputs: ["life", "earth"],    outputs: ["human"],              note: "長い進化の果てに、大地で考え道具を使う『人間』が現れました！" },
-      { inputs: ["human", "air"],     outputs: ["language"],           note: "声や息で意味を伝え合ううちに、『言語』が生まれました！" },
-      { inputs: ["human", "fire"],    outputs: ["knowledge"],          note: "体験を記録し受け継ぐことで、『学問』が生まれました！" },
-      { inputs: ["knowledge", "water"], outputs: ["chemistry"],        note: "物質の性質や変化を調べるうちに、『化学』が誕生しました！" },
-      { inputs: ["knowledge", "fire"],  outputs: ["chemistry"],        note: "熱による物質変化の研究から、『化学』が誕生しました！" },
-      { inputs: ["chemistry", "knowledge"], outputs: ["periodic_table"], note: "元素の法則を整理して『元素周期表』を発見！化学モードで周期表が見られるようになりました！" },
-      { inputs: ["earth", "air"],     outputs: ["sand"],               note: "風化によって大地から『砂』が生まれました。" },
-      { inputs: ["fire", "earth"],    outputs: ["sand"],               note: "別ルートでも『砂』を作れました！" },
-      { inputs: ["sand", "fire"],     outputs: ["glass"],              note: "砂を高温で溶かして『ガラス』が誕生！" },
-      { inputs: ["glass", "glass"],   outputs: ["telescope"],          note: "レンズを組み合わせて『望遠鏡』が完成！" }
+      { inputs: ["fire", "water"],           outputs: ["steam", "hot_water"], note: "「火＋水」からは、温度や状態によって『水蒸気』と『お湯』の両方が生まれました！" },
+      { inputs: ["water", "earth"],          outputs: ["mud"],                note: "水と土が混ざり合って『泥』ができました。ここから生命が生まれるかも？" },
+      { inputs: ["mud", "fire"],             outputs: ["life"],               note: "温かい泥の中でエネルギーが結びつき、『生命』が誕生しました！" },
+      { inputs: ["mud", "steam"],            outputs: ["life"],               note: "熱水と泥の環境から『生命』が誕生しました！" },
+      { inputs: ["life", "earth"],           outputs: ["human"],              note: "長い進化の果てに、大地で考え道具を使う『人間』が現れました！" },
+      { inputs: ["human", "air"],            outputs: ["language"],           note: "声や息で意味を伝え合ううちに、『言語』が生まれました！" },
+      { inputs: ["human", "fire"],           outputs: ["knowledge"],          note: "体験を記録し受け継ぐことで、『学問』が生まれました！" },
+      { inputs: ["knowledge", "water"],      outputs: ["chemistry"],          note: "物質の性質や変化を調べるうちに、『化学』が誕生しました！" },
+      { inputs: ["knowledge", "fire"],       outputs: ["chemistry"],          note: "熱による物質変化の研究から、『化学』が誕生しました！" },
+      { inputs: ["chemistry", "knowledge"],  outputs: ["periodic_table"],     note: "元素の法則を整理して『元素周期表』を発見！化学モードで周期表が見られるようになりました！" },
+      { inputs: ["earth", "air"],            outputs: ["sand"],               note: "風化によって大地から『砂』が生まれました。" },
+      { inputs: ["fire", "earth"],           outputs: ["sand"],               note: "別ルートでも『砂』を作れました！" },
+      { inputs: ["sand", "fire"],            outputs: ["glass"],              note: "砂を高温で溶かして『ガラス』が誕生！" },
+      { inputs: ["glass", "glass"],          outputs: ["telescope"],          note: "レンズを組み合わせて『望遠鏡』が完成！" }
     ];
 
-    // 化学レシピ（個数付き合成・分解）
     const CHEM_SYNTH_RECIPES = [
       { inputs: { H: 2, O: 1 }, output: "water", note: "水素2個と酸素1個が結びついて『水（H₂O）』が合成されました！" }
     ];
@@ -247,7 +239,6 @@
       { input: "water", outputs: ["H", "O"], note: "『水（H₂O）』を電気分解し、H（水素）と O（酸素）を取り出しました！" }
     ];
 
-    // 原子核レシピ（陽子・中性子の個数から元素を生成）
     const ATOM_RECIPES = [
       { p: 1, n: 0, output: "H",  note: "陽子1・中性子0で『H（水素）』が誕生しました！" },
       { p: 2, n: 2, output: "He", note: "陽子2・中性子2で『He（ヘリウム）』が誕生しました！" },
@@ -264,13 +255,11 @@
       { id: "O",  num: 8, sym: "O",  name: "酸素" }
     ];
 
-    // 英語レシピ（語源パーツの組み立て）
     const LANG_RECIPES = [
       { inputs: ["tele-", "scope"], outputs: ["en_telescope"], note: "tele-（遠く）＋ scope（見る）で『telescope（望遠鏡）』が完成！" },
       { inputs: ["hydro-", "gen"],  outputs: ["en_hydrogen"],  note: "hydro-（水）＋ gen（生む）で『hydrogen（水素）』が完成！" }
     ];
 
-    // 双方向ブリッジ（分野をまたぐ変換ルール）
     const BRIDGES = [
       {
         a: "telescope",
@@ -288,720 +277,8 @@
       }
     ];
 
-    const STORAGE_KEY = "nexus_alchemy_proto_v2";
-    let discovered = new Set(INITIAL_UNLOCKED);
-    let foundRoutes = new Set(); // 各要素の「どの錬成ルートを発見したか」を記録
-    let chemUnlocked = false;
-    let langUnlocked = false;
-
-    let currentMode = "intuitive"; // "intuitive" | "chem" | "lang"
-    let chemSubMode = "synth";     // "synth" | "decomp" | "atom"
-
-    // スロット状態
-    let slots = [null, null];             // 直感・英語（または化学分解時は1枠使用）
-    let chemCounts = { H: 1, O: 1 };      // 化学合成の個数カウンター
-    let atomCounts = { p: 1, n: 0 };      // 原子核クラフトの陽子・中性子カウンター
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          discovered: [...discovered],
-          foundRoutes: [...foundRoutes],
-          chemUnlocked,
-          langUnlocked
-        }));
-      } catch (e) {}
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const data = JSON.parse(raw);
-        if (Array.isArray(data.discovered)) {
-          discovered = new Set([...INITIAL_UNLOCKED, ...data.discovered.filter(id => NODES[id])]);
-        }
-        if (Array.isArray(data.foundRoutes)) {
-          foundRoutes = new Set(data.foundRoutes);
-        }
-        chemUnlocked = Boolean(data.chemUnlocked);
-        langUnlocked = Boolean(data.langUnlocked);
-      } catch (e) {}
-    }
-
-    // ある要素に対して用意されている全錬成ルートのキー一覧を返す
-    function getRoutesForNode(nodeId) {
-      const routes = [];
-      INTUITIVE_RECIPES.forEach((r, idx) => {
-        if (r.outputs.includes(nodeId)) routes.push(`int:${idx}:${nodeId}`);
-      });
-      CHEM_SYNTH_RECIPES.forEach((r, idx) => {
-        if (r.output === nodeId) routes.push(`csyn:${idx}:${nodeId}`);
-      });
-      CHEM_DECOMP_RECIPES.forEach((r, idx) => {
-        if (r.outputs.includes(nodeId)) routes.push(`cdec:${idx}:${nodeId}`);
-      });
-      ATOM_RECIPES.forEach((r, idx) => {
-        if (r.output === nodeId) routes.push(`atom:${idx}:${nodeId}`);
-      });
-      LANG_RECIPES.forEach((r, idx) => {
-        if (r.outputs.includes(nodeId)) routes.push(`lang:${idx}:${nodeId}`);
-      });
-      BRIDGES.forEach((br, idx) => {
-        if (br.a === nodeId || br.b === nodeId) routes.push(`br:${idx}:${nodeId}`);
-      });
-      return routes;
-    }
-
-    function getCompletionPercent(nodeId) {
-      const all = getRoutesForNode(nodeId);
-      if (all.length === 0) return discovered.has(nodeId) ? 100 : 0;
-      const done = all.filter(k => foundRoutes.has(k)).length;
-      return Math.round((done / all.length) * 100);
-    }
-
-    /**
-     * =========================================================
-     * 3. ヘルパー関数
-     * =========================================================
-     */
-    function samePair(a, b) {
-      const s1 = [...a].sort().join("|");
-      const s2 = [...b].sort().join("|");
-      return s1 === s2;
-    }
-
-    function getBridgeFor(nodeId) {
-      for (const br of BRIDGES) {
-        if (br.a === nodeId) return { target: br.b, label: br.aLabel, parts: br.parts };
-        if (br.b === nodeId) return { target: br.a, label: br.bLabel, parts: br.parts };
-      }
-      return null;
-    }
-
-    function checkUnlocks(newlyAddedIds) {
-      const notices = [];
-      // 「化学」が生まれたときに化学モードが誕生
-      if (!chemUnlocked && discovered.has("chemistry")) {
-        chemUnlocked = true;
-        notices.push("🧪 <strong>化学モード</strong> が新しく生まれました！上のタブから『水』を分解して元素を取り出せます。");
-      }
-      // 「言語」が生まれたときに言語モードが誕生
-      if (!langUnlocked && discovered.has("language")) {
-        langUnlocked = true;
-        // 語源パーツを初期プレゼント
-        ["tele-", "scope", "hydro-", "gen"].forEach(p => discovered.add(p));
-        notices.push("🔤 <strong>言語モード</strong> が新しく生まれました！上のタブから語源パーツ（tele-, scope, hydro-, gen）で単語を組めます。");
-      }
-      return notices;
-    }
-
-    function domainBadgeClass(domain) {
-      if (domain === "chem") return "bg-sky-500/15 border-sky-400/40 text-sky-200";
-      if (domain === "lang") return "bg-emerald-500/15 border-emerald-400/40 text-emerald-200";
-      return "bg-amber-500/15 border-amber-400/40 text-amber-200";
-    }
-
-    /**
-     * =========================================================
-     * 4. UI レンダリング
-     * =========================================================
-     */
-    const benchTitle = document.getElementById("bench-title");
-    const benchDesc = document.getElementById("bench-desc");
-    const chemActionToggle = document.getElementById("chem-action-toggle");
-    const slotsContainer = document.getElementById("slots-container");
-    const executeBtn = document.getElementById("execute-btn");
-    const resultCard = document.getElementById("result-card");
-    const inventoryGrid = document.getElementById("inventory-grid");
-    const progressCount = document.getElementById("progress-count");
-    const totalCount = document.getElementById("total-count");
-
-    function updateHeaderAndTabs() {
-      progressCount.textContent = discovered.size;
-      totalCount.textContent = Object.keys(NODES).length;
-
-      const chemTab = document.getElementById("tab-chem");
-      const langTab = document.getElementById("tab-lang");
-      chemTab.classList.toggle("hidden", !chemUnlocked);
-      langTab.classList.toggle("hidden", !langUnlocked);
-
-      document.getElementById("chem-tab-label").textContent = "化学モード";
-      document.getElementById("lang-tab-label").textContent = "言語モード";
-
-      document.querySelectorAll(".mode-tab").forEach(btn => {
-        const m = btn.dataset.mode;
-        const active = m === currentMode;
-        const hiddenClass = ((m === "chem" && !chemUnlocked) || (m === "lang" && !langUnlocked)) ? "hidden " : "";
-        btn.className = `mode-tab ${hiddenClass}flex-1 min-w-[110px] px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center justify-center gap-1.5 `;
-        if (active && m === "intuitive") {
-          btn.className += "bg-amber-500/20 border-amber-400/60 text-amber-200 shadow-lg";
-        } else if (active && m === "chem") {
-          btn.className += "bg-sky-500/20 border-sky-400/60 text-sky-200 shadow-lg";
-        } else if (active && m === "lang") {
-          btn.className += "bg-emerald-500/20 border-emerald-400/60 text-emerald-200 shadow-lg";
-        } else {
-          btn.className += "bg-slate-900/60 border-slate-700/70 text-slate-400 hover:text-slate-200";
-        }
-      });
-    }
-
-    function renderBench() {
-      chemActionToggle.classList.toggle("hidden", currentMode !== "chem");
-
-      if (currentMode === "intuitive") {
-        benchTitle.textContent = "🔮 直感錬金台";
-        benchDesc.textContent = "2つの要素を混ぜて新しいモノを生み出そう（1つから複数生まれることも！）。";
-        executeBtn.textContent = "✨ 錬成する！";
-        renderTwoSlots();
-      } else if (currentMode === "chem") {
-        document.getElementById("chem-sub-synth").className =
-          "px-2.5 py-1 rounded-lg transition " + (chemSubMode === "synth" ? "bg-sky-500/30 text-sky-200" : "text-slate-400 hover:text-white");
-        document.getElementById("chem-sub-decomp").className =
-          "px-2.5 py-1 rounded-lg transition " + (chemSubMode === "decomp" ? "bg-sky-500/30 text-sky-200" : "text-slate-400 hover:text-white");
-        document.getElementById("chem-sub-atom").className =
-          "px-2.5 py-1 rounded-lg transition " + (chemSubMode === "atom" ? "bg-sky-500/30 text-sky-200" : "text-slate-400 hover:text-white");
-
-        if (chemSubMode === "synth") {
-          benchTitle.textContent = "🧪 化学合成（個数指定）";
-          benchDesc.textContent = "元素の個数を合わせて分子を作ろう（例：H×2 ＋ O×1）。";
-          executeBtn.textContent = "⚗️ 分子を合成する！";
-          renderChemSynthSlots();
-        } else if (chemSubMode === "decomp") {
-          benchTitle.textContent = "⚡ 電気分解";
-          benchDesc.textContent = "物質を1つ入れて、構成する元素に分解しよう（例：水）。";
-          executeBtn.textContent = "⚡ 分解する！";
-          renderSingleSlot();
-        } else {
-          benchTitle.textContent = "⚛️ 原子核クラフト";
-          benchDesc.textContent = "陽子と中性子の数を合わせて元素を生み出そう（例：陽子1・中性子0＝H）。";
-          executeBtn.textContent = "⚛️ 元素を生む！";
-          renderAtomSlots();
-        }
-      } else {
-        benchTitle.textContent = "🔤 語源クラフト";
-        benchDesc.textContent = "接頭辞と語根を組み合わせて英単語を作ろう。モノにも変換できるよ！";
-        executeBtn.textContent = "📘 単語を組む！";
-        renderTwoSlots();
-      }
-
-      // 元素周期表パネルは「化学モード」かつ「元素周期表」を発見しているときだけ表示
-      const ptPanel = document.getElementById("periodic-table-panel");
-      const showPT = currentMode === "chem" && discovered.has("periodic_table");
-      ptPanel.classList.toggle("hidden", !showPT);
-      if (showPT) renderPeriodicTable();
-    }
-
-    function renderAtomSlots() {
-      const card = (key, label, emoji, color) => {
-        const val = atomCounts[key] || 0;
-        return `
-          <div class="w-32 rounded-2xl border border-indigo-400/50 bg-slate-800/85 p-2.5 flex flex-col items-center gap-1.5">
-            <span class="text-2xl">${emoji}</span>
-            <span class="text-xs font-bold text-white">${label}</span>
-            <div class="flex items-center gap-2 mt-0.5">
-              <button type="button" data-atom-dec="${key}" class="w-7 h-7 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-bold">−</button>
-              <span class="text-sm font-extrabold ${color} w-5 text-center">${val}</span>
-              <button type="button" data-atom-inc="${key}" class="w-7 h-7 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-bold">＋</button>
-            </div>
-          </div>`;
-      };
-      slotsContainer.innerHTML = card("p", "陽子 (p+)", "🔴", "text-rose-300") + '<span class="text-xl font-extrabold text-slate-400">＋</span>' + card("n", "中性子 (n0)", "⚪", "text-slate-200");
-      slotsContainer.querySelectorAll("[data-atom-inc]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const k = btn.dataset.atomInc;
-          atomCounts[k] = Math.min(10, (atomCounts[k] || 0) + 1);
-          renderAtomSlots();
-        });
-      });
-      slotsContainer.querySelectorAll("[data-atom-dec]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const k = btn.dataset.atomDec;
-          atomCounts[k] = Math.max(0, (atomCounts[k] || 0) - 1);
-          renderAtomSlots();
-        });
-      });
-    }
-
-    function renderPeriodicTable() {
-      const grid = document.getElementById("periodic-table-grid");
-      const foundCount = PERIODIC_ELEMENTS.filter(el => discovered.has(el.id)).length;
-      document.getElementById("pt-progress").textContent = `${foundCount} / ${PERIODIC_ELEMENTS.length}`;
-      grid.innerHTML = PERIODIC_ELEMENTS.map(el => {
-        const has = discovered.has(el.id);
-        return `
-          <div class="rounded-lg border p-1.5 text-center ${has ? "bg-sky-500/20 border-sky-400/60 text-white" : "bg-slate-950/60 border-slate-800 text-slate-600"}">
-            <div class="text-[9px] leading-none opacity-80">${el.num}</div>
-            <div class="text-sm font-extrabold leading-tight my-0.5">${has ? el.sym : "?"}</div>
-            <div class="text-[9px] truncate">${has ? el.name : "未発見"}</div>
-          </div>`;
-      }).join("");
-    }
-
-    function renderSingleSlot() {
-      const id = slots[0];
-      const node = id ? NODES[id] : null;
-      slotsContainer.innerHTML = `
-        <button type="button" data-slot="0"
-          class="w-32 h-28 rounded-2xl border-2 ${node ? "border-sky-400/70 bg-slate-800/90" : "border-dashed border-slate-600 bg-slate-900/60"} flex flex-col items-center justify-center gap-1 p-2 transition hover:border-sky-300">
-          ${node
-            ? `<span class="text-3xl">${node.emoji}</span><span class="text-xs font-bold text-white">${node.label}</span>`
-            : `<span class="text-xs text-slate-400">分解する物質</span>`}
-        </button>
-      `;
-      slotsContainer.querySelector("[data-slot='0']").addEventListener("click", () => {
-        slots[0] = null;
-        renderBench();
-      });
-    }
-
-    function renderTwoSlots() {
-      slotsContainer.innerHTML = [0, 1].map(idx => {
-        const id = slots[idx];
-        const node = id ? NODES[id] : null;
-        return `
-          ${idx === 1 ? '<span class="text-xl font-extrabold text-slate-400">＋</span>' : ''}
-          <button type="button" data-slot="${idx}"
-            class="w-28 sm:w-32 h-28 rounded-2xl border-2 ${node ? "border-slate-300/70 bg-slate-800/90" : "border-dashed border-slate-600 bg-slate-900/60"} flex flex-col items-center justify-center gap-1 p-2 transition hover:border-sky-300">
-            ${node
-              ? `<span class="text-3xl">${node.emoji}</span><span class="text-xs font-bold text-white">${node.label}</span>${node.sub ? `<span class="text-[10px] text-emerald-300">${node.sub}</span>` : ""}`
-              : `<span class="text-xs text-slate-400">スロット ${idx + 1}</span>`}
-          </button>
-        `;
-      }).join("");
-
-      slotsContainer.querySelectorAll("[data-slot]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          slots[Number(btn.dataset.slot)] = null;
-          renderBench();
-        });
-      });
-    }
-
-    function renderChemSynthSlots() {
-      const hasH = discovered.has("H");
-      const hasO = discovered.has("O");
-      if (!hasH && !hasO) {
-        slotsContainer.innerHTML = `
-          <div class="text-center text-xs text-sky-200 bg-sky-500/10 border border-sky-400/30 rounded-xl p-4 w-full">
-            まだ元素を持っていません。<br/>右上の <strong>「分解」</strong> タブで <strong>「水」</strong> を電気分解して、H と O を取り出してみよう！
-          </div>`;
-        return;
-      }
-
-      const card = (id, label, emoji) => {
-        const unlocked = discovered.has(id);
-        const count = chemCounts[id] || 0;
-        return `
-          <div class="w-32 rounded-2xl border ${unlocked ? "border-sky-400/50 bg-slate-800/85" : "border-slate-700 bg-slate-900/50 opacity-50"} p-2.5 flex flex-col items-center gap-1.5">
-            <span class="text-2xl">${unlocked ? emoji : "🔒"}</span>
-            <span class="text-xs font-bold text-white">${label}</span>
-            ${unlocked ? `
-              <div class="flex items-center gap-2 mt-0.5">
-                <button type="button" data-dec="${id}" class="w-7 h-7 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-bold">−</button>
-                <span class="text-sm font-extrabold text-sky-300 w-4 text-center">${count}</span>
-                <button type="button" data-inc="${id}" class="w-7 h-7 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-bold">＋</button>
-              </div>
-            ` : `<span class="text-[10px] text-slate-400">未発見</span>`}
-          </div>`;
-      };
-
-      slotsContainer.innerHTML = card("H", "H (水素)", "⚛️") + '<span class="text-xl font-extrabold text-slate-400">＋</span>' + card("O", "O (酸素)", "🫧");
-
-      slotsContainer.querySelectorAll("[data-inc]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const id = btn.dataset.inc;
-          chemCounts[id] = Math.min(4, (chemCounts[id] || 0) + 1);
-          renderChemSynthSlots();
-        });
-      });
-      slotsContainer.querySelectorAll("[data-dec]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const id = btn.dataset.dec;
-          chemCounts[id] = Math.max(0, (chemCounts[id] || 0) - 1);
-          renderChemSynthSlots();
-        });
-      });
-    }
-
-    function renderInventory() {
-      const list = [...discovered]
-        .map(id => NODES[id])
-        .filter(Boolean)
-        .sort((a, b) => {
-          const order = { intuitive: 0, chem: 1, lang: 2 };
-          if (order[a.domain] !== order[b.domain]) return order[a.domain] - order[b.domain];
-          return a.label.localeCompare(b.label, "ja");
-        });
-
-      inventoryGrid.innerHTML = list.map(node => {
-        const bridge = getBridgeFor(node.id);
-        const pct = getCompletionPercent(node.id);
-        const barColor = pct === 100 ? "bg-emerald-400" : pct > 0 ? "bg-sky-400" : "bg-slate-600";
-        return `
-          <div class="rounded-xl border ${domainBadgeClass(node.domain)} p-2 flex flex-col justify-between gap-1.5 transition hover:brightness-110">
-            <button type="button" data-pick="${node.id}" class="flex flex-col items-center gap-1 text-center w-full py-1">
-              <span class="text-2xl leading-none">${node.emoji}</span>
-              <span class="text-xs font-bold text-white leading-tight">${node.label}</span>
-              ${node.sub ? `<span class="text-[10px] opacity-80">${node.sub}</span>` : ""}
-              <div class="w-full mt-1 space-y-0.5">
-                <div class="w-full h-1.5 bg-slate-950/70 rounded-full overflow-hidden">
-                  <div class="h-full ${barColor} transition-all duration-300" style="width:${pct}%"></div>
-                </div>
-                <div class="text-[9px] font-bold text-slate-300">錬成率 ${pct}%</div>
-              </div>
-            </button>
-            ${bridge ? `
-              <button type="button" data-bridge="${node.id}"
-                class="w-full py-1 px-1.5 rounded-lg bg-slate-900/75 hover:bg-indigo-600/60 border border-indigo-400/40 text-[10px] font-bold text-indigo-200 transition">
-                ⇄ 変換
-              </button>
-            ` : ""}
-          </div>
-        `;
-      }).join("");
-
-      inventoryGrid.querySelectorAll("[data-pick]").forEach(btn => {
-        btn.addEventListener("click", () => pickElement(btn.dataset.pick));
-      });
-      inventoryGrid.querySelectorAll("[data-bridge]").forEach(btn => {
-        btn.addEventListener("click", () => triggerBridge(btn.dataset.bridge));
-      });
-    }
-
-    function showResultCard({ title, message, tone = "info", actionNodeId = null, unlockNotices = [] }) {
-      const borderClass =
-        tone === "success" ? "border-emerald-400/50 bg-emerald-950/35" :
-        tone === "error"   ? "border-rose-400/50 bg-rose-950/35" :
-        tone === "hint"    ? "border-sky-400/50 bg-sky-950/35" :
-                             "border-slate-700/60 bg-slate-900/75";
-
-      const bridge = actionNodeId ? getBridgeFor(actionNodeId) : null;
-
-      resultCard.className = `rounded-xl border p-3.5 text-xs text-slate-200 leading-relaxed min-h-[76px] flex flex-col justify-center gap-2 pop-in ${borderClass}`;
-      resultCard.innerHTML = `
-        ${title ? `<div class="font-extrabold text-sm text-white">${title}</div>` : ""}
-        <div>${message}</div>
-        ${unlockNotices.map(n => `<div class="text-[11px] bg-indigo-500/20 border border-indigo-400/40 rounded-lg px-2.5 py-1.5 text-indigo-100">${n}</div>`).join("")}
-        ${bridge ? `
-          <button id="result-bridge-btn" type="button"
-            class="self-start mt-1 px-3 py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-bold shadow transition">
-            ⇄ ${bridge.label}
-          </button>
-        ` : ""}
-      `;
-
-      const brBtn = document.getElementById("result-bridge-btn");
-      if (brBtn && actionNodeId) {
-        brBtn.addEventListener("click", () => triggerBridge(actionNodeId));
-      }
-    }
-
-    /**
-     * =========================================================
-     * 5. ゲーム操作ロジック
-     * =========================================================
-     */
-    function pickElement(id) {
-      if (currentMode === "chem" && chemSubMode === "synth") {
-        if (id === "H" || id === "O") {
-          chemCounts[id] = Math.min(4, (chemCounts[id] || 0) + 1);
-          renderChemSynthSlots();
-        } else {
-          showResultCard({ title: "🧪 化学合成モード中", message: "ここでは <strong>H</strong> と <strong>O</strong> の個数を調整して水を作れます。分解したい場合は上の「分解」を押してね。", tone: "info" });
-        }
-        return;
-      }
-
-      if (currentMode === "chem" && chemSubMode === "decomp") {
-        slots[0] = id;
-        renderBench();
-        return;
-      }
-
-      // 2スロット（直感 / 英語）
-      if (slots[0] === null) slots[0] = id;
-      else if (slots[1] === null) slots[1] = id;
-      else slots[1] = id;
-      renderBench();
-    }
-
-    function executeAction() {
-      if (currentMode === "intuitive") {
-        if (!slots[0] || !slots[1]) {
-          showResultCard({ message: "スロットに要素を2つ入れてから錬成してね！", tone: "error" });
-          return;
-        }
-        const matchIdx = INTUITIVE_RECIPES.findIndex(r => samePair(r.inputs, slots));
-        if (matchIdx === -1) {
-          showResultCard({ message: `「${NODES[slots[0]].label} ＋ ${NODES[slots[1]].label}」では何も生まれませんでした。別の組み合わせを試してみよう。`, tone: "error" });
-          return;
-        }
-        const match = INTUITIVE_RECIPES[matchIdx];
-        match.outputs.forEach(out => {
-          discovered.add(out);
-          foundRoutes.add(`int:${matchIdx}:${out}`);
-        });
-        const unlockNotices = checkUnlocks(match.outputs);
-        slots = [null, null];
-        saveState();
-        refreshAll();
-        showResultCard({
-          title: `✨ 発見: ${match.outputs.map(id => `${NODES[id].emoji} ${NODES[id].label}`).join(" / ")}`,
-          message: match.note,
-          tone: "success",
-          actionNodeId: match.outputs[0],
-          unlockNotices
-        });
-      } else if (currentMode === "chem") {
-        if (chemSubMode === "synth") {
-          const matchIdx = CHEM_SYNTH_RECIPES.findIndex(r =>
-            (chemCounts.H || 0) === r.inputs.H && (chemCounts.O || 0) === r.inputs.O
-          );
-          if (matchIdx === -1) {
-            showResultCard({ message: "個数が合わないようです。水（H₂O）は <strong>H×2 ＋ O×1</strong> で作れます！", tone: "error" });
-            return;
-          }
-          const match = CHEM_SYNTH_RECIPES[matchIdx];
-          discovered.add(match.output);
-          foundRoutes.add(`csyn:${matchIdx}:${match.output}`);
-          const unlockNotices = checkUnlocks([match.output]);
-          saveState();
-          refreshAll();
-          showResultCard({
-            title: `🧪 合成成功: ${NODES[match.output].emoji} ${NODES[match.output].label}`,
-            message: match.note,
-            tone: "success",
-            unlockNotices
-          });
-        } else if (chemSubMode === "decomp") {
-          if (!slots[0]) {
-            showResultCard({ message: "分解する物質（例：水）を1つ入れてね。", tone: "error" });
-            return;
-          }
-          const matchIdx = CHEM_DECOMP_RECIPES.findIndex(r => r.input === slots[0]);
-          if (matchIdx === -1) {
-            showResultCard({ message: `「${NODES[slots[0]].label}」はこのプロトタイプでは分解できません。<strong>「水」</strong>を試してみてね。`, tone: "error" });
-            return;
-          }
-          const match = CHEM_DECOMP_RECIPES[matchIdx];
-          match.outputs.forEach(out => {
-            discovered.add(out);
-            foundRoutes.add(`cdec:${matchIdx}:${out}`);
-          });
-          const unlockNotices = checkUnlocks(match.outputs);
-          slots = [null, null];
-          saveState();
-          refreshAll();
-          showResultCard({
-            title: `⚡ 分解成功: ${match.outputs.map(id => `${NODES[id].emoji} ${NODES[id].label}`).join(" ＋ ")}`,
-            message: match.note,
-            tone: "success",
-            actionNodeId: "H",
-            unlockNotices
-          });
-        } else {
-          const matchIdx = ATOM_RECIPES.findIndex(r => r.p === atomCounts.p && r.n === atomCounts.n);
-          if (matchIdx === -1) {
-            showResultCard({ message: "その陽子・中性子の数では安定元素になりません。<br/>例：H(1,0) / He(2,2) / C(6,6) / N(7,7) / O(8,8)", tone: "error" });
-            return;
-          }
-          const match = ATOM_RECIPES[matchIdx];
-          discovered.add(match.output);
-          foundRoutes.add(`atom:${matchIdx}:${match.output}`);
-          const unlockNotices = checkUnlocks([match.output]);
-          saveState();
-          refreshAll();
-          showResultCard({
-            title: `⚛️ 元素生成: ${NODES[match.output].emoji} ${NODES[match.output].label}`,
-            message: match.note,
-            tone: "success",
-            actionNodeId: match.output,
-            unlockNotices
-          });
-        }
-      } else if (currentMode === "lang") {
-        if (!slots[0] || !slots[1]) {
-          showResultCard({ message: "語源パーツを2つ入れてから組み立ててね！", tone: "error" });
-          return;
-        }
-        const matchIdx = LANG_RECIPES.findIndex(r => samePair(r.inputs, slots));
-        if (matchIdx === -1) {
-          showResultCard({ message: "そのパーツの組み合わせは見つかりませんでした。<code>tele-</code>＋<code>scope</code> や <code>hydro-</code>＋<code>gen</code> を試してみてね！", tone: "error" });
-          return;
-        }
-        const match = LANG_RECIPES[matchIdx];
-        match.outputs.forEach(out => {
-          discovered.add(out);
-          foundRoutes.add(`lang:${matchIdx}:${out}`);
-        });
-        const unlockNotices = checkUnlocks(match.outputs);
-        slots = [null, null];
-        saveState();
-        refreshAll();
-        showResultCard({
-          title: `📘 単語完成: ${match.outputs.map(id => `${NODES[id].emoji} ${NODES[id].label}`).join(" / ")}`,
-          message: match.note,
-          tone: "success",
-          actionNodeId: match.outputs[0],
-          unlockNotices
-        });
-      }
-    }
-
-    function triggerBridge(sourceId) {
-      const brIdx = BRIDGES.findIndex(b => b.a === sourceId || b.b === sourceId);
-      const br = getBridgeFor(sourceId);
-      if (!br || brIdx === -1) return;
-      const targetNode = NODES[br.target];
-      const sourceNode = NODES[sourceId];
-      discovered.add(br.target);
-      foundRoutes.add(`br:${brIdx}:${br.target}`);
-      if (Array.isArray(br.parts)) {
-        br.parts.forEach(p => discovered.add(p));
-      }
-      const unlockNotices = checkUnlocks([br.target]);
-      saveState();
-      refreshAll();
-      showResultCard({
-        title: `⇄ 双方向変換: ${sourceNode.label} → ${targetNode.emoji} ${targetNode.label}`,
-        message: `<strong>${sourceNode.label}</strong> を別のアプローチに変換し、<strong>${targetNode.label}</strong>（${targetNode.desc}）をアンロックしました！`,
-        tone: "success",
-        actionNodeId: br.target,
-        unlockNotices
-      });
-    }
-
-    function showHint() {
-      let msg = "いま解放されているモードで、新しい組み合わせを試してみよう！";
-      if (currentMode === "intuitive") {
-        if (!discovered.has("mud")) msg = "<strong>水 ＋ 土</strong> で『泥』を作ってみよう！";
-        else if (!discovered.has("life")) msg = "<strong>泥 ＋ 火</strong>（または 泥 ＋ 水蒸気）で『生命』が誕生します！";
-        else if (!discovered.has("human")) msg = "<strong>生命 ＋ 土</strong> で『人間』が現れます！";
-        else if (!discovered.has("language")) msg = "<strong>人間 ＋ 空気</strong> で『言語』が生まれ、言語モードが誕生します！";
-        else if (!discovered.has("knowledge")) msg = "<strong>人間 ＋ 火</strong> で『学問』が生まれます！";
-        else if (!discovered.has("chemistry")) msg = "<strong>学問 ＋ 水</strong>（または 学問 ＋ 火）で『化学』が生まれ、化学モードが誕生します！";
-        else if (!discovered.has("sand")) msg = "<strong>土 ＋ 空気</strong>（または 火 ＋ 土）で『砂』が作れます。";
-        else if (!discovered.has("glass")) msg = "<strong>砂 ＋ 火</strong> で『ガラス』が作れます！";
-        else if (!discovered.has("telescope")) msg = "<strong>ガラス ＋ ガラス</strong> で『望遠鏡』が作れます！";
-        else msg = "直感モードの主要要素は発見済み！『化学』や『言語』モードへ行ってみよう。";
-      } else if (currentMode === "chem") {
-        if (!discovered.has("H")) msg = "右上の<strong>「分解」</strong>に切り替えて、<strong>水</strong>を電気分解すると H と O が手に入ります！";
-        else msg = "<strong>「合成」</strong>で <strong>H × 2 ＋ O × 1</strong> に合わせると『水』を再合成できます！";
-      } else {
-        if (!discovered.has("en_telescope")) msg = "<strong>tele- ＋ scope</strong> で <code>telescope</code> を作ってみよう。完成後に「モノとして使う →」で望遠鏡に変換できます！";
-        else if (!discovered.has("en_hydrogen")) msg = "<strong>hydro- ＋ gen</strong> で <code>hydrogen</code> を作ってみよう。完成後に元素の H に変換できます！";
-        else msg = "すべての英単語が完成しました！『全体マップ』でつながりを眺めてみよう。";
-      }
-      showResultCard({ title: "💡 ヒント", message: msg, tone: "hint" });
-    }
-
-    function renderMapModal() {
-      const domainBlock = (title, color, domain) => {
-        const items = Object.values(NODES).filter(n => n.domain === domain);
-        return `
-          <div class="rounded-xl border border-slate-700/70 bg-slate-900/60 p-3">
-            <h4 class="font-extrabold ${color} mb-2">${title}</h4>
-            <div class="flex flex-wrap gap-1.5">
-              ${items.map(n => `
-                <span class="px-2 py-1 rounded-lg border text-[11px] font-bold ${discovered.has(n.id) ? "bg-slate-800 border-slate-500 text-white" : "bg-slate-950/60 border-slate-800 text-slate-600"}">
-                  ${discovered.has(n.id) ? `${n.emoji} ${n.label}` : "🔒 ？？？"}
-                </span>
-              `).join("")}
-            </div>
-          </div>`;
-      };
-
-      document.getElementById("map-content").innerHTML = `
-        ${domainBlock("🔥 直感・モノ（Intuitive）", "text-amber-300", "intuitive")}
-        ${domainBlock("🧪 化学・元素（Chemistry）", "text-sky-300", "chem")}
-        ${domainBlock("🔤 英語・語源（Language）", "text-emerald-300", "lang")}
-        <div class="rounded-xl border border-indigo-400/40 bg-indigo-950/30 p-3">
-          <h4 class="font-extrabold text-indigo-200 mb-2">⇄ 双方向ブリッジ（分野をまたぐ線）</h4>
-          <ul class="space-y-1.5 text-slate-200">
-            <li>• 🔭 <strong>望遠鏡</strong> ⇄ 📘 <strong>telescope</strong>（tele- ＋ scope）</li>
-            <li>• ⚛️ <strong>H (水素)</strong> ⇄ 📘 <strong>hydrogen</strong>（hydro- ＋ gen）</li>
-            <li>• 💧 <strong>水</strong> ⇄ ⚡ <strong>電気分解 / 合成</strong>（H×2 ＋ O×1）</li>
-          </ul>
-        </div>
-      `;
-    }
-
-    function refreshAll() {
-      updateHeaderAndTabs();
-      renderBench();
-      renderInventory();
-    }
-
-    /**
-     * =========================================================
-     * 6. イベント登録
-     * =========================================================
-     */
-    document.querySelectorAll(".mode-tab").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const target = btn.dataset.mode;
-        if (target === "chem" && !chemUnlocked) return;
-        if (target === "lang" && !langUnlocked) return;
-        currentMode = target;
-        slots = [null, null];
-        refreshAll();
-      });
-    });
-
-    document.getElementById("chem-sub-synth").addEventListener("click", () => {
-      chemSubMode = "synth";
-      renderBench();
-    });
-    document.getElementById("chem-sub-decomp").addEventListener("click", () => {
-      chemSubMode = "decomp";
-      slots = [null, null];
-      renderBench();
-    });
-    document.getElementById("chem-sub-atom").addEventListener("click", () => {
-      chemSubMode = "atom";
-      renderBench();
-    });
-
-    executeBtn.addEventListener("click", executeAction);
-    document.getElementById("clear-btn").addEventListener("click", () => {
-      slots = [null, null];
-      chemCounts = { H: 0, O: 0 };
-      atomCounts = { p: 0, n: 0 };
-      renderBench();
-    });
-    document.getElementById("hint-btn").addEventListener("click", showHint);
-
-    document.getElementById("open-map-btn").addEventListener("click", () => {
-      renderMapModal();
-      const modal = document.getElementById("map-modal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-    });
-    document.getElementById("close-map-btn").addEventListener("click", () => {
-      const modal = document.getElementById("map-modal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-    });
-
-    document.getElementById("reset-btn").addEventListener("click", () => {
-      discovered = new Set(INITIAL_UNLOCKED);
-      foundRoutes = new Set();
-      chemUnlocked = false;
-      langUnlocked = false;
-      currentMode = "intuitive";
-      chemSubMode = "synth";
-      slots = [null, null];
-      chemCounts = { H: 1, O: 1 };
-      atomCounts = { p: 1, n: 0 };
-      saveState();
-      refreshAll();
-      showResultCard({ message: "リセットしました！まずは <strong>火 ＋ 水</strong> から始めてみよう。", tone: "info" });
-    });
-
-    // 初期化
-    loadState();
-    refreshAll();
-  </script>
-</body>
-</html>
+    // =========================================================
+    // 2. 状態管理・保存
+    // =========================================================
+    const STORAGE_KEY = "nexus_alchemy_v3";
+    let discovered = new
