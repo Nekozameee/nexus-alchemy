@@ -281,4 +281,610 @@
     // 2. 状態管理・保存
     // =========================================================
     const STORAGE_KEY = "nexus_alchemy_v3";
-    let discovered = new
+    let discovered = new Set(INITIAL_UNLOCKED);
+    let foundRoutes = new Set();
+    let chemUnlocked = false;
+    let langUnlocked = false;
+
+    let currentMode = "intuitive"; // "intuitive" | "chem" | "lang"
+    let chemSubMode = "synth";     // "synth" | "decomp" | "atom"
+
+    let slots = [null, null];
+    let chemCounts = { H: 1, O: 1 };
+    let atomCounts = { p: 1, n: 0 };
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          discovered: [...discovered],
+          foundRoutes: [...foundRoutes],
+          chemUnlocked,
+          langUnlocked
+        }));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (Array.isArray(data.discovered)) {
+          discovered = new Set([...INITIAL_UNLOCKED, ...data.discovered.filter(id => NODES[id])]);
+        }
+        if (Array.isArray(data.foundRoutes)) {
+          foundRoutes = new Set(data.foundRoutes);
+        }
+        chemUnlocked = Boolean(data.chemUnlocked);
+        langUnlocked = Boolean(data.langUnlocked);
+      } catch (e) {}
+    }
+
+    // =========================================================
+    // 3. ヘルパー関数
+    // =========================================================
+    function getRoutesForNode(nodeId) {
+      const routes = [];
+      INTUITIVE_RECIPES.forEach((r, idx) => {
+        if (r.outputs.includes(nodeId)) routes.push(`int:${idx}:${nodeId}`);
+      });
+      CHEM_SYNTH_RECIPES.forEach((r, idx) => {
+        if (r.output === nodeId) routes.push(`csyn:${idx}:${nodeId}`);
+      });
+      CHEM_DECOMP_RECIPES.forEach((r, idx) => {
+        if (r.outputs.includes(nodeId)) routes.push(`cdec:${idx}:${nodeId}`);
+      });
+      ATOM_RECIPES.forEach((r, idx) => {
+        if (r.output === nodeId) routes.push(`atom:${idx}:${nodeId}`);
+      });
+      LANG_RECIPES.forEach((r, idx) => {
+        if (r.outputs.includes(nodeId)) routes.push(`lang:${idx}:${nodeId}`);
+      });
+      BRIDGES.forEach((br, idx) => {
+        if (br.a === nodeId || br.b === nodeId) routes.push(`br:${idx}:${nodeId}`);
+      });
+      return routes;
+    }
+
+    function getCompletionPercent(nodeId) {
+      const all = getRoutesForNode(nodeId);
+      if (all.length === 0) return discovered.has(nodeId) ? 100 : 0;
+      const done = all.filter(k => foundRoutes.has(k)).length;
+      return Math.round((done / all.length) * 100);
+    }
+
+    function samePair(a, b) {
+      return [...a].sort().join("|") === [...b].sort().join("|");
+    }
+
+    function getBridgeFor(nodeId) {
+      for (const br of BRIDGES) {
+        if (br.a === nodeId) return { target: br.b, label: br.aLabel, parts: br.parts, idx: BRIDGES.indexOf(br) };
+        if (br.b === nodeId) return { target: br.a, label: br.bLabel, parts: br.parts, idx: BRIDGES.indexOf(br) };
+      }
+      return null;
+    }
+
+    function checkUnlocks() {
+      const notices = [];
+      if (!chemUnlocked && discovered.has("chemistry")) {
+        chemUnlocked = true;
+        notices.push("🧪 <strong>化学モード</strong> が新しく生まれました！上のタブから『水』を分解したり原子を組んだりできます。");
+      }
+      if (!langUnlocked && discovered.has("language")) {
+        langUnlocked = true;
+        ["tele-", "scope", "hydro-", "gen"].forEach(p => discovered.add(p));
+        notices.push("🔤 <strong>言語モード</strong> が新しく生まれました！語源パーツ（tele-, scope, hydro-, gen）が追加されました。");
+      }
+      return notices;
+    }
+
+    function domainBadgeClass(domain) {
+      if (domain === "chem") return "bg-sky-500/15 border-sky-400/40 text-sky-200";
+      if (domain === "lang") return "bg-emerald-500/15 border-emerald-400/40 text-emerald-200";
+      return "bg-amber-500/15 border-amber-400/40 text-amber-200";
+    }
+
+    // =========================================================
+    // 4. UI レンダリング
+    // =========================================================
+    const benchTitle = document.getElementById("bench-title");
+    const benchDesc = document.getElementById("bench-desc");
+    const chemActionToggle = document.getElementById("chem-action-toggle");
+    const slotsContainer = document.getElementById("slots-container");
+    const executeBtn = document.getElementById("execute-btn");
+    const resultCard = document.getElementById("result-card");
+    const inventoryGrid = document.getElementById("inventory-grid");
+    const progressCount = document.getElementById("progress-count");
+    const totalCount = document.getElementById("total-count");
+
+    function setResult(html) {
+      resultCard.innerHTML = html;
+      resultCard.querySelectorAll("[data-bridge-from]").forEach(btn => {
+        btn.addEventListener("click", () => triggerBridge(btn.dataset.bridgeFrom));
+      });
+    }
+
+    function renderAll() {
+      updateHeaderAndTabs();
+      renderBench();
+      renderInventory();
+    }
+
+    function updateHeaderAndTabs() {
+      progressCount.textContent = discovered.size;
+      totalCount.textContent = Object.keys(NODES).length;
+
+      document.querySelectorAll(".mode-tab").forEach(btn => {
+        const m = btn.dataset.mode;
+        const active = m === currentMode;
+        const hiddenClass = ((m === "chem" && !chemUnlocked) || (m === "lang" && !langUnlocked)) ? "hidden " : "";
+        btn.className = `mode-tab ${hiddenClass}flex-1 min-w-[110px] px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center justify-center gap-1.5 `;
+        if (active && m === "intuitive") {
+          btn.className += "bg-amber-500/20 border-amber-400/60 text-amber-200 shadow-lg";
+        } else if (active && m === "chem") {
+          btn.className += "bg-sky-500/20 border-sky-400/60 text-sky-200 shadow-lg";
+        } else if (active && m === "lang") {
+          btn.className += "bg-emerald-500/20 border-emerald-400/60 text-emerald-200 shadow-lg";
+        } else {
+          btn.className += "bg-slate-900/60 border-slate-700/70 text-slate-400 hover:text-slate-200";
+        }
+      });
+    }
+
+    function renderBench() {
+      chemActionToggle.classList.toggle("hidden", currentMode !== "chem");
+
+      if (currentMode === "intuitive") {
+        benchTitle.textContent = "🔮 直感錬金台";
+        benchDesc.textContent = "2つの要素を混ぜて新しいモノを生み出そう（1つから複数生まれることも！）。";
+        executeBtn.textContent = "✨ 錬成する！";
+        renderTwoSlots();
+      } else if (currentMode === "chem") {
+        document.getElementById("chem-sub-synth").className =
+          "px-2.5 py-1 rounded-lg transition " + (chemSubMode === "synth" ? "bg-sky-500/30 text-sky-200" : "text-slate-400 hover:text-white");
+        document.getElementById("chem-sub-decomp").className =
+          "px-2.5 py-1 rounded-lg transition " + (chemSubMode === "decomp" ? "bg-sky-500/30 text-sky-200" : "text-slate-400 hover:text-white");
+        document.getElementById("chem-sub-atom").className =
+          "px-2.5 py-1 rounded-lg transition " + (chemSubMode === "atom" ? "bg-sky-500/30 text-sky-200" : "text-slate-400 hover:text-white");
+
+        if (chemSubMode === "synth") {
+          benchTitle.textContent = "🧪 化学合成（個数指定）";
+          benchDesc.textContent = "元素の個数を合わせて分子を作ろう（例：H×2 ＋ O×1）。";
+          executeBtn.textContent = "⚗️ 分子を合成する！";
+          renderChemSynthSlots();
+        } else if (chemSubMode === "decomp") {
+          benchTitle.textContent = "⚡ 電気分解";
+          benchDesc.textContent = "物質を1つ入れて、構成する元素に分解しよう（例：水）。";
+          executeBtn.textContent = "⚡ 分解する！";
+          renderSingleSlot();
+        } else {
+          benchTitle.textContent = "⚛️ 原子核クラフト";
+          benchDesc.textContent = "陽子と中性子の数を合わせて元素を生み出そう（例：陽子1・中性子0＝H）。";
+          executeBtn.textContent = "⚛️ 元素を生む！";
+          renderAtomSlots();
+        }
+      } else {
+        benchTitle.textContent = "🔤 語源クラフト";
+        benchDesc.textContent = "接頭辞と語根を組み合わせて英単語を作ろう。モノにも変換できるよ！";
+        executeBtn.textContent = "📘 単語を組む！";
+        renderTwoSlots();
+      }
+
+      const ptPanel = document.getElementById("periodic-table-panel");
+      const showPT = currentMode === "chem" && discovered.has("periodic_table");
+      ptPanel.classList.toggle("hidden", !showPT);
+      if (showPT) renderPeriodicTable();
+    }
+
+    function renderSingleSlot() {
+      const id = slots[0];
+      const node = id ? NODES[id] : null;
+      slotsContainer.innerHTML = `
+        <button type="button" data-slot="0"
+          class="w-32 h-28 rounded-2xl border-2 ${node ? "border-sky-400/70 bg-slate-800/90" : "border-dashed border-slate-600 bg-slate-900/60"} flex flex-col items-center justify-center gap-1 p-2 transition hover:border-sky-300">
+          ${node
+            ? `<span class="text-3xl">${node.emoji}</span><span class="text-xs font-bold text-white">${node.label}</span>`
+            : `<span class="text-xs text-slate-400">分解する物質</span>`}
+        </button>
+      `;
+      slotsContainer.querySelector("[data-slot='0']").addEventListener("click", () => {
+        slots[0] = null;
+        renderBench();
+      });
+    }
+
+    function renderTwoSlots() {
+      slotsContainer.innerHTML = [0, 1].map(idx => {
+        const id = slots[idx];
+        const node = id ? NODES[id] : null;
+        return `
+          ${idx === 1 ? '<span class="text-xl font-extrabold text-slate-400">＋</span>' : ''}
+          <button type="button" data-slot="${idx}"
+            class="w-28 sm:w-32 h-28 rounded-2xl border-2 ${node ? "border-slate-300/70 bg-slate-800/90" : "border-dashed border-slate-600 bg-slate-900/60"} flex flex-col items-center justify-center gap-1 p-2 transition hover:border-sky-300">
+            ${node
+              ? `<span class="text-3xl">${node.emoji}</span><span class="text-xs font-bold text-white">${node.label}</span>${node.sub ? `<span class="text-[10px] text-emerald-300">${node.sub}</span>` : ""}`
+              : `<span class="text-xs text-slate-400">スロット ${idx + 1}</span>`}
+          </button>
+        `;
+      }).join("");
+
+      slotsContainer.querySelectorAll("[data-slot]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          slots[Number(btn.dataset.slot)] = null;
+          renderBench();
+        });
+      });
+    }
+
+    function renderChemSynthSlots() {
+      if (!discovered.has("H") && !discovered.has("O")) {
+        slotsContainer.innerHTML = `
+          <div class="text-center text-xs text-sky-200 bg-sky-500/10 border border-sky-400/30 rounded-xl p-4 w-full">
+            まだ元素を持っていません。<br/>上の <strong>「分解」</strong> タブで <strong>「水」</strong> を電気分解するか、<strong>「原子」</strong> で元素を生み出そう！
+          </div>`;
+        return;
+      }
+
+      const card = (id, label, emoji) => {
+        const unlocked = discovered.has(id);
+        const count = chemCounts[id] || 0;
+        return `
+          <div class="w-32 rounded-2xl border ${unlocked ? "border-sky-400/50 bg-slate-800/85" : "border-slate-700 bg-slate-900/50 opacity-50"} p-2.5 flex flex-col items-center gap-1.5">
+            <span class="text-2xl">${unlocked ? emoji : "🔒"}</span>
+            <span class="text-xs font-bold text-white">${label}</span>
+            ${unlocked ? `
+              <div class="flex items-center gap-2 mt-0.5">
+                <button type="button" data-dec="${id}" class="w-7 h-7 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-bold">−</button>
+                <span class="text-sm font-extrabold text-sky-300 w-4 text-center">${count}</span>
+                <button type="button" data-inc="${id}" class="w-7 h-7 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-bold">＋</button>
+              </div>
+            ` : `<span class="text-[10px] text-slate-400">未発見</span>`}
+          </div>`;
+      };
+
+      slotsContainer.innerHTML = card("H", "H (水素)", "⚛️") + '<span class="text-xl font-extrabold text-slate-400">＋</span>' + card("O", "O (酸素)", "🫧");
+
+      slotsContainer.querySelectorAll("[data-inc]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.inc;
+          chemCounts[id] = Math.min(4, (chemCounts[id] || 0) + 1);
+          renderChemSynthSlots();
+        });
+      });
+      slotsContainer.querySelectorAll("[data-dec]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.dec;
+          chemCounts[id] = Math.max(0, (chemCounts[id] || 0) - 1);
+          renderChemSynthSlots();
+        });
+      });
+    }
+
+    function renderAtomSlots() {
+      const card = (key, label, emoji, color) => {
+        const val = atomCounts[key] || 0;
+        return `
+          <div class="w-32 rounded-2xl border border-indigo-400/50 bg-slate-800/85 p-2.5 flex flex-col items-center gap-1.5">
+            <span class="text-2xl">${emoji}</span>
+            <span class="text-xs font-bold text-white">${label}</span>
+            <div class="flex items-center gap-2 mt-0.5">
+              <button type="button" data-atom-dec="${key}" class="w-7 h-7 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-bold">−</button>
+              <span class="text-sm font-extrabold ${color} w-5 text-center">${val}</span>
+              <button type="button" data-atom-inc="${key}" class="w-7 h-7 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-bold">＋</button>
+            </div>
+          </div>`;
+      };
+      slotsContainer.innerHTML = card("p", "陽子 (p+)", "🔴", "text-rose-300") + '<span class="text-xl font-extrabold text-slate-400">＋</span>' + card("n", "中性子 (n0)", "⚪", "text-slate-200");
+
+      slotsContainer.querySelectorAll("[data-atom-inc]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const k = btn.dataset.atomInc;
+          atomCounts[k] = Math.min(10, (atomCounts[k] || 0) + 1);
+          renderAtomSlots();
+        });
+      });
+      slotsContainer.querySelectorAll("[data-atom-dec]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const k = btn.dataset.atomDec;
+          atomCounts[k] = Math.max(0, (atomCounts[k] || 0) - 1);
+          renderAtomSlots();
+        });
+      });
+    }
+
+    function renderPeriodicTable() {
+      const grid = document.getElementById("periodic-table-grid");
+      const foundCount = PERIODIC_ELEMENTS.filter(el => discovered.has(el.id)).length;
+      document.getElementById("pt-progress").textContent = `${foundCount} / ${PERIODIC_ELEMENTS.length}`;
+      grid.innerHTML = PERIODIC_ELEMENTS.map(el => {
+        const has = discovered.has(el.id);
+        return `
+          <div class="rounded-lg border p-1.5 text-center ${has ? "bg-sky-500/20 border-sky-400/60 text-white" : "bg-slate-950/60 border-slate-800 text-slate-600"}">
+            <div class="text-[9px] leading-none opacity-80">${el.num}</div>
+            <div class="text-sm font-extrabold leading-tight my-0.5">${has ? el.sym : "?"}</div>
+            <div class="text-[9px] truncate">${has ? el.name : "未発見"}</div>
+          </div>`;
+      }).join("");
+    }
+
+    function renderInventory() {
+      const list = [...discovered]
+        .map(id => NODES[id])
+        .filter(Boolean)
+        .sort((a, b) => {
+          const order = { intuitive: 0, chem: 1, lang: 2 };
+          if (order[a.domain] !== order[b.domain]) return order[a.domain] - order[b.domain];
+          return a.label.localeCompare(b.label, "ja");
+        });
+
+      inventoryGrid.innerHTML = list.map(node => {
+        const bridge = getBridgeFor(node.id);
+        const pct = getCompletionPercent(node.id);
+        const barColor = pct === 100 ? "bg-emerald-400" : pct > 0 ? "bg-sky-400" : "bg-slate-600";
+        return `
+          <div class="rounded-xl border ${domainBadgeClass(node.domain)} p-2 flex flex-col justify-between gap-1.5 transition hover:brightness-110">
+            <button type="button" data-pick="${node.id}" class="flex flex-col items-center gap-1 text-center w-full py-1">
+              <span class="text-2xl leading-none">${node.emoji}</span>
+              <span class="text-xs font-bold text-white leading-tight">${node.label}</span>
+              ${node.sub ? `<span class="text-[10px] text-emerald-300 leading-none">${node.sub}</span>` : ""}
+            </button>
+            <div class="space-y-1">
+              <div class="w-full h-1.5 rounded-full bg-slate-900/80 overflow-hidden">
+                <div class="h-full ${barColor} transition-all duration-300" style="width:${pct}%"></div>
+              </div>
+              <div class="text-[10px] text-center font-semibold text-slate-300">錬成率 ${pct}%</div>
+            </div>
+            ${bridge ? `
+              <button type="button" data-bridge-card="${node.id}"
+                class="w-full py-1 px-1.5 rounded-lg bg-indigo-500/25 hover:bg-indigo-500/40 border border-indigo-400/40 text-[10px] font-bold text-indigo-100 transition truncate">
+                ⇄ 変換
+              </button>` : ""}
+          </div>
+        `;
+      }).join("");
+
+      inventoryGrid.querySelectorAll("[data-pick]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.pick;
+          if (currentMode === "chem" && chemSubMode === "decomp") {
+            slots[0] = id;
+          } else if (currentMode === "intuitive" || currentMode === "lang") {
+            if (!slots[0]) slots[0] = id;
+            else if (!slots[1]) slots[1] = id;
+            else slots[1] = id;
+          }
+          renderBench();
+        });
+      });
+
+      inventoryGrid.querySelectorAll("[data-bridge-card]").forEach(btn => {
+        btn.addEventListener("click", () => triggerBridge(btn.dataset.bridgeCard));
+      });
+    }
+
+    // =========================================================
+    // 5. アクション（錬成・分解・原子・変換・ヒント）
+    // =========================================================
+    function triggerBridge(fromId) {
+      const br = getBridgeFor(fromId);
+      if (!br) return;
+      const targetNode = NODES[br.target];
+      const isNew = !discovered.has(br.target);
+      discovered.add(br.target);
+      foundRoutes.add(`br:${br.idx}:${br.target}`);
+      if (Array.isArray(br.parts)) {
+        br.parts.forEach(p => discovered.add(p));
+      }
+      saveState();
+      renderAll();
+      setResult(`
+        <p class="font-bold text-indigo-200">⇄ 双方向変換！ ${NODES[fromId].emoji} ${NODES[fromId].label} → ${targetNode.emoji} ${targetNode.label}${isNew ? "（新発見！）" : ""}</p>
+        <p class="text-slate-300">${targetNode.desc}</p>
+      `);
+    }
+
+    function executeAction() {
+      if (currentMode === "intuitive") {
+        if (!slots[0] || !slots[1]) {
+          setResult('<p class="text-amber-300">スロットを2つとも埋めてください。</p>');
+          return;
+        }
+        const idx = INTUITIVE_RECIPES.findIndex(r => samePair(r.inputs, slots));
+        if (idx === -1) {
+          setResult('<p class="text-slate-400">何も起きなかった…別の組み合わせを試してみよう！</p>');
+          return;
+        }
+        const recipe = INTUITIVE_RECIPES[idx];
+        const added = [];
+        recipe.outputs.forEach(id => {
+          if (!discovered.has(id)) added.push(id);
+          discovered.add(id);
+          foundRoutes.add(`int:${idx}:${id}`);
+        });
+        const notices = checkUnlocks();
+        saveState();
+        renderAll();
+
+        const names = recipe.outputs.map(id => `${NODES[id].emoji} <strong>${NODES[id].label}</strong>`).join(" / ");
+        const bridgeButtons = recipe.outputs
+          .filter(id => getBridgeFor(id))
+          .map(id => {
+            const br = getBridgeFor(id);
+            return `<button type="button" data-bridge-from="${id}" class="mt-1 px-2.5 py-1 rounded-lg bg-indigo-500/25 hover:bg-indigo-500/40 border border-indigo-400/40 text-indigo-100 font-bold text-[11px] transition">⇄ ${br.label}</button>`;
+          }).join(" ");
+
+        setResult(`
+          <p class="font-bold text-amber-200">✨ 成功！ ${names} ${added.length ? "（新発見！）" : ""}</p>
+          <p>${recipe.note}</p>
+          ${notices.map(n => `<p class="text-emerald-300">${n}</p>`).join("")}
+          ${bridgeButtons ? `<div class="flex flex-wrap gap-2">${bridgeButtons}</div>` : ""}
+        `);
+      } else if (currentMode === "chem") {
+        if (chemSubMode === "synth") {
+          const idx = CHEM_SYNTH_RECIPES.findIndex(r => r.inputs.H === (chemCounts.H || 0) && r.inputs.O === (chemCounts.O || 0));
+          if (idx === -1) {
+            setResult('<p class="text-slate-400">その個数では安定な分子にならなかった…（ヒント：H×2 ＋ O×1）</p>');
+            return;
+          }
+          const recipe = CHEM_SYNTH_RECIPES[idx];
+          discovered.add(recipe.output);
+          foundRoutes.add(`csyn:${idx}:${recipe.output}`);
+          saveState();
+          renderAll();
+          setResult(`<p class="font-bold text-sky-200">⚗️ 合成成功！ ${NODES[recipe.output].emoji} <strong>${NODES[recipe.output].label}</strong></p><p>${recipe.note}</p>`);
+        } else if (chemSubMode === "decomp") {
+          if (!slots[0]) {
+            setResult('<p class="text-sky-300">分解する物質を1つ選んでください。</p>');
+            return;
+          }
+          const idx = CHEM_DECOMP_RECIPES.findIndex(r => r.input === slots[0]);
+          if (idx === -1) {
+            setResult('<p class="text-slate-400">この物質はここでは電気分解できないみたい。</p>');
+            return;
+          }
+          const recipe = CHEM_DECOMP_RECIPES[idx];
+          recipe.outputs.forEach(id => {
+            discovered.add(id);
+            foundRoutes.add(`cdec:${idx}:${id}`);
+          });
+          saveState();
+          renderAll();
+          const names = recipe.outputs.map(id => `${NODES[id].emoji} <strong>${NODES[id].label}</strong>`).join(" / ");
+          setResult(`<p class="font-bold text-sky-200">⚡ 分解成功！ ${names}</p><p>${recipe.note}</p>`);
+        } else {
+          const idx = ATOM_RECIPES.findIndex(r => r.p === (atomCounts.p || 0) && r.n === (atomCounts.n || 0));
+          if (idx === -1) {
+            setResult('<p class="text-slate-400">その組み合わせは安定な元素にならないみたい…（例：p1,n0 / p2,n2 / p6,n6 / p7,n7 / p8,n8）</p>');
+            return;
+          }
+          const recipe = ATOM_RECIPES[idx];
+          const isNew = !discovered.has(recipe.output);
+          discovered.add(recipe.output);
+          foundRoutes.add(`atom:${idx}:${recipe.output}`);
+          saveState();
+          renderAll();
+          setResult(`<p class="font-bold text-indigo-200">⚛️ 元素生成！ ${NODES[recipe.output].emoji} <strong>${NODES[recipe.output].label}</strong>${isNew ? "（新発見！）" : ""}</p><p>${recipe.note}</p>`);
+        }
+      } else {
+        if (!slots[0] || !slots[1]) {
+          setResult('<p class="text-emerald-300">語源パーツを2つとも選んでください。</p>');
+          return;
+        }
+        const idx = LANG_RECIPES.findIndex(r => samePair(r.inputs, slots));
+        if (idx === -1) {
+          setResult('<p class="text-slate-400">その組み合わせの英単語はまだ登録されていないみたい。</p>');
+          return;
+        }
+        const recipe = LANG_RECIPES[idx];
+        recipe.outputs.forEach(id => {
+          discovered.add(id);
+          foundRoutes.add(`lang:${idx}:${id}`);
+        });
+        saveState();
+        renderAll();
+        const outId = recipe.outputs[0];
+        const br = getBridgeFor(outId);
+        setResult(`
+          <p class="font-bold text-emerald-200">📘 単語完成！ ${NODES[outId].emoji} <strong>${NODES[outId].label}</strong></p>
+          <p>${recipe.note}</p>
+          ${br ? `<button type="button" data-bridge-from="${outId}" class="mt-1 self-start px-2.5 py-1 rounded-lg bg-indigo-500/25 hover:bg-indigo-500/40 border border-indigo-400/40 text-indigo-100 font-bold text-[11px] transition">⇄ ${br.label}</button>` : ""}
+        `);
+      }
+    }
+
+    function showHint() {
+      if (currentMode === "intuitive") {
+        const next = INTUITIVE_RECIPES.find((r, idx) =>
+          r.inputs.every(id => discovered.has(id)) &&
+          r.outputs.some(out => !discovered.has(out) || !foundRoutes.has(`int:${idx}:${out}`))
+        );
+        if (next) {
+          setResult(`<p class="text-sky-200">💡 ヒント：<strong>${NODES[next.inputs[0]].label} ＋ ${NODES[next.inputs[1]].label}</strong> を試してみよう！</p>`);
+          return;
+        }
+      } else if (currentMode === "chem") {
+        if (!discovered.has("H") || !discovered.has("O")) {
+          setResult('<p class="text-sky-200">💡 ヒント：<strong>分解</strong> タブで「水」を分解するか、<strong>原子</strong> で陽子1・中性子0（H）を作ってみよう！</p>');
+          return;
+        }
+        setResult('<p class="text-sky-200">💡 ヒント：<strong>合成</strong> で H×2 ＋ O×1 ＝ 水、<strong>原子</strong> で (2,2)=He / (6,6)=C / (7,7)=N / (8,8)=O を作れます。</p>');
+        return;
+      } else {
+        const next = LANG_RECIPES.find(r => r.inputs.every(id => discovered.has(id)) && r.outputs.some(out => !discovered.has(out)));
+        if (next) {
+          setResult(`<p class="text-emerald-200">💡 ヒント：<strong>${NODES[next.inputs[0]].label} ＋ ${NODES[next.inputs[1]].label}</strong> を組んでみよう！</p>`);
+          return;
+        }
+      }
+      setResult('<p class="text-slate-300">いまのモードで作れる未発見ルートはすべて見つけました！</p>');
+    }
+
+    function renderMapModal() {
+      const content = document.getElementById("map-content");
+      const section = (title, items, color) => `
+        <div>
+          <h4 class="font-extrabold ${color} mb-2">${title}</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${items}</div>
+        </div>
+      `;
+      const intItems = INTUITIVE_RECIPES.map(r => {
+        const out = r.outputs.map(id => NODES[id].label).join(" / ");
+        return `<div class="rounded-lg bg-slate-900/70 border border-slate-700/60 p-2">${NODES[r.inputs[0]].label} ＋ ${NODES[r.inputs[1]].label} → <strong>${out}</strong></div>`;
+      }).join("");
+      const brItems = BRIDGES.map(br =>
+        `<div class="rounded-lg bg-indigo-500/10 border border-indigo-400/30 p-2">${NODES[br.a].label} ⇄ <strong>${NODES[br.b].label}</strong></div>`
+      ).join("");
+      content.innerHTML =
+        section("🔥 直感ルート", intItems, "text-amber-300") +
+        section("⇄ 双方向ブリッジ", brItems, "text-indigo-300");
+    }
+
+    // =========================================================
+    // 6. イベント登録・初期化
+    // =========================================================
+    document.querySelectorAll(".mode-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentMode = btn.dataset.mode;
+        slots = [null, null];
+        renderAll();
+      });
+    });
+
+    document.getElementById("chem-sub-synth").addEventListener("click", () => { chemSubMode = "synth"; renderBench(); });
+    document.getElementById("chem-sub-decomp").addEventListener("click", () => { chemSubMode = "decomp"; slots = [null, null]; renderBench(); });
+    document.getElementById("chem-sub-atom").addEventListener("click", () => { chemSubMode = "atom"; renderBench(); });
+
+    executeBtn.addEventListener("click", executeAction);
+    document.getElementById("clear-btn").addEventListener("click", () => { slots = [null, null]; renderBench(); });
+    document.getElementById("hint-btn").addEventListener("click", showHint);
+
+    document.getElementById("reset-btn").addEventListener("click", () => {
+      if (!confirm("進行データをリセットして最初から始めますか？")) return;
+      discovered = new Set(INITIAL_UNLOCKED);
+      foundRoutes = new Set();
+      chemUnlocked = false;
+      langUnlocked = false;
+      currentMode = "intuitive";
+      slots = [null, null];
+      saveState();
+      renderAll();
+      setResult('<p>リセットしました！まずは <strong>火 ＋ 水</strong> や <strong>水 ＋ 土</strong> を試してみよう。</p>');
+    });
+
+    const mapModal = document.getElementById("map-modal");
+    document.getElementById("open-map-btn").addEventListener("click", () => {
+      renderMapModal();
+      mapModal.classList.remove("hidden");
+      mapModal.classList.add("flex");
+    });
+    document.getElementById("close-map-btn").addEventListener("click", () => {
+      mapModal.classList.add("hidden");
+      mapModal.classList.remove("flex");
+    });
+
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>
