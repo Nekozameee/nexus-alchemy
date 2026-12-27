@@ -212,13 +212,10 @@ async function init() {
     decomposeRecipes: recipes.decompose,
     chemEquations: recipes.chemEquations,
     chemTokenLabels: recipes.chemTokenLabels,
-    etymRecipes: recipes.etym
-    jaMorphemes: [],
-    zhMorphemes: [],
-    morphemeRecipes: [],
+    etymRecipes: recipes.etym,
     jaMorphemes: roots.jaMorphemes || [],
     zhMorphemes: roots.zhMorphemes || [],
-    morphemeRecipes: recipes.morphemeRecipes || [],
+    morphemeRecipes: recipes.morphemeRecipes || []
   };
 
   initStarMap(ctx);
