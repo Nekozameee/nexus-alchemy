@@ -1,0 +1,117 @@
+{
+  "water": {
+    "id": "water", "icon": "💧", "label": "水", "initial": true,
+    "decompChem": ["H", "O"],
+    "langs": {
+      "ja": { "word": "水", "roots": ["水"] },
+      "en": { "word": "water", "roots": [] },
+      "zh": { "word": "水", "roots": ["水"] }
+    }
+  },
+  "fire": {
+    "id": "fire", "icon": "🔥", "label": "火", "initial": true,
+    "langs": {
+      "ja": { "word": "火", "roots": ["火"] },
+      "en": { "word": "fire", "roots": [] },
+      "zh": { "word": "火", "roots": ["火"] }
+    }
+  },
+  "earth": {
+    "id": "earth", "icon": "🟫", "label": "土", "initial": true,
+    "langs": {
+      "ja": { "word": "土", "roots": ["土"] },
+      "en": { "word": "earth", "roots": [] },
+      "zh": { "word": "土", "roots": ["土"] }
+    }
+  },
+  "observe": {
+    "id": "observe", "icon": "👁️", "label": "観察", "initial": true,
+    "langs": {
+      "ja": { "word": "観察", "roots": ["観", "察"] },
+      "en": { "word": "observation", "roots": [] },
+      "zh": { "word": "观察", "roots": ["观", "察"] }
+    }
+  },
+  "steam": {
+    "id": "steam", "icon": "💨", "label": "水蒸気",
+    "langs": {
+      "ja": { "word": "水蒸気", "roots": ["水", "蒸", "気"] },
+      "en": { "word": "steam", "roots": [] },
+      "zh": { "word": "水蒸气", "roots": ["水", "蒸", "气"] }
+    }
+  },
+  "hot_water": {
+    "id": "hot_water", "icon": "♨️", "label": "お湯",
+    "langs": {
+      "ja": { "word": "お湯", "roots": ["湯"] },
+      "en": { "word": "hot water", "roots": [] },
+      "zh": { "word": "热水", "roots": ["热", "水"] }
+    }
+  },
+  "extinguish": {
+    "id": "extinguish", "icon": "🧯", "label": "消火",
+    "langs": {
+      "ja": { "word": "消火", "roots": ["消", "火"] },
+      "en": { "word": "extinguish", "roots": [] },
+      "zh": { "word": "灭火", "roots": ["灭", "火"] }
+    }
+  },
+  "land": {
+    "id": "land", "icon": "⛰️", "label": "大地",
+    "langs": {
+      "ja": { "word": "大地", "roots": ["大", "地"] },
+      "en": { "word": "land", "roots": [] },
+      "zh": { "word": "大地", "roots": ["大", "地"] }
+    }
+  },
+  "ore": {
+    "id": "ore", "icon": "🪨", "label": "鉱石",
+    "langs": {
+      "ja": { "word": "鉱石", "roots": ["鉱", "石"] },
+      "en": { "word": "ore", "roots": [] },
+      "zh": { "word": "矿石", "roots": ["矿", "石"] }
+    }
+  },
+  "copper": {
+    "id": "copper", "icon": "🟠", "label": "銅",
+    "decompChem": ["Cu"],
+    "langs": {
+      "ja": { "word": "銅", "roots": ["銅"] },
+      "en": { "word": "copper", "roots": [] },
+      "zh": { "word": "铜", "roots": ["铜"] }
+    }
+  },
+  "iron": {
+    "id": "iron", "icon": "⚙️", "label": "鉄",
+    "decompChem": ["Fe"],
+    "langs": {
+      "ja": { "word": "鉄", "roots": ["鉄"] },
+      "en": { "word": "iron", "roots": [] },
+      "zh": { "word": "铁", "roots": ["铁"] }
+    }
+  },
+  "hydrogen": {
+    "id": "hydrogen", "icon": "🫧", "label": "水素",
+    "langs": {
+      "ja": { "word": "水素", "roots": ["水", "素"] },
+      "en": { "word": "hydrogen", "roots": ["hydro-", "-gen"] },
+      "zh": { "word": "氢", "roots": ["气", "轻"] }
+    }
+  },
+  "record": {
+    "id": "record", "icon": "📜", "label": "記録", "initial": true,
+    "langs": {
+      "ja": { "word": "記録", "roots": ["記", "録"] },
+      "en": { "word": "record", "roots": ["re-", "cord"] },
+      "zh": { "word": "记录", "roots": ["记", "录"] }
+    }
+  },
+  "telescope": {
+    "id": "telescope", "icon": "🔭", "label": "望遠鏡",
+    "langs": {
+      "ja": { "word": "望遠鏡", "roots": ["望", "遠", "鏡"] },
+      "en": { "word": "telescope", "roots": ["tele-", "scope"] },
+      "zh": { "word": "望远镜", "roots": ["望", "远", "镜"] }
+    }
+  }
+}
