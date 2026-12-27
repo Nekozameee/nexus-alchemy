@@ -18,6 +18,7 @@ function createInitialState() {
     etymFound: [],
     blueprints: [],
     disciplines: [],
+    langCraftMode: "en", // "en" | "ja" | "zh"
     scienceUnlocked: false,
     kp: 0,
     mode: "intuitive"
@@ -212,6 +213,12 @@ async function init() {
     chemEquations: recipes.chemEquations,
     chemTokenLabels: recipes.chemTokenLabels,
     etymRecipes: recipes.etym
+    jaMorphemes: [],
+    zhMorphemes: [],
+    morphemeRecipes: [],
+    jaMorphemes: roots.jaMorphemes || [],
+    zhMorphemes: roots.zhMorphemes || [],
+    morphemeRecipes: recipes.morphemeRecipes || [],
   };
 
   initStarMap(ctx);
