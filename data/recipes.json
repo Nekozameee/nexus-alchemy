@@ -1,0 +1,40 @@
+{
+  "intuitive": [
+    {
+      "a": "fire", "b": "water",
+      "result": "steam",
+      "byproducts": ["hot_water", "extinguish"],
+      "note": "水を加熱すると水蒸気とお湯になり、火は消える。"
+    },
+    {
+      "a": "earth", "b": "earth",
+      "result": "land",
+      "byproducts": [],
+      "note": "土が集まって広い大地になる。"
+    },
+    {
+      "a": "land", "b": "observe",
+      "result": "ore",
+      "byproducts": [],
+      "note": "大地をよく観察すると鉱石が見つかる。"
+    },
+    {
+      "a": "ore", "b": "fire",
+      "result": "copper",
+      "byproducts": ["iron"],
+      "note": "鉱石を火で精錬すると銅や鉄が取り出せる。"
+    }
+  ],
+  "chem": [
+    { "a": "H", "b": "H", "equation": "H + H → H₂", "result": "H₂", "unlockElement": "hydrogen" },
+    { "a": "O", "b": "O", "equation": "O + O → O₂", "result": "O₂" },
+    { "a": "H₂", "b": "O₂", "equation": "2H₂ + O₂ → 2H₂O", "result": "H₂O" },
+    { "a": "Fe", "b": "O₂", "equation": "2Fe + O₂ → 2FeO", "result": "FeO" },
+    { "a": "Cu", "b": "O₂", "equation": "2Cu + O₂ → 2CuO", "result": "CuO" }
+  ],
+  "etym": [
+    { "a": "hydro-", "b": "-gen", "result": "hydrogen (水素)", "note": "水を生み出すもの" },
+    { "a": "re-", "b": "cord", "result": "record (記録)", "note": "再び心に留める" },
+    { "a": "tele-", "b": "scope", "result": "telescope (望遠鏡)", "note": "遠くを見る道具" }
+  ]
+}
