@@ -1,0 +1,19 @@
+{
+  "hydro-": { "meaning": "水 (en)", "lang": "en" },
+  "-gen": { "meaning": "生み出す (en)", "lang": "en" },
+  "re-": { "meaning": "再び (en)", "lang": "en" },
+  "cord": { "meaning": "心・記憶 (en)", "lang": "en" },
+  "tele-": { "meaning": "遠く (en)", "lang": "en" },
+  "scope": { "meaning": "見る (en)", "lang": "en" },
+  "水": { "meaning": "みず", "lang": "ja/zh" },
+  "蒸": { "meaning": "むす・上がる", "lang": "ja/zh" },
+  "気": { "meaning": "きたい・エネルギー", "lang": "ja" },
+  "气": { "meaning": "きたい", "lang": "zh" },
+  "轻": { "meaning": "かるい", "lang": "zh" },
+  "素": { "meaning": "もと", "lang": "ja" },
+  "望": { "meaning": "のぞむ・見る", "lang": "ja/zh" },
+  "遠": { "meaning": "とおい", "lang": "ja" },
+  "远": { "meaning": "とおい", "lang": "zh" },
+  "鏡": { "meaning": "かがみ・レンズ", "lang": "ja" },
+  "镜": { "meaning": "かがみ・レンズ", "lang": "zh" }
+}
