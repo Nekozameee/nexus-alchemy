@@ -41,7 +41,7 @@
     { "a": "bio-",   "b": "logy",  "word": "biology",   "ja": "生物学", "type": "discipline", "disciplineId": "biology",   "kpBonus": 0.5, "desc": "生命の仕組みと進化を探る学問。" },
     { "a": "tele-",  "b": "scope", "word": "telescope", "ja": "望遠鏡", "type": "blueprint",  "targetItem": "telescope",   "kpBonus": 0.4, "desc": "遠くを見る道具の設計図（仮説）。" },
     { "a": "hydro-", "b": "gen",   "word": "hydrogen",  "ja": "水素",   "type": "concept",    "kpBonus": 0.4, "desc": "「水を生み出すもの」という意味の元素名。" }
-  ]
+  ],
 "morphemeRecipes": [
     { "lang": "ja", "a": "水", "b": "素", "word": "水素",   "en": "hydrogen",  "type": "concept",   "kpBonus": 0.4, "desc": "最も軽い気体元素。" },
     { "lang": "ja", "a": "酸", "b": "素", "word": "酸素",   "en": "oxygen",    "type": "concept",   "kpBonus": 0.4, "desc": "燃焼や呼吸を支える気体元素。" },
