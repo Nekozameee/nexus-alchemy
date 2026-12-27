@@ -269,4 +269,20 @@ export function initStarMap(ctx) {
       }
     });
     starMap.selectedId = hit;
-    update
+    updateStarInfo();
+  });
+  window.addEventListener("resize", () => { if (starMap.open) resizeStarCanvas(); });
+  document.getElementById("close-starmap-btn").addEventListener("click", closeStarMap);
+  document.getElementById("starmap-clear-sel").addEventListener("click", () => {
+    starMap.selectedId = null;
+    updateStarInfo();
+  });
+  document.getElementById("starmap-send-btn").addEventListener("click", () => {
+    if (!starMap.selectedId || starMap.selectedId.startsWith("word:")) return;
+    if (!ctx.langSlots[0]) ctx.langSlots[0] = starMap.selectedId;
+    else ctx.langSlots[1] = starMap.selectedId;
+    closeStarMap();
+    ctx.renderMode();
+    ctx.toast(`「${starMap.selectedId}」を書斎のスロットに送りました`, "info");
+  });
+}
