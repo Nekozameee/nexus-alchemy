@@ -1,45 +1,19 @@
-{
-  "intuitive": [
-    { "a": "fire",        "b": "water",       "out": "steam",        "byproducts": ["hot_water", "extinguish"], "note": "水が熱せられて『水蒸気』が発生。同時に『お湯』や『消火』という現象も観察できました！" },
-    { "a": "earth",       "b": "earth",       "out": "land",         "note": "土が集まって広い『大地』になりました。" },
-    { "a": "land",        "b": "observation", "out": "ore",          "note": "大地をよく観察して『鉱石』を掘り当てました！" },
-    { "a": "ore",         "b": "fire",        "out": "copper",       "byproducts": ["iron"], "note": "鉱石を高温で熱すると、赤みのある『銅』と硬い『鉄』が精錬できました！" },
-    { "a": "water",       "b": "earth",       "out": "mud",          "note": "水と土が混ざり合い『泥』ができました。" },
-    { "a": "air",         "b": "fire",        "out": "energy",       "note": "気流と熱が結びつき『エネルギー』が生まれました。" },
-    { "a": "earth",       "b": "energy",      "out": "stone",        "note": "大地に力が加わり『石』が固まりました。" },
-    { "a": "stone",       "b": "fire",        "out": "metal",        "note": "石を高温で熱して『金属』を取り出しました。" },
-    { "a": "steam",       "b": "metal",       "out": "steam_engine", "note": "蒸気の力を金属の機関で捉え『蒸気機関』が誕生！" },
-    { "a": "mud",         "b": "fire",        "out": "glass",        "note": "泥や砂を焼き固め、透明な『ガラス』が誕生！" },
-    { "a": "glass",       "b": "metal",       "out": "lens",         "note": "ガラスを精密に磨いて『レンズ』が完成！" },
-    { "a": "lens",        "b": "lens",        "out": "telescope",    "note": "レンズを組み合わせて『望遠鏡』が完成しました！" },
-    { "a": "water",       "b": "energy",      "out": "life",         "note": "水とエネルギーの中で『生命』が芽生えました！" },
-    { "a": "life",        "b": "earth",       "out": "human",        "note": "長い進化の果てに、大地で考える『人間』が現れました！" },
-    { "a": "human",       "b": "glass",       "out": "observation",  "note": "レンズや水を通して世界を『観察』する視点が生まれました！" },
-    { "a": "human",       "b": "water",       "out": "observation",  "note": "水面の映り込みや流れから『観察』が生まれました！" },
-    { "a": "human",       "b": "metal",       "out": "record",       "note": "金属や石に刻むことで『記録』が残せるようになりました！" },
-    { "a": "human",       "b": "stone",       "out": "record",       "note": "石に記号を刻むことで『記録』が始まりました！" },
-    { "a": "observation", "b": "record",      "out": "science",      "note": "観察と記録が積み重なり、ついに『科学』が誕生しました！" }
-  ],
-  "decompose": [
-    { "source": "water",  "out": ["H", "O"], "label": "水 → H, O" },
-    { "source": "iron",   "out": ["Fe"],     "label": "鉄 → Fe" },
-    { "source": "copper", "out": ["Cu"],     "label": "銅 → Cu" }
-  ],
-  "chemEquations": [
-    { "id": "chem_h2",  "eq": "H + H → H₂",      "a": "H",  "b": "H",  "label": "水素分子 (H₂)",    "note": "単原子の水素2個が結びついて安定した分子になります。" },
-    { "id": "chem_o2",  "eq": "O + O → O₂",      "a": "O",  "b": "O",  "label": "酸素分子 (O₂)",    "note": "単原子の酸素2個が結びついて安定した分子になります。" },
-    { "id": "chem_h2o", "eq": "2H₂ + O₂ → 2H₂O", "a": "H2", "b": "O2", "label": "水 (H₂O)",         "note": "水素分子2つと酸素分子1つが反応して水が生じます。" },
-    { "id": "chem_feo", "eq": "2Fe + O₂ → 2FeO", "a": "Fe", "b": "O2", "label": "酸化鉄(II) (FeO)", "note": "鉄の酸化反応。温度や酸素量で別の酸化鉄にもなります。" },
-    { "id": "chem_cuo", "eq": "2Cu + O₂ → 2CuO", "a": "Cu", "b": "O2", "label": "酸化銅(II) (CuO)", "note": "銅の酸化反応。黒色の酸化銅(II)が生じます。" }
-  ],
-  "chemTokenLabels": {
-    "H": "H", "O": "O", "Fe": "Fe", "Cu": "Cu", "H2": "H₂", "O2": "O₂"
-  },
-  "etym": [
-    { "a": "geo-",   "b": "logy",  "word": "geology",   "ja": "地質学", "type": "discipline", "disciplineId": "geology",   "kpBonus": 0.5, "desc": "地球の大地や鉱石の成り立ちを探る学問。" },
-    { "a": "geo-",   "b": "graph", "word": "geography", "ja": "地理学", "type": "discipline", "disciplineId": "geography", "kpBonus": 0.5, "desc": "地表の環境や分布を記録・研究する学問。" },
-    { "a": "bio-",   "b": "logy",  "word": "biology",   "ja": "生物学", "type": "discipline", "disciplineId": "biology",   "kpBonus": 0.5, "desc": "生命の仕組みと進化を探る学問。" },
-    { "a": "tele-",  "b": "scope", "word": "telescope", "ja": "望遠鏡", "type": "blueprint",  "targetItem": "telescope",   "kpBonus": 0.4, "desc": "遠くを見る道具の設計図（仮説）。" },
-    { "a": "hydro-", "b": "gen",   "word": "hydrogen",  "ja": "水素",   "type": "concept",    "kpBonus": 0.4, "desc": "「水を生み出すもの」という意味の元素名。" }
+"morphemeRecipes": [
+    { "lang": "ja", "a": "水", "b": "素", "word": "水素",   "en": "hydrogen",  "type": "concept",   "kpBonus": 0.4, "desc": "最も軽い気体元素。" },
+    { "lang": "ja", "a": "酸", "b": "素", "word": "酸素",   "en": "oxygen",    "type": "concept",   "kpBonus": 0.4, "desc": "燃焼や呼吸を支える気体元素。" },
+    { "lang": "ja", "a": "科", "b": "学", "word": "科学",   "en": "science",   "type": "concept",   "kpBonus": 0.5, "desc": "観察と記録から生まれた体系的な知。" },
+    { "lang": "ja", "a": "記", "b": "録", "word": "記録",   "en": "record",    "type": "concept",   "kpBonus": 0.3, "desc": "気づきを言葉や記号で書き残すこと。" },
+    { "lang": "ja", "a": "観", "b": "察", "word": "観察",   "en": "observation","type": "concept",  "kpBonus": 0.3, "desc": "対象をよく見つめて理解すること。" },
+    { "lang": "ja", "a": "地", "b": "学", "word": "地学",   "en": "earth science", "type": "discipline", "disciplineId": "geology", "kpBonus": 0.5, "desc": "地球や大地・鉱物を探る学問。" },
+    { "lang": "ja", "a": "生", "b": "学", "word": "生物学", "en": "biology",   "type": "discipline", "disciplineId": "biology", "kpBonus": 0.5, "desc": "生命の仕組みと進化を探る学問。" },
+    { "lang": "ja", "a": "火", "b": "山", "word": "火山",   "en": "volcano",   "type": "concept",   "kpBonus": 0.4, "desc": "マグマが噴出する山。" },
+    { "lang": "ja", "a": "鉱", "b": "石", "word": "鉱石",   "en": "ore",       "type": "concept",   "kpBonus": 0.3, "desc": "金属などの有用成分を含む石。" },
+    { "lang": "ja", "a": "空", "b": "気", "word": "空気",   "en": "air",       "type": "concept",   "kpBonus": 0.2, "desc": "地球をつつむ気体。" },
+
+    { "lang": "zh", "a": "科", "b": "学", "word": "科学",   "en": "science",   "type": "concept",   "kpBonus": 0.5, "desc": "系统的知识体系。" },
+    { "lang": "zh", "a": "记", "b": "录", "word": "记录",   "en": "record",    "type": "concept",   "kpBonus": 0.3, "desc": "把观察到的内容留存下来。" },
+    { "lang": "zh", "a": "观", "b": "察", "word": "观察",   "en": "observation","type": "concept",  "kpBonus": 0.3, "desc": "仔细看并理解事物。" },
+    { "lang": "zh", "a": "生", "b": "学", "word": "生物学", "en": "biology",   "type": "discipline", "disciplineId": "biology", "kpBonus": 0.5, "desc": "研究生命的科学。" },
+    { "lang": "zh", "a": "矿", "b": "石", "word": "矿石",   "en": "ore",       "type": "concept",   "kpBonus": 0.3, "desc": "含有金属等成分的石头。" },
+    { "lang": "zh", "a": "空", "b": "气", "word": "空气",   "en": "air",       "type": "concept",   "kpBonus": 0.2, "desc": "包围地球的气体。" }
   ]
-}
