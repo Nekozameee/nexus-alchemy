@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexus Alchemy</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="header">
+    <h1>Nexus Alchemy</h1>
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="intuitive">直感アトリエ</button>
+      <button class="tab-btn" data-tab="chem">化学ラボ</button>
+      <button class="tab-btn" data-tab="lang">言語書斎</button>
+    </nav>
+    <button id="reset-btn" class="reset-btn">リセット</button>
+  </header>
+
+  <main class="container">
+    <!-- 直感アプローチ -->
+    <section id="tab-intuitive" class="tab-panel active"></section>
+
+    <!-- 化学ラボ -->
+    <section id="tab-chem" class="tab-panel"></section>
+
+    <!-- 言語書斎 -->
+    <section id="tab-lang" class="tab-panel"></section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
