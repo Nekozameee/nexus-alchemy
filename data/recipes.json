@@ -1,40 +1,45 @@
 {
   "intuitive": [
-    {
-      "a": "fire", "b": "water",
-      "result": "steam",
-      "byproducts": ["hot_water", "extinguish"],
-      "note": "水を加熱すると水蒸気とお湯になり、火は消える。"
-    },
-    {
-      "a": "earth", "b": "earth",
-      "result": "land",
-      "byproducts": [],
-      "note": "土が集まって広い大地になる。"
-    },
-    {
-      "a": "land", "b": "observe",
-      "result": "ore",
-      "byproducts": [],
-      "note": "大地をよく観察すると鉱石が見つかる。"
-    },
-    {
-      "a": "ore", "b": "fire",
-      "result": "copper",
-      "byproducts": ["iron"],
-      "note": "鉱石を火で精錬すると銅や鉄が取り出せる。"
-    }
+    { "a": "fire",        "b": "water",       "out": "steam",        "byproducts": ["hot_water", "extinguish"], "note": "水が熱せられて『水蒸気』が発生。同時に『お湯』や『消火』という現象も観察できました！" },
+    { "a": "earth",       "b": "earth",       "out": "land",         "note": "土が集まって広い『大地』になりました。" },
+    { "a": "land",        "b": "observation", "out": "ore",          "note": "大地をよく観察して『鉱石』を掘り当てました！" },
+    { "a": "ore",         "b": "fire",        "out": "copper",       "byproducts": ["iron"], "note": "鉱石を高温で熱すると、赤みのある『銅』と硬い『鉄』が精錬できました！" },
+    { "a": "water",       "b": "earth",       "out": "mud",          "note": "水と土が混ざり合い『泥』ができました。" },
+    { "a": "air",         "b": "fire",        "out": "energy",       "note": "気流と熱が結びつき『エネルギー』が生まれました。" },
+    { "a": "earth",       "b": "energy",      "out": "stone",        "note": "大地に力が加わり『石』が固まりました。" },
+    { "a": "stone",       "b": "fire",        "out": "metal",        "note": "石を高温で熱して『金属』を取り出しました。" },
+    { "a": "steam",       "b": "metal",       "out": "steam_engine", "note": "蒸気の力を金属の機関で捉え『蒸気機関』が誕生！" },
+    { "a": "mud",         "b": "fire",        "out": "glass",        "note": "泥や砂を焼き固め、透明な『ガラス』が誕生！" },
+    { "a": "glass",       "b": "metal",       "out": "lens",         "note": "ガラスを精密に磨いて『レンズ』が完成！" },
+    { "a": "lens",        "b": "lens",        "out": "telescope",    "note": "レンズを組み合わせて『望遠鏡』が完成しました！" },
+    { "a": "water",       "b": "energy",      "out": "life",         "note": "水とエネルギーの中で『生命』が芽生えました！" },
+    { "a": "life",        "b": "earth",       "out": "human",        "note": "長い進化の果てに、大地で考える『人間』が現れました！" },
+    { "a": "human",       "b": "glass",       "out": "observation",  "note": "レンズや水を通して世界を『観察』する視点が生まれました！" },
+    { "a": "human",       "b": "water",       "out": "observation",  "note": "水面の映り込みや流れから『観察』が生まれました！" },
+    { "a": "human",       "b": "metal",       "out": "record",       "note": "金属や石に刻むことで『記録』が残せるようになりました！" },
+    { "a": "human",       "b": "stone",       "out": "record",       "note": "石に記号を刻むことで『記録』が始まりました！" },
+    { "a": "observation", "b": "record",      "out": "science",      "note": "観察と記録が積み重なり、ついに『科学』が誕生しました！" }
   ],
-  "chem": [
-    { "a": "H", "b": "H", "equation": "H + H → H₂", "result": "H₂", "unlockElement": "hydrogen" },
-    { "a": "O", "b": "O", "equation": "O + O → O₂", "result": "O₂" },
-    { "a": "H₂", "b": "O₂", "equation": "2H₂ + O₂ → 2H₂O", "result": "H₂O" },
-    { "a": "Fe", "b": "O₂", "equation": "2Fe + O₂ → 2FeO", "result": "FeO" },
-    { "a": "Cu", "b": "O₂", "equation": "2Cu + O₂ → 2CuO", "result": "CuO" }
+  "decompose": [
+    { "source": "water",  "out": ["H", "O"], "label": "水 → H, O" },
+    { "source": "iron",   "out": ["Fe"],     "label": "鉄 → Fe" },
+    { "source": "copper", "out": ["Cu"],     "label": "銅 → Cu" }
   ],
+  "chemEquations": [
+    { "id": "chem_h2",  "eq": "H + H → H₂",      "a": "H",  "b": "H",  "label": "水素分子 (H₂)",    "note": "単原子の水素2個が結びついて安定した分子になります。" },
+    { "id": "chem_o2",  "eq": "O + O → O₂",      "a": "O",  "b": "O",  "label": "酸素分子 (O₂)",    "note": "単原子の酸素2個が結びついて安定した分子になります。" },
+    { "id": "chem_h2o", "eq": "2H₂ + O₂ → 2H₂O", "a": "H2", "b": "O2", "label": "水 (H₂O)",         "note": "水素分子2つと酸素分子1つが反応して水が生じます。" },
+    { "id": "chem_feo", "eq": "2Fe + O₂ → 2FeO", "a": "Fe", "b": "O2", "label": "酸化鉄(II) (FeO)", "note": "鉄の酸化反応。温度や酸素量で別の酸化鉄にもなります。" },
+    { "id": "chem_cuo", "eq": "2Cu + O₂ → 2CuO", "a": "Cu", "b": "O2", "label": "酸化銅(II) (CuO)", "note": "銅の酸化反応。黒色の酸化銅(II)が生じます。" }
+  ],
+  "chemTokenLabels": {
+    "H": "H", "O": "O", "Fe": "Fe", "Cu": "Cu", "H2": "H₂", "O2": "O₂"
+  },
   "etym": [
-    { "a": "hydro-", "b": "-gen", "result": "hydrogen (水素)", "note": "水を生み出すもの" },
-    { "a": "re-", "b": "cord", "result": "record (記録)", "note": "再び心に留める" },
-    { "a": "tele-", "b": "scope", "result": "telescope (望遠鏡)", "note": "遠くを見る道具" }
+    { "a": "geo-",   "b": "logy",  "word": "geology",   "ja": "地質学", "type": "discipline", "disciplineId": "geology",   "kpBonus": 0.5, "desc": "地球の大地や鉱石の成り立ちを探る学問。" },
+    { "a": "geo-",   "b": "graph", "word": "geography", "ja": "地理学", "type": "discipline", "disciplineId": "geography", "kpBonus": 0.5, "desc": "地表の環境や分布を記録・研究する学問。" },
+    { "a": "bio-",   "b": "logy",  "word": "biology",   "ja": "生物学", "type": "discipline", "disciplineId": "biology",   "kpBonus": 0.5, "desc": "生命の仕組みと進化を探る学問。" },
+    { "a": "tele-",  "b": "scope", "word": "telescope", "ja": "望遠鏡", "type": "blueprint",  "targetItem": "telescope",   "kpBonus": 0.4, "desc": "遠くを見る道具の設計図（仮説）。" },
+    { "a": "hydro-", "b": "gen",   "word": "hydrogen",  "ja": "水素",   "type": "concept",    "kpBonus": 0.4, "desc": "「水を生み出すもの」という意味の元素名。" }
   ]
 }
