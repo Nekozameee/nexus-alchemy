@@ -1,19 +1,25 @@
 {
-  "hydro-": { "meaning": "水 (en)", "lang": "en" },
-  "-gen": { "meaning": "生み出す (en)", "lang": "en" },
-  "re-": { "meaning": "再び (en)", "lang": "en" },
-  "cord": { "meaning": "心・記憶 (en)", "lang": "en" },
-  "tele-": { "meaning": "遠く (en)", "lang": "en" },
-  "scope": { "meaning": "見る (en)", "lang": "en" },
-  "水": { "meaning": "みず", "lang": "ja/zh" },
-  "蒸": { "meaning": "むす・上がる", "lang": "ja/zh" },
-  "気": { "meaning": "きたい・エネルギー", "lang": "ja" },
-  "气": { "meaning": "きたい", "lang": "zh" },
-  "轻": { "meaning": "かるい", "lang": "zh" },
-  "素": { "meaning": "もと", "lang": "ja" },
-  "望": { "meaning": "のぞむ・見る", "lang": "ja/zh" },
-  "遠": { "meaning": "とおい", "lang": "ja" },
-  "远": { "meaning": "とおい", "lang": "zh" },
-  "鏡": { "meaning": "かがみ・レンズ", "lang": "ja" },
-  "镜": { "meaning": "かがみ・レンズ", "lang": "zh" }
+  "etymRoots": [
+    { "id": "hydro-", "meaning": "水",         "unlockLabel": "hydrogen（水素）を分解" },
+    { "id": "geo-",   "meaning": "大地・地球", "unlockLabel": "earth（土）などを分解" },
+    { "id": "bio-",   "meaning": "生命",       "unlockLabel": "life（生命）を分解" },
+    { "id": "scope",  "meaning": "見る",       "unlockLabel": "telescope（望遠鏡）を分解" },
+    { "id": "re-",    "meaning": "再び",       "unlockLabel": "record（記録）を分解" },
+    { "id": "cord",   "meaning": "心・記憶",   "unlockLabel": "record（記録）を分解" },
+    { "id": "logy",   "meaning": "学問・論理", "unlockLabel": "science（科学）を分解" },
+    { "id": "tele-",  "meaning": "遠く",       "unlockLabel": "telescope（望遠鏡）を分解" },
+    { "id": "gen",    "meaning": "生み出す",   "unlockLabel": "hydrogen（水素）を分解" }
+  ],
+  "wordDecomposeRules": {
+    "chem_h2":   { "word": "hydrogen",  "roots": ["hydro-", "gen"],  "note": "「水(hydro)を生み出す(gen)もの」" },
+    "telescope": { "word": "telescope", "roots": ["tele-", "scope"], "note": "「遠く(tele)を見る(scope)」" },
+    "record":    { "word": "record",    "roots": ["re-", "cord"],    "note": "「再び(re)心に留める(cord)」" }
+  },
+  "kanjiDecomposeRules": {
+    "steam":     { "ja": ["水", "蒸", "気"], "zh": ["水", "蒸", "气"] },
+    "telescope": { "ja": ["望", "遠", "鏡"], "zh": ["望", "远", "镜"] },
+    "record":    { "ja": ["記", "録"],       "zh": ["记", "录"] },
+    "science":   { "ja": ["科", "学"],       "zh": ["科", "学"] },
+    "chem_h2":   { "ja": ["水", "素"],       "zh": ["氢"] }
+  }
 }
