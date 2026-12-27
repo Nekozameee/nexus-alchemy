@@ -1,40 +1,197 @@
-import { renderIntuitive } from "./intuitive.js";
-import { renderChem } from "./chem.js";
-import { renderLang } from "./lang.js";
+import { renderIntuitiveMode } from "./intuitive.js";
+import { renderChemMode } from "./chem.js";
+import { renderLangMode } from "./lang.js";
+import { initStarMap } from "./map3d.js";
 
-const STORAGE_KEY = "nexus_alchemy_save_v1";
+const STORAGE_KEY = "nexus_alchemy_proto_v2";
+
+function createInitialState() {
+  return {
+    discovered: ["fire", "water", "earth", "air"],
+    chemFound: [],
+    elementsUnlocked: [],
+    translatedIds: [],
+    jaRecognizedIds: [],
+    zhTranslatedIds: [],
+    rootsUnlocked: [],
+    kanjiUnlocked: [],
+    etymFound: [],
+    blueprints: [],
+    disciplines: [],
+    scienceUnlocked: false,
+    kp: 0,
+    mode: "intuitive"
+  };
+}
 
 export const ctx = {
-  data: { elements: {}, roots: {}, recipes: {} },
-  state: {
-    discovered: [],
-    chemTokens: [],
-    translated: {},   // { elementId: { ja: bool, en: bool, zh: bool } }
-    decomposed: {},   // { elementId: { ja: bool, en: bool, zh: bool } }
-    rootsUnlocked: []
+  data: {
+    items: {},
+    etymRoots: [],
+    wordDecomposeRules: {},
+    kanjiDecomposeRules: {},
+    intuitiveRecipes: [],
+    decomposeRecipes: [],
+    chemEquations: [],
+    chemTokenLabels: {},
+    etymRecipes: []
   },
-  save() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
+  state: createInitialState(),
+  intSlots: [null, null],
+  langSlots: [null, null],
+  chemSlots: [null, null],
+  lastMessage: {
+    tone: "info",
+    title: "まずは自然を混ぜてみよう",
+    body: "<strong>火 ＋ 水</strong> や <strong>水 ＋ 土</strong> から始めてみよう。"
   },
-  toast(msg) {
-    const el = document.getElementById("toast");
-    el.textContent = msg;
-    el.classList.remove("hidden");
-    clearTimeout(this._timer);
-    this._timer = setTimeout(() => el.classList.add("hidden"), 2600);
+
+  samePair(x, y, a, b) {
+    return (x === a && y === b) || (x === b && y === a);
   },
-  unlockElement(id) {
-    if (!this.state.discovered.includes(id)) {
-      this.state.discovered.push(id);
-      this.save();
-      return true;
+
+  isRootUnlocked(root) {
+    if (!root) return false;
+    return (this.state.rootsUnlocked || []).includes(root.id);
+  },
+
+  saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
+    } catch (e) {}
+  },
+
+  loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.discovered)) {
+        this.state = { ...createInitialState(), ...parsed };
+      }
+    } catch (e) {}
+  },
+
+  getKpRate() {
+    let rate = 0;
+    rate += this.state.discovered.length * 0.1;
+    rate += this.state.chemFound.length * 0.4;
+    if (this.state.scienceUnlocked) rate += 0.5;
+    this.state.etymFound.forEach(word => {
+      const rec = this.data.etymRecipes.find(r => r.word === word);
+      if (rec) rate += rec.kpBonus;
+    });
+    return Math.max(0, Number(rate.toFixed(1)));
+  },
+
+  toast(text, tone = "info") {
+    const box = document.getElementById("toast-box");
+    const el = document.createElement("div");
+    const color =
+      tone === "success" ? "bg-emerald-900/90 border-emerald-400/60 text-emerald-100" :
+      tone === "warn"    ? "bg-amber-900/90 border-amber-400/60 text-amber-100" :
+                           "bg-slate-900/90 border-slate-500/60 text-slate-100";
+    el.className = `px-3.5 py-2 rounded-xl border text-xs font-bold shadow-xl pop-in ${color}`;
+    el.textContent = text;
+    box.appendChild(el);
+    setTimeout(() => { el.remove(); }, 3200);
+  },
+
+  openCelebrate(emoji, title, desc) {
+    document.getElementById("cel-emoji").textContent = emoji;
+    document.getElementById("cel-title").textContent = title;
+    document.getElementById("cel-desc").innerHTML = desc;
+    const m = document.getElementById("celebrate-modal");
+    m.classList.remove("hidden");
+    m.classList.add("flex");
+  },
+
+  updateChrome() {
+    document.body.className = `mode-${this.state.mode} px-3 pt-3 sm:px-5 sm:pt-5`;
+
+    const subtitle = document.getElementById("header-subtitle");
+    if (!this.state.scienceUnlocked) {
+      subtitle.textContent = "未整理の自然界 — 観察と記録を重ねて「科学」を生み出そう";
+    } else if (this.state.mode === "intuitive") {
+      subtitle.textContent = "🔥 直感モード — アトリエ（モノ・現象の自由な探索）";
+    } else if (this.state.mode === "chem") {
+      subtitle.textContent = "🧪 化学ラボ — 精密な設計図（原子と分子の合成）";
+    } else {
+      subtitle.textContent = "🔤 言語書斎 — 多言語辞書と語源パズル（仮説・学問の創出）";
     }
-    return false;
+
+    const totalCount = Object.keys(this.data.items).length + this.data.etymRecipes.length;
+    const currentFound = this.state.discovered.length + this.state.chemFound.length + this.state.etymFound.length;
+    document.getElementById("progress-count").textContent = currentFound;
+    document.getElementById("total-count").textContent = totalCount;
+    document.getElementById("kp-value").textContent = Math.floor(this.state.kp);
+    document.getElementById("kp-rate").textContent = this.getKpRate().toFixed(1);
+
+    document.getElementById("dock-chem").classList.toggle("hidden", !this.state.scienceUnlocked);
+    document.getElementById("dock-lang").classList.toggle("hidden", !this.state.scienceUnlocked);
+
+    document.querySelectorAll(".dock-btn").forEach(btn => {
+      const m = btn.dataset.mode;
+      const active = m === this.state.mode;
+      const isHidden = (m !== "intuitive" && !this.state.scienceUnlocked) ? "hidden " : "";
+      btn.className = `dock-btn ${isHidden}px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition `;
+      if (active && m === "intuitive") btn.className += "bg-amber-500/25 text-amber-200 border border-amber-400/60 shadow";
+      else if (active && m === "chem") btn.className += "bg-sky-500/25 text-sky-200 border border-sky-400/60 shadow";
+      else if (active && m === "lang") btn.className += "bg-emerald-500/25 text-emerald-200 border border-emerald-400/60 shadow";
+      else btn.className += "text-slate-400 hover:text-white border border-transparent";
+    });
   },
-  renderAll() {
-    renderIntuitive(this);
-    renderChem(this);
-    renderLang(this);
+
+  renderMode() {
+    const container = document.getElementById("mode-container");
+    if (this.state.mode === "intuitive") renderIntuitiveMode(container, this);
+    else if (this.state.mode === "chem") renderChemMode(container, this);
+    else renderLangMode(container, this);
+  },
+
+  renderMapModal() {
+    const s = this.state;
+    const nodeBadge = (label, active, cls) =>
+      `<span class="px-2.5 py-1 rounded-lg border text-[11px] font-bold ${active ? cls : "bg-slate-900/60 border-slate-700/60 text-slate-500"}">${label}</span>`;
+
+    document.getElementById("map-content").innerHTML = `
+      <div class="space-y-4">
+        <div class="p-3.5 rounded-2xl border border-amber-500/30 bg-slate-950/60 space-y-2">
+          <div class="text-xs font-extrabold text-amber-300 border-b border-amber-500/20 pb-1">1. 直感・経験則（すべての出発点）</div>
+          <div class="flex flex-wrap gap-1.5">
+            ${nodeBadge("火・水・土・空気", true, "bg-amber-600/30 border-amber-400/50 text-amber-100")}
+            ${nodeBadge("観察", s.discovered.includes("observation"), "bg-amber-600/30 border-amber-400/50 text-amber-100")}
+            ${nodeBadge("記録", s.discovered.includes("record"), "bg-amber-600/30 border-amber-400/50 text-amber-100")}
+            ${nodeBadge("科学", s.scienceUnlocked, "bg-indigo-600/40 border-indigo-400/70 text-indigo-100")}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="p-3.5 rounded-2xl border border-sky-500/30 bg-slate-950/60 space-y-2">
+            <div class="text-xs font-extrabold text-sky-300 border-b border-sky-500/20 pb-1">自然科学</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${nodeBadge("化学ラボ", s.scienceUnlocked, "bg-sky-600/30 border-sky-400/50 text-sky-100")}
+              ${nodeBadge("生物学 (bio+logy)", s.disciplines.includes("biology"), "bg-emerald-600/30 border-emerald-400/50 text-emerald-100")}
+              ${nodeBadge("地質学 (geo+logy)", s.disciplines.includes("geology"), "bg-amber-600/30 border-amber-400/50 text-amber-100")}
+            </div>
+          </div>
+          <div class="p-3.5 rounded-2xl border border-amber-500/30 bg-slate-950/60 space-y-2">
+            <div class="text-xs font-extrabold text-amber-300 border-b border-amber-500/20 pb-1">社会科学</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${nodeBadge("知識組織論（準備中）", false, "")}
+              ${nodeBadge("科学史（準備中）", false, "")}
+            </div>
+          </div>
+          <div class="p-3.5 rounded-2xl border border-purple-500/30 bg-slate-950/60 space-y-2">
+            <div class="text-xs font-extrabold text-purple-300 border-b border-purple-500/20 pb-1">形式科学</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${nodeBadge("論理学（準備中）", false, "")}
+              ${nodeBadge("数学（準備中）", false, "")}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
   }
 };
 
@@ -44,34 +201,80 @@ async function init() {
     fetch("./data/roots.json").then(r => r.json()),
     fetch("./data/recipes.json").then(r => r.json())
   ]);
-  ctx.data = { elements, roots, recipes };
 
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if (saved) {
-    ctx.state = JSON.parse(saved);
-  } else {
-    ctx.state.discovered = Object.values(elements)
-      .filter(e => e.initial)
-      .map(e => e.id);
-    ctx.save();
-  }
+  ctx.data = {
+    items: elements,
+    etymRoots: roots.etymRoots,
+    wordDecomposeRules: roots.wordDecomposeRules,
+    kanjiDecomposeRules: roots.kanjiDecomposeRules,
+    intuitiveRecipes: recipes.intuitive,
+    decomposeRecipes: recipes.decompose,
+    chemEquations: recipes.chemEquations,
+    chemTokenLabels: recipes.chemTokenLabels,
+    etymRecipes: recipes.etym
+  };
 
-  document.querySelectorAll(".tab-btn").forEach(btn => {
+  initStarMap(ctx);
+
+  // 放置ループ（1秒ごとに自動加算）
+  setInterval(() => {
+    const rate = ctx.getKpRate();
+    if (rate > 0) {
+      ctx.state.kp = Number((ctx.state.kp + rate).toFixed(1));
+      document.getElementById("kp-value").textContent = Math.floor(ctx.state.kp);
+      document.getElementById("kp-rate").textContent = rate.toFixed(1);
+      ctx.saveState();
+    }
+  }, 1000);
+
+  document.querySelectorAll(".dock-btn").forEach(btn => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-      btn.classList.add("active");
-      document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
-      ctx.renderAll();
+      const m = btn.dataset.mode;
+      if (m !== "intuitive" && !ctx.state.scienceUnlocked) return;
+      ctx.state.mode = m;
+      ctx.saveState();
+      ctx.updateChrome();
+      ctx.renderMode();
     });
   });
 
-  document.getElementById("reset-btn").addEventListener("click", () => {
-    localStorage.removeItem(STORAGE_KEY);
-    location.reload();
+  document.getElementById("open-map-btn").addEventListener("click", () => {
+    ctx.renderMapModal();
+    const m = document.getElementById("map-modal");
+    m.classList.remove("hidden");
+    m.classList.add("flex");
+  });
+  document.getElementById("close-map-btn").addEventListener("click", () => {
+    const m = document.getElementById("map-modal");
+    m.classList.add("hidden");
+    m.classList.remove("flex");
   });
 
-  ctx.renderAll();
+  document.getElementById("cel-close-btn").addEventListener("click", () => {
+    const m = document.getElementById("celebrate-modal");
+    m.classList.add("hidden");
+    m.classList.remove("flex");
+  });
+
+  document.getElementById("reset-btn").addEventListener("click", () => {
+    ctx.state = createInitialState();
+    ctx.intSlots = [null, null];
+    ctx.langSlots = [null, null];
+    ctx.chemSlots = [null, null];
+    ctx.lastMessage = {
+      tone: "info",
+      title: "リセット完了",
+      body: "まずは <strong>火 ＋ 水</strong> や <strong>水 ＋ 土</strong> から始めてみよう。"
+    };
+    ctx.saveState();
+    ctx.updateChrome();
+    ctx.renderMode();
+    ctx.toast("最初からやり直します。", "info");
+  });
+
+  ctx.loadState();
+  ctx.updateChrome();
+  ctx.renderMode();
 }
 
 init();
