@@ -3,32 +3,142 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nexus Alchemy</title>
+  <title>Nexus Alchemy｜直感・化学・言語の知識樹</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter / Noto Serif JP / JetBrains Mono -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Serif+JP:wght@500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
-<body>
-  <header class="header">
-    <h1>Nexus Alchemy</h1>
-    <nav class="tabs">
-      <button class="tab-btn active" data-tab="intuitive">直感アトリエ</button>
-      <button class="tab-btn" data-tab="chem">化学ラボ</button>
-      <button class="tab-btn" data-tab="lang">言語書斎</button>
-    </nav>
-    <button id="reset-btn" class="reset-btn">リセット</button>
-  </header>
+<body class="mode-intuitive px-3 pt-3 sm:px-5 sm:pt-5">
+  <div class="max-w-6xl mx-auto space-y-4">
 
-  <main class="container">
-    <!-- 直感アプローチ -->
-    <section id="tab-intuitive" class="tab-panel active"></section>
+    <!-- 共通ヘッダー（発見数・知見ポイント・全体マップ・リセット） -->
+    <header class="bg-slate-900/75 backdrop-blur-md border border-slate-700/60 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-xl">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 via-sky-500 to-emerald-500 flex items-center justify-center text-xl shadow-lg shrink-0">
+          ⚗️
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">Nexus Alchemy</h1>
+          <p id="header-subtitle" class="text-[11px] text-slate-400">未整理の自然界 — 観察と記録を重ねて「科学」を生み出そう</p>
+        </div>
+      </div>
 
-    <!-- 化学ラボ -->
-    <section id="tab-chem" class="tab-panel"></section>
+      <div class="flex items-center gap-2 flex-wrap">
+        <!-- 知見ポイント（放置で自動増加） -->
+        <div class="px-3 py-1.5 rounded-xl bg-slate-950/80 border border-amber-400/35 text-xs flex items-center gap-2">
+          <span class="text-amber-300 font-bold">知見:</span>
+          <span id="kp-value" class="text-white font-extrabold font-mono">0</span>
+          <span class="text-[10px] text-emerald-300 font-mono">(+<span id="kp-rate">0.0</span>/秒)</span>
+        </div>
 
-    <!-- 言語書斎 -->
-    <section id="tab-lang" class="tab-panel"></section>
-  </main>
+        <div class="px-3 py-1.5 rounded-xl bg-slate-950/80 border border-slate-700/70 text-xs font-semibold text-slate-300">
+          発見: <span id="progress-count" class="text-white font-bold">4</span> / <span id="total-count">0</span>
+        </div>
 
-  <div id="toast" class="toast hidden"></div>
+        <button id="open-map-btn" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/35 border border-indigo-400/40 text-indigo-200 text-xs font-bold transition">
+          🌳 全体マップ
+        </button>
+
+        <button id="reset-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-rose-900/50 border border-slate-600/50 hover:border-rose-400/50 text-slate-300 hover:text-rose-200 text-xs font-bold transition">
+          リセット
+        </button>
+      </div>
+    </header>
+
+    <!-- メイン表示エリア（モードごとに完全に切り替わる） -->
+    <main id="mode-container"></main>
+  </div>
+
+  <!-- 下部固定ドック（科学の解放前は「直感」のみ表示） -->
+  <nav class="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 px-2">
+    <div class="flex items-center gap-1.5 p-1.5 rounded-2xl bg-slate-950/90 backdrop-blur-xl border border-slate-700/80 shadow-2xl">
+      <button id="dock-intuitive" data-mode="intuitive" type="button"
+        class="dock-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
+        <span>🔥</span><span>直感</span>
+      </button>
+      <button id="dock-chem" data-mode="chem" type="button"
+        class="dock-btn hidden px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
+        <span>🧪</span><span>化学ラボ</span>
+      </button>
+      <button id="dock-lang" data-mode="lang" type="button"
+        class="dock-btn hidden px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
+        <span>🔤</span><span>言語書斎</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 🌌 3D語源星図モーダル（HTML5 Canvasによる擬似3Dネットワーク） -->
+  <div id="starmap-modal" class="fixed inset-0 bg-[#02050c]/95 backdrop-blur-md z-50 hidden flex-col">
+    <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-emerald-500/25 bg-slate-950/80">
+      <div>
+        <h2 class="text-sm sm:text-base font-extrabold text-emerald-200 flex items-center gap-2">
+          <span>🌌</span><span>3D 語源星図（Canvas）</span>
+        </h2>
+        <p class="text-[11px] text-slate-400">ドラッグで回転・ホイールでズーム。星をクリックすると関連する語源とラインが光ります。</p>
+      </div>
+      <div class="flex items-center gap-3 text-[11px]">
+        <span class="flex items-center gap-1 text-sky-300"><span class="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block"></span>接頭辞</span>
+        <span class="flex items-center gap-1 text-amber-300"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>語根</span>
+        <span class="flex items-center gap-1 text-purple-300"><span class="w-2.5 h-2.5 rounded-full bg-purple-400 inline-block"></span>接尾辞</span>
+        <span class="flex items-center gap-1 text-white"><span class="w-2.5 h-2.5 rounded-full bg-white inline-block shadow-[0_0_8px_#fff]"></span>単語・概念</span>
+        <button id="close-starmap-btn" type="button" class="ml-2 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-xs font-bold text-slate-200 transition">
+          とじる
+        </button>
+      </div>
+    </div>
+    <div class="relative flex-1 w-full overflow-hidden">
+      <canvas id="starmap-canvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+      <!-- 選択中の星の情報パネル -->
+      <div id="starmap-info" class="hidden absolute bottom-4 left-4 right-4 sm:right-auto sm:w-80 bg-slate-950/90 border border-emerald-400/40 rounded-2xl p-4 shadow-2xl space-y-2 pop-in">
+        <div class="flex items-center justify-between gap-2">
+          <div id="starmap-info-title" class="text-sm font-extrabold text-white"></div>
+          <span id="starmap-info-kind" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300"></span>
+        </div>
+        <p id="starmap-info-desc" class="text-xs text-slate-300 leading-relaxed"></p>
+        <div class="flex items-center gap-2 pt-1">
+          <button id="starmap-send-btn" type="button" class="hidden flex-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+            書斎のスロットに送る
+          </button>
+          <button id="starmap-clear-sel" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition">
+            選択解除
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 全体マップ（知識樹）モーダル -->
+  <div id="map-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-4xl max-h-[85vh] overflow-y-auto p-5 space-y-5 pop-in shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-700/70 pb-3">
+        <div>
+          <h2 class="text-base font-extrabold text-white">🌳 知識の樹（全体マップ）</h2>
+          <p class="text-xs text-slate-400">未整理の直感から「科学」が生まれ、学問の枝が分かれていきます。</p>
+        </div>
+        <button id="close-map-btn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition">
+          とじる
+        </button>
+      </div>
+      <div id="map-content" class="space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- 解放・祝福モーダル（科学誕生など） -->
+  <div id="celebrate-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-gradient-to-br from-slate-900 via-indigo-950/90 to-slate-900 border border-indigo-400/60 rounded-3xl w-full max-w-md p-6 text-center space-y-4 pop-in shadow-2xl">
+      <div class="text-5xl" id="cel-emoji">🌌</div>
+      <h2 id="cel-title" class="text-xl font-extrabold text-white">新しい時代が開かれました</h2>
+      <p id="cel-desc" class="text-xs text-slate-300 leading-relaxed"></p>
+      <button id="cel-close-btn" type="button" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-sky-500 hover:opacity-95 text-white font-extrabold text-sm shadow-lg transition">
+        新しい世界を見る
+      </button>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast-box" class="fixed top-20 right-4 z-50 space-y-2 pointer-events-none"></div>
 
   <script type="module" src="js/main.js"></script>
 </body>
