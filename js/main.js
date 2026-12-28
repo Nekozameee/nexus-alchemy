@@ -98,6 +98,35 @@ export const ctx = {
     setTimeout(() => { el.remove(); }, 3200);
   },
 
+  showDiscovery(item) {
+    if (!item) return;
+
+    const old = document.getElementById("discovery-overlay");
+    if (old) old.remove();
+
+    const el = document.createElement("div");
+    el.id = "discovery-overlay";
+    el.className = "fixed inset-0 z-50 flex items-center justify-center pointer-events-none";
+
+    el.innerHTML = `
+      <div class="relative flex flex-col items-center justify-center discovery-pop">
+        <div class="absolute w-32 h-32 rounded-full border-2 border-amber-300/80 discovery-ring"></div>
+        <div class="absolute w-44 h-44 rounded-full bg-amber-400/15 blur-2xl"></div>
+        <div class="relative px-8 py-6 rounded-2xl border border-amber-300/60 bg-slate-950/90 backdrop-blur-md shadow-[0_0_40px_rgba(251,191,36,0.25)] text-center">
+          <div class="text-[10px] font-bold tracking-[0.25em] text-amber-300 mb-2">NEW DISCOVERY</div>
+          <div class="text-6xl mb-2 drop-shadow-[0_0_12px_rgba(255,255,255,0.4)]">${item.emoji || "✨"}</div>
+          <div class="text-xl font-bold text-white tracking-wide">${item.ja || item.name || ""}</div>
+          ${item.en ? `<div class="text-xs text-slate-400 mt-0.5">${item.en}</div>` : ""}
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(el);
+    setTimeout(() => {
+      if (el.parentNode) el.remove();
+    }, 1900);
+  },
+
   openCelebrate(emoji, title, desc) {
     document.getElementById("cel-emoji").textContent = emoji;
     document.getElementById("cel-title").textContent = title;
@@ -224,61 +253,4 @@ async function init() {
   setInterval(() => {
     const rate = ctx.getKpRate();
     if (rate > 0) {
-      ctx.state.kp = Number((ctx.state.kp + rate).toFixed(1));
-      document.getElementById("kp-value").textContent = Math.floor(ctx.state.kp);
-      document.getElementById("kp-rate").textContent = rate.toFixed(1);
-      ctx.saveState();
-    }
-  }, 1000);
-
-  document.querySelectorAll(".dock-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const m = btn.dataset.mode;
-      if (m !== "intuitive" && !ctx.state.scienceUnlocked) return;
-      ctx.state.mode = m;
-      ctx.saveState();
-      ctx.updateChrome();
-      ctx.renderMode();
-    });
-  });
-
-  document.getElementById("open-map-btn").addEventListener("click", () => {
-    ctx.renderMapModal();
-    const m = document.getElementById("map-modal");
-    m.classList.remove("hidden");
-    m.classList.add("flex");
-  });
-  document.getElementById("close-map-btn").addEventListener("click", () => {
-    const m = document.getElementById("map-modal");
-    m.classList.add("hidden");
-    m.classList.remove("flex");
-  });
-
-  document.getElementById("cel-close-btn").addEventListener("click", () => {
-    const m = document.getElementById("celebrate-modal");
-    m.classList.add("hidden");
-    m.classList.remove("flex");
-  });
-
-  document.getElementById("reset-btn").addEventListener("click", () => {
-    ctx.state = createInitialState();
-    ctx.intSlots = [null, null];
-    ctx.langSlots = [null, null];
-    ctx.chemSlots = [null, null];
-    ctx.lastMessage = {
-      tone: "info",
-      title: "リセット完了",
-      body: "まずは <strong>火 ＋ 水</strong> や <strong>水 ＋ 土</strong> から始めてみよう。"
-    };
-    ctx.saveState();
-    ctx.updateChrome();
-    ctx.renderMode();
-    ctx.toast("最初からやり直します。", "info");
-  });
-
-  ctx.loadState();
-  ctx.updateChrome();
-  ctx.renderMode();
-}
-
-init();
+      ctx
