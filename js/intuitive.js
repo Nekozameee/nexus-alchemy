@@ -153,6 +153,9 @@ function handleIntuitiveCombine(ctx) {
 
   if (newlyFound.length > 0) {
     ctx.toast(`発見！ ${newlyFound.map(id => items[id].ja).join("・")}`, "success");
+    if (typeof ctx.showDiscovery === "function") {
+      ctx.showDiscovery(mainItem);
+    }
   }
 
   if (match.out === "science" && !ctx.state.scienceUnlocked) {
