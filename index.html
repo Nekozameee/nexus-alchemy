@@ -109,4 +109,52 @@
       <div id="starmap-info" class="hidden absolute bottom-4 left-4 right-4 sm:right-auto sm:w-80 bg-slate-950/90 border border-emerald-400/40 rounded-2xl p-4 shadow-2xl space-y-2 pop-in">
         <div class="flex items-center justify-between gap-2">
           <div id="starmap-info-title" class="text-sm font-extrabold text-white"></div>
-          <span id="starm
+          <span id="starmap-info-kind" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300"></span>
+        </div>
+        <p id="starmap-info-desc" class="text-xs text-slate-300 leading-relaxed"></p>
+        <div class="flex items-center gap-2 pt-1">
+          <button id="starmap-send-btn" type="button" class="hidden flex-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+            書斎のスロットに送る
+          </button>
+          <button id="starmap-clear-sel" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition">
+            選択解除
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 全体マップ（知識樹）モーダル -->
+  <div id="map-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-4xl max-h-[85vh] overflow-y-auto p-5 space-y-5 pop-in shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-700/70 pb-3">
+        <div>
+          <h2 class="text-base font-extrabold text-white">🌳 知識の樹（全体マップ）</h2>
+          <p class="text-xs text-slate-400">未整理の直感から「科学」が生まれ、学問の枝が分かれていきます。</p>
+        </div>
+        <button id="close-map-btn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition">
+          とじる
+        </button>
+      </div>
+      <div id="map-content" class="space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- 解放・祝福モーダル（科学誕生など） -->
+  <div id="celebrate-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-gradient-to-br from-slate-900 via-indigo-950/90 to-slate-900 border border-indigo-400/60 rounded-3xl w-full max-w-md p-6 text-center space-y-4 pop-in shadow-2xl">
+      <div class="text-5xl" id="cel-emoji">🌌</div>
+      <h2 id="cel-title" class="text-xl font-extrabold text-white">新しい時代が開かれました</h2>
+      <p id="cel-desc" class="text-xs text-slate-300 leading-relaxed"></p>
+      <button id="cel-close-btn" type="button" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-sky-500 hover:opacity-95 text-white font-extrabold text-sm shadow-lg transition">
+        新しい世界を見る
+      </button>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast-box" class="fixed top-20 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
