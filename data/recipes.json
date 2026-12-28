@@ -18,6 +18,7 @@
     { "a": "human",       "b": "water",       "out": "observation",  "note": "水面の映り込みや流れから『観察』が生まれました！" },
     { "a": "human",       "b": "metal",       "out": "record",       "note": "金属や石に刻むことで『記録』が残せるようになりました！" },
     { "a": "human",       "b": "stone",       "out": "record",       "note": "石に記号を刻むことで『記録』が始まりました！" },
+    { "a": "science",     "b": "record",      "out": "periodic_table", "note": "発見した元素を性質通りに並べてみると、整頓された表が出来上がりました！" },
     { "a": "observation", "b": "record",      "out": "science",      "note": "観察と記録が積み重なり、ついに『科学』が誕生しました！" }
   ],
   "decompose": [
