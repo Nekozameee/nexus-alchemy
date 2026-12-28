@@ -22,6 +22,7 @@
   "human":        { "id": "human",        "emoji": "🧍", "ja": "人間",             "en": "human",               "zh": "人类",            "desc": "考え、道具と言葉を生み出す存在。" },
   "observation":  { "id": "observation",  "emoji": "👁️", "ja": "観察",             "en": "observation",         "zh": "观察",            "desc": "自然や現象をじっと見つめること。" },
   "record":       { "id": "record",       "emoji": "📜", "ja": "記録",             "en": "record",              "zh": "记录",            "desc": "気づきを言葉や記号に残すこと。" },
+  "periodic_table": { "id": "periodic_table", "emoji": "📊", "ja": "元素周期表",    "en": "periodic table",      "zh": "元素周期表",       "desc": "元素の性質を整理してまとめた表。" },
   "science":      { "id": "science",      "emoji": "🌌", "ja": "科学",             "en": "science",             "zh": "科学",            "desc": "観察と記録から生まれた知識の体系。" },
   "chem_h2o":     { "id": "chem_h2o",     "emoji": "💧", "ja": "水 (H₂O)",         "en": "water (H₂O)",         "zh": "水 (H₂O)",        "formula": "H₂O", "domain": "chem", "desc": "水素原子2個と酸素原子1個の分子。" },
   "chem_o2":      { "id": "chem_o2",      "emoji": "🫧", "ja": "酸素 (O₂)",        "en": "oxygen (O₂)",         "zh": "氧气 (O₂)",       "formula": "O₂",  "domain": "chem", "desc": "燃焼や呼吸を支える気体分子。" },
