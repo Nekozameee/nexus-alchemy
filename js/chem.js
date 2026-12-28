@@ -1,3 +1,65 @@
+// 元素周期表のレイアウト（行・列・元素記号・原子番号・日本語名）
+const PERIODIC_LAYOUT = [
+  { sym: "H",  num: 1,  row: 1, col: 1,  ja: "水素" },
+  { sym: "He", num: 2,  row: 1, col: 18, ja: "ヘリウム" },
+  { sym: "Li", num: 3,  row: 2, col: 1,  ja: "リチウム" },
+  { sym: "Be", num: 4,  row: 2, col: 2,  ja: "ベリリウム" },
+  { sym: "B",  num: 5,  row: 2, col: 13, ja: "ホウ素" },
+  { sym: "C",  num: 6,  row: 2, col: 14, ja: "炭素" },
+  { sym: "N",  num: 7,  row: 2, col: 15, ja: "窒素" },
+  { sym: "O",  num: 8,  row: 2, col: 16, ja: "酸素" },
+  { sym: "F",  num: 9,  row: 2, col: 17, ja: "フッ素" },
+  { sym: "Ne", num: 10, row: 2, col: 18, ja: "ネオン" },
+  { sym: "Na", num: 11, row: 3, col: 1,  ja: "ナトリウム" },
+  { sym: "Mg", num: 12, row: 3, col: 2,  ja: "マグネシウム" },
+  { sym: "Al", num: 13, row: 3, col: 13, ja: "アルミニウム" },
+  { sym: "Si", num: 14, row: 3, col: 14, ja: "ケイ素" },
+  { sym: "P",  num: 15, row: 3, col: 15, ja: "リン" },
+  { sym: "S",  num: 16, row: 3, col: 16, ja: "硫黄" },
+  { sym: "Cl", num: 17, row: 3, col: 17, ja: "塩素" },
+  { sym: "Ar", num: 18, row: 3, col: 18, ja: "アルゴン" },
+  { sym: "Fe", num: 26, row: 4, col: 8,  ja: "鉄" },
+  { sym: "Cu", num: 29, row: 4, col: 11, ja: "銅" }
+];
+
+function renderPeriodicTableHTML(state) {
+  const unlockedTable = (state.discovered || []).includes("periodic_table");
+  if (!unlockedTable) return "";
+
+  const unlockedSet = new Set(state.elementsUnlocked || []);
+  const foundCount = PERIODIC_LAYOUT.filter(el => unlockedSet.has(el.sym)).length;
+
+  const cells = PERIODIC_LAYOUT.map(el => {
+    const isFound = unlockedSet.has(el.sym);
+    return `
+      <div
+        style="grid-row: ${el.row}; grid-column: ${el.col};"
+        title="${isFound ? `${el.num} ${el.ja} (${el.sym})` : `未発見 (#${el.num})`}"
+        class="h-11 rounded border flex flex-col items-center justify-center transition ${
+          isFound
+            ? "bg-sky-900/70 border-sky-400 text-sky-100 shadow-[0_0_10px_rgba(56,189,248,0.25)]"
+            : "bg-slate-950/40 border-dashed border-slate-700/80 text-slate-600"
+        }">
+        <span class="text-[8px] leading-none opacity-75">${el.num}</span>
+        <span class="text-xs font-bold leading-tight">${isFound ? el.sym : "?"}</span>
+      </div>`;
+  }).join("");
+
+  return `
+    <section class="panel-chem p-5 space-y-3 mt-4 pop-in">
+      <div class="border-b border-sky-400/25 pb-2 flex items-center justify-between">
+        <h2 class="text-sm font-bold text-sky-300 tracking-wider">[ PERIODIC TABLE ] 元素周期表</h2>
+        <span class="text-[11px] text-slate-400">${foundCount} / ${PERIODIC_LAYOUT.length}</span>
+      </div>
+      <div class="overflow-x-auto pb-1">
+        <div class="grid gap-1 min-w-[680px]" style="grid-template-columns: repeat(18, minmax(32px, 1fr));">
+          ${cells}
+        </div>
+      </div>
+    </section>
+  `;
+}
+
 export function renderChemMode(container, ctx) {
   const { items, decomposeRecipes, chemEquations, chemTokenLabels } = ctx.data;
   const { state, chemSlots } = ctx;
@@ -110,6 +172,8 @@ export function renderChemMode(container, ctx) {
         </div>
       </section>
     </div>
+
+    ${renderPeriodicTableHTML(state)}
   `;
 
   container.querySelectorAll("[data-decompose]").forEach(b => {
