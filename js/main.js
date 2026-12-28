@@ -253,4 +253,61 @@ async function init() {
   setInterval(() => {
     const rate = ctx.getKpRate();
     if (rate > 0) {
-      ctx
+      ctx.state.kp = Number((ctx.state.kp + rate).toFixed(1));
+      document.getElementById("kp-value").textContent = Math.floor(ctx.state.kp);
+      document.getElementById("kp-rate").textContent = rate.toFixed(1);
+      ctx.saveState();
+    }
+  }, 1000);
+
+  document.querySelectorAll(".dock-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const m = btn.dataset.mode;
+      if (m !== "intuitive" && !ctx.state.scienceUnlocked) return;
+      ctx.state.mode = m;
+      ctx.saveState();
+      ctx.updateChrome();
+      ctx.renderMode();
+    });
+  });
+
+  document.getElementById("open-map-btn").addEventListener("click", () => {
+    ctx.renderMapModal();
+    const m = document.getElementById("map-modal");
+    m.classList.remove("hidden");
+    m.classList.add("flex");
+  });
+  document.getElementById("close-map-btn").addEventListener("click", () => {
+    const m = document.getElementById("map-modal");
+    m.classList.add("hidden");
+    m.classList.remove("flex");
+  });
+
+  document.getElementById("cel-close-btn").addEventListener("click", () => {
+    const m = document.getElementById("celebrate-modal");
+    m.classList.add("hidden");
+    m.classList.remove("flex");
+  });
+
+  document.getElementById("reset-btn").addEventListener("click", () => {
+    ctx.state = createInitialState();
+    ctx.intSlots = [null, null];
+    ctx.langSlots = [null, null];
+    ctx.chemSlots = [null, null];
+    ctx.lastMessage = {
+      tone: "info",
+      title: "リセット完了",
+      body: "まずは <strong>火 ＋ 水</strong> や <strong>水 ＋ 土</strong> から始めてみよう。"
+    };
+    ctx.saveState();
+    ctx.updateChrome();
+    ctx.renderMode();
+    ctx.toast("最初からやり直します。", "info");
+  });
+
+  ctx.loadState();
+  ctx.updateChrome();
+  ctx.renderMode();
+}
+
+init();
