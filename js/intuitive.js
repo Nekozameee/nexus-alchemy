@@ -154,7 +154,10 @@ function handleIntuitiveCombine(ctx) {
   if (newlyFound.length > 0) {
     ctx.toast(`発見！ ${newlyFound.map(id => items[id].ja).join("・")}`, "success");
     if (typeof ctx.showDiscovery === "function") {
-      ctx.showDiscovery(mainItem);
+      ctx.showDiscovery(mainItem, {
+        note: match.note || "",
+        byproducts: bpFound.map(id => items[id]).filter(Boolean)
+      });
     }
   }
 
