@@ -309,3 +309,4 @@ export function initStarMap(ctx) {
     ctx.renderMode();
     ctx.toast(`「${starMap.selectedId}」を書斎のトレイに追加しました`, "info");
   });
+}
