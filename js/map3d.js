@@ -16,13 +16,13 @@ const starMap = {
 };
 
 function getRootKind(id) {
-  if (["tele-", "bio-", "geo-", "hydro-"].includes(id)) return "prefix";
-  if (["logy"].includes(id)) return "suffix";
+  if (id.endsWith("-")) return "prefix";
+  if (id.startsWith("-")) return "suffix";
   return "root";
 }
 
 function buildStarGraph(ctx) {
-  const { etymRoots, etymRecipes } = ctx.data;
+  const { etymRoots, lexicon } = ctx.data;
   const nodes = [];
   const edges = [];
 
@@ -35,40 +35,62 @@ function buildStarGraph(ctx) {
     "logy":   [ 130,  70, -40],
     "gen":    [  60, -140, -90],
     "re-":    [ 180,  40, 120],
-    "cord":   [ 190, -50,  80]
+    "cord":   [ 190, -50,  80],
+    "graph":  [ 120, 140,  40]
   };
 
+  // 未指定の語根は球面上に均等配置して重なりを防ぐ
+  const missing = etymRoots.filter(r => !rootCoords[r.id]);
+  missing.forEach((r, i) => {
+    const phi = Math.acos(1 - (2 * (i + 0.5)) / Math.max(1, missing.length));
+    const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+    const rad = 215;
+    rootCoords[r.id] = [
+      Math.round(rad * Math.sin(phi) * Math.cos(theta)),
+      Math.round(rad * Math.cos(phi)),
+      Math.round(rad * Math.sin(phi) * Math.sin(theta))
+    ];
+  });
+
   etymRoots.forEach(r => {
-    const [x, y, z] = rootCoords[r.id] || [0, 0, 0];
+    const [x, y, z] = rootCoords[r.id];
     const unlocked = ctx.isRootUnlocked(r);
     nodes.push({
       id: r.id,
       label: unlocked ? r.id : "???",
       kind: getRootKind(r.id),
-      desc: unlocked ? `意味: 「${r.meaning}」` : `未解放の語源パーツ（『${r.unlockLabel}』を発見すると星図に現れます）`,
+      desc: unlocked ? `意味: 「${r.meaning}」` : `未解放の語源パーツ（${r.unlockLabel}）`,
       x, y, z,
       radius: unlocked ? 9 : 6,
       found: unlocked
     });
   });
 
-  etymRecipes.forEach((rec, idx) => {
-    const a = rootCoords[rec.a] || [0, 0, 0];
-    const b = rootCoords[rec.b] || [0, 0, 0];
-    const isFound = ctx.state.etymFound.includes(rec.word);
+  Object.entries(lexicon || {}).forEach(([id, entry], idx) => {
+    const parts = entry.en?.parts || [];
+    if (parts.length < 2) return;
+    const isFound = (ctx.state.etymFound || []).includes(id);
+    const avg = parts.reduce((acc, p) => {
+      const c = rootCoords[p] || [0, 0, 0];
+      return [acc[0] + c[0], acc[1] + c[1], acc[2] + c[2]];
+    }, [0, 0, 0]);
+    const n = parts.length;
     nodes.push({
-      id: `word:${rec.word}`,
-      label: isFound ? rec.word : "???",
+      id: `word:${id}`,
+      label: isFound ? entry.en.word : "???",
       kind: "word",
-      desc: isFound ? `${rec.ja} — ${rec.desc}` : `未発見の概念（関連する語源を解放して組み合わせてみよう）`,
-      x: (a[0] + b[0]) * 0.5 + (idx % 2 === 0 ? 18 : -18),
-      y: (a[1] + b[1]) * 0.5 - 24,
-      z: (a[2] + b[2]) * 0.5 + 30,
+      desc: isFound
+        ? `${entry.ja?.word || id} — ${entry.history || entry.en.note || entry.desc}`
+        : `未発見の概念（関連する語源を解放して組み合わせてみよう）`,
+      x: (avg[0] / n) * 1.15 + (idx % 2 === 0 ? 12 : -12),
+      y: (avg[1] / n) * 1.15 - 16,
+      z: (avg[2] / n) * 1.15,
       radius: isFound ? 14 : 11,
       found: isFound
     });
-    edges.push({ from: rec.a, to: `word:${rec.word}`, found: isFound });
-    edges.push({ from: rec.b, to: `word:${rec.word}`, found: isFound });
+    parts.forEach(p => {
+      edges.push({ from: p, to: `word:${id}`, found: isFound });
+    });
   });
 
   starMap.nodes = nodes;
@@ -279,10 +301,11 @@ export function initStarMap(ctx) {
   });
   document.getElementById("starmap-send-btn").addEventListener("click", () => {
     if (!starMap.selectedId || starMap.selectedId.startsWith("word:")) return;
-    if (!ctx.langSlots[0]) ctx.langSlots[0] = starMap.selectedId;
-    else ctx.langSlots[1] = starMap.selectedId;
+    ctx.state.langCraftMode = "en";
+    ctx.langSlots = (ctx.langSlots || []).filter(Boolean);
+    ctx.langSlots.push(starMap.selectedId);
     closeStarMap();
+    ctx.saveState();
     ctx.renderMode();
-    ctx.toast(`「${starMap.selectedId}」を書斎のスロットに送りました`, "info");
+    ctx.toast(`「${starMap.selectedId}」を書斎のトレイに追加しました`, "info");
   });
-}
