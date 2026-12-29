@@ -325,3 +325,44 @@ async function init() {
 }
 
 init();
+
+// 語源の組み合わせを比較用のキーに変換（ordered: false なら順不同で一致）
+export function makeMorphKey(parts, ordered = false) {
+  const arr = [...parts];
+  if (!ordered) arr.sort();
+  return arr.join("|");
+}
+
+// 起動時に roots.json から「語源の組み合わせ -> 単語リスト」の逆引き表を自動作成
+export function buildMorphIndex(data, { ordered = false } = {}) {
+  const index = { en: new Map(), ja: new Map(), zh: new Map() };
+
+  const add = (lang, parts, entry) => {
+    // 0〜1個の単一語（steam や 湯、氢・氧など）は合成照合から除外
+    if (!Array.isArray(parts) || parts.length < 2) return;
+    const key = makeMorphKey(parts, ordered);
+    if (!index[lang].has(key)) index[lang].set(key, []);
+    // 配列で持たせることで、同じ語源を持つ複数語にも対応できる
+    index[lang].get(key).push(entry);
+  };
+
+  // 英語: wordDecomposeRules から自動登録
+  Object.entries(data.wordDecomposeRules || {}).forEach(([id, rule]) => {
+    add("en", rule.roots, { id, word: rule.word, note: rule.note || "" });
+  });
+
+  // 日本語・中国語: kanjiDecomposeRules から自動登録
+  Object.entries(data.kanjiDecomposeRules || {}).forEach(([id, rule]) => {
+    if (rule.ja) add("ja", rule.ja, { id, word: rule.ja.join(""), note: "" });
+    if (rule.zh) add("zh", rule.zh, { id, word: rule.zh.join(""), note: "" });
+  });
+
+  return index;
+}
+
+// 選択した語源の配列で照合する（一致した単語を配列で返す）
+export function lookupByMorphs(index, lang, selectedParts, { ordered = false } = {}) {
+  if (!selectedParts || selectedParts.length < 2) return [];
+  const key = makeMorphKey(selectedParts, ordered);
+  return index[lang]?.get(key) || [];
+}
