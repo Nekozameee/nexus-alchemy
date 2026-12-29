@@ -16,6 +16,7 @@ function createInitialState() {
     rootsUnlocked: [],
     kanjiUnlocked: [],
     etymFound: [],
+    etymFoundLangs: {},
     blueprints: [],
     disciplines: [],
     langCraftMode: "en", // "en" | "ja" | "zh"
@@ -29,17 +30,18 @@ export const ctx = {
   data: {
     items: {},
     etymRoots: [],
-    wordDecomposeRules: {},
-    kanjiDecomposeRules: {},
+    jaMorphemes: [],
+    zhMorphemes: [],
+    lexicon: {},
+    morphIndex: { en: new Map(), ja: new Map(), zh: new Map() },
     intuitiveRecipes: [],
     decomposeRecipes: [],
     chemEquations: [],
-    chemTokenLabels: {},
-    etymRecipes: []
+    chemTokenLabels: {}
   },
   state: createInitialState(),
   intSlots: [null, null],
-  langSlots: [null, null],
+  langSlots: [],
   chemSlots: [null, null],
   lastMessage: {
     tone: "info",
@@ -54,6 +56,31 @@ export const ctx = {
   isRootUnlocked(root) {
     if (!root) return false;
     return (this.state.rootsUnlocked || []).includes(root.id);
+  },
+
+  makeMorphKey(parts) {
+    return [...parts].sort().join("|");
+  },
+
+  buildMorphIndex(lexicon) {
+    const index = { en: new Map(), ja: new Map(), zh: new Map() };
+    Object.entries(lexicon || {}).forEach(([id, entry]) => {
+      ["en", "ja", "zh"].forEach(lang => {
+        const langData = entry[lang];
+        if (!langData || !Array.isArray(langData.parts) || langData.parts.length < 2) return;
+        const key = this.makeMorphKey(langData.parts);
+        if (!index[lang].has(key)) index[lang].set(key, []);
+        index[lang].get(key).push({ id, ...entry });
+      });
+    });
+    return index;
+  },
+
+  lookupByMorphs(lang, selectedParts) {
+    const parts = (selectedParts || []).filter(Boolean);
+    if (parts.length < 2) return [];
+    const key = this.makeMorphKey(parts);
+    return this.data.morphIndex?.[lang]?.get(key) || [];
   },
 
   saveState() {
@@ -78,9 +105,12 @@ export const ctx = {
     rate += this.state.discovered.length * 0.1;
     rate += this.state.chemFound.length * 0.4;
     if (this.state.scienceUnlocked) rate += 0.5;
-    this.state.etymFound.forEach(word => {
-      const rec = this.data.etymRecipes.find(r => r.word === word);
-      if (rec) rate += rec.kpBonus;
+    const seen = new Set();
+    (this.state.etymFound || []).forEach(id => {
+      if (seen.has(id)) return;
+      seen.add(id);
+      const entry = this.data.lexicon?.[id];
+      if (entry && entry.kpBonus) rate += entry.kpBonus;
     });
     return Math.max(0, Number(rate.toFixed(1)));
   },
@@ -164,8 +194,12 @@ export const ctx = {
       subtitle.textContent = "🔤 言語書斎 — 多言語辞書と語源パズル（仮説・学問の創出）";
     }
 
-    const totalCount = Object.keys(this.data.items).length + this.data.etymRecipes.length;
-    const currentFound = this.state.discovered.length + this.state.chemFound.length + this.state.etymFound.length;
+    const lexKeys = Object.keys(this.data.lexicon || {});
+    const extraLexCount = lexKeys.filter(id => !this.data.items[id]).length;
+    const totalCount = Object.keys(this.data.items).length + extraLexCount;
+    const validEtym = (this.state.etymFound || []).filter(id => this.data.lexicon?.[id]);
+    const currentFound = new Set([...this.state.discovered, ...this.state.chemFound, ...validEtym]).size;
+    
     document.getElementById("progress-count").textContent = currentFound;
     document.getElementById("total-count").textContent = totalCount;
     document.getElementById("kp-value").textContent = Math.floor(this.state.kp);
@@ -246,19 +280,18 @@ async function init() {
     fetch("./data/recipes.json").then(r => r.json())
   ]);
 
+  const lexicon = roots.lexicon || {};
   ctx.data = {
     items: elements,
-    etymRoots: roots.etymRoots,
-    wordDecomposeRules: roots.wordDecomposeRules,
-    kanjiDecomposeRules: roots.kanjiDecomposeRules,
+    etymRoots: roots.etymRoots || [],
+    jaMorphemes: roots.jaMorphemes || [],
+    zhMorphemes: roots.zhMorphemes || [],
+    lexicon,
+    morphIndex: ctx.buildMorphIndex(lexicon),
     intuitiveRecipes: recipes.intuitive,
     decomposeRecipes: recipes.decompose,
     chemEquations: recipes.chemEquations,
-    chemTokenLabels: recipes.chemTokenLabels,
-    etymRecipes: recipes.etym,
-    jaMorphemes: roots.jaMorphemes || [],
-    zhMorphemes: roots.zhMorphemes || [],
-    morphemeRecipes: recipes.morphemeRecipes || []
+    chemTokenLabels: recipes.chemTokenLabels
   };
 
   initStarMap(ctx);
