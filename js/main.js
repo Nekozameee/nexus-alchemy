@@ -98,25 +98,39 @@ export const ctx = {
     setTimeout(() => { el.remove(); }, 3200);
   },
 
-  showDiscovery(item) {
+  showDiscovery(item, options = {}) {
     if (!item) return;
 
     const old = document.getElementById("discovery-overlay");
     if (old) old.remove();
 
+    const { note = "", byproducts = [] } = options;
+
+    const bpHtml = byproducts.length > 0
+      ? `<div class="mt-2.5 pt-2 border-t border-amber-300/25 text-xs text-emerald-300 font-bold">
+           同時発見（副産物）: ${byproducts.map(bp => `${bp.emoji || "✨"} ${bp.ja || ""}`).join(" / ")}
+         </div>`
+      : "";
+
+    const noteHtml = note
+      ? `<div class="mt-2 text-xs text-slate-300 leading-relaxed max-w-xs mx-auto">${note}</div>`
+      : "";
+
     const el = document.createElement("div");
     el.id = "discovery-overlay";
-    el.className = "fixed inset-0 z-50 flex items-center justify-center pointer-events-none";
+    el.className = "fixed inset-0 z-50 flex items-center justify-center pointer-events-none px-4";
 
     el.innerHTML = `
       <div class="relative flex flex-col items-center justify-center discovery-pop">
         <div class="absolute w-32 h-32 rounded-full border-2 border-amber-300/80 discovery-ring"></div>
-        <div class="absolute w-44 h-44 rounded-full bg-amber-400/15 blur-2xl"></div>
-        <div class="relative px-8 py-6 rounded-2xl border border-amber-300/60 bg-slate-950/90 backdrop-blur-md shadow-[0_0_40px_rgba(251,191,36,0.25)] text-center">
+        <div class="absolute w-52 h-52 rounded-full bg-amber-400/15 blur-2xl"></div>
+        <div class="relative px-7 py-6 rounded-2xl border border-amber-300/60 bg-slate-950/90 backdrop-blur-md shadow-[0_0_40px_rgba(251,191,36,0.25)] text-center max-w-sm">
           <div class="text-[10px] font-bold tracking-[0.25em] text-amber-300 mb-2">NEW DISCOVERY</div>
           <div class="text-6xl mb-2 drop-shadow-[0_0_12px_rgba(255,255,255,0.4)]">${item.emoji || "✨"}</div>
           <div class="text-xl font-bold text-white tracking-wide">${item.ja || item.name || ""}</div>
           ${item.en ? `<div class="text-xs text-slate-400 mt-0.5">${item.en}</div>` : ""}
+          ${noteHtml}
+          ${bpHtml}
         </div>
       </div>
     `;
@@ -124,7 +138,7 @@ export const ctx = {
     document.body.appendChild(el);
     setTimeout(() => {
       if (el.parentNode) el.remove();
-    }, 1900);
+    }, 2800);
   },
 
   openCelebrate(emoji, title, desc) {
