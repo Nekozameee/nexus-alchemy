@@ -1,0 +1,1709 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nexus Alchemy — Dev Viewer</title>
+<style>
+  :root {
+    --bg: #070d19;
+    --panel: #0f172a;
+    --panel-2: #111c33;
+    --border: #24324d;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --emerald: #34d399;
+    --emerald-bg: rgba(16, 185, 129, 0.14);
+    --sky: #38bdf8;
+    --sky-bg: rgba(56, 189, 248, 0.14);
+    --amber: #fbbf24;
+    --amber-bg: rgba(251, 191, 36, 0.14);
+    --rose: #fb7185;
+    --rose-bg: rgba(244, 63, 94, 0.14);
+    --indigo: #a5b4fc;
+    --indigo-bg: rgba(99, 102, 241, 0.16);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  button, input, select {
+    font: inherit;
+    color: inherit;
+  }
+
+  .wrap {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Header */
+  header {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 17px;
+    letter-spacing: 0.02em;
+    color: #f8fafc;
+  }
+  .brand span {
+    font-size: 11px;
+    color: var(--emerald);
+    background: var(--emerald-bg);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    transition: 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover { border-color: var(--emerald); color: #fff; }
+  .btn.primary {
+    background: rgba(16, 185, 129, 0.22);
+    border-color: rgba(52, 211, 153, 0.55);
+    color: #d1fae5;
+  }
+  .btn.primary:hover { background: rgba(16, 185, 129, 0.35); }
+  .btn.active {
+    background: var(--emerald);
+    border-color: var(--emerald);
+    color: #052e16;
+  }
+
+  .initial-box {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #0a1222;
+    border: 1px solid var(--border);
+    padding: 4px 8px;
+    border-radius: 9px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .initial-box input {
+    width: 170px;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+  }
+
+  /* Dropzone / Status */
+  .dropbar {
+    background: #0b1325;
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .dropbar.dragover {
+    border-color: var(--emerald);
+    background: rgba(16, 185, 129, 0.08);
+    color: #d1fae5;
+  }
+  .file-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .pill {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--muted);
+  }
+  .pill.ok { border-color: rgba(52, 211, 153, 0.45); background: var(--emerald-bg); color: #a7f3d0; }
+  .pill.err { border-color: rgba(244, 63, 94, 0.5); background: var(--rose-bg); color: #fecdd3; }
+  .pill.warn { border-color: rgba(251, 191, 36, 0.5); background: var(--amber-bg); color: #fde68a; }
+  .pill.info { border-color: rgba(56, 189, 248, 0.45); background: var(--sky-bg); color: #bae6fd; }
+  .pill.indigo { border-color: rgba(165, 180, 252, 0.45); background: var(--indigo-bg); color: #e0e7ff; }
+
+  .error-banner {
+    display: none;
+    background: var(--rose-bg);
+    border: 1px solid rgba(244, 63, 94, 0.55);
+    color: #fecdd3;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 12px;
+    white-space: pre-wrap;
+  }
+  .error-banner.show { display: block; }
+
+  /* Stats */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 10px;
+  }
+  .stat {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .stat .label { font-size: 11px; color: var(--muted); }
+  .stat .val { font-size: 20px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .stat .sub { font-size: 10px; color: var(--muted); margin-top: 1px; }
+  .c-emerald { color: var(--emerald); }
+  .c-sky { color: var(--sky); }
+  .c-amber { color: var(--amber); }
+  .c-rose { color: var(--rose); }
+  .c-indigo { color: var(--indigo); }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .tab-group { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  /* Main layout */
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 14px;
+    align-items: start;
+  }
+  @media (max-width: 1040px) {
+    .workspace { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    min-width: 0;
+  }
+
+  .hidden { display: none !important; }
+
+  /* Step Bands */
+  .step-band {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #0a1222;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .step-band:last-child { margin-bottom: 0; }
+  .step-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    gap: 8px;
+  }
+  .step-title {
+    font-weight: 700;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .step-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    gap: 8px;
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    cursor: pointer;
+    transition: 0.14s ease;
+    text-align: left;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .card:hover { border-color: var(--emerald); transform: translateY(-1px); }
+  .card.selected {
+    border-color: var(--emerald);
+    box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.28);
+    background: #102033;
+  }
+  .card.unreach { border-color: rgba(244, 63, 94, 0.5); background: rgba(244, 63, 94, 0.06); }
+  .card.chem { border-color: rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.05); }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .card-name {
+    font-weight: 700;
+    font-size: 13px;
+    color: #f8fafc;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .card-id {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .card-formula {
+    font-size: 11px;
+    color: #cbd5e1;
+    line-height: 1.35;
+  }
+  .mini-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 2px;
+  }
+  .mb {
+    font-size: 9px;
+    padding: 1px 5px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    background: #0a1222;
+    font-weight: 600;
+  }
+  .mb.en { color: #a7f3d0; border-color: rgba(52, 211, 153, 0.35); }
+  .mb.ja { color: #fde68a; border-color: rgba(251, 191, 36, 0.35); }
+  .mb.zh { color: #bae6fd; border-color: rgba(56, 189, 248, 0.35); }
+  .mb.by { color: #e0e7ff; border-color: rgba(165, 180, 252, 0.35); }
+  .mb.dead { color: #fecdd3; border-color: rgba(244, 63, 94, 0.35); }
+  .mb.temp { color: #fdba74; border-color: rgba(251, 146, 60, 0.45); }
+
+  /* Reverse Lookup */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+    align-items: center;
+  }
+  .search-input {
+    flex: 1;
+    min-width: 220px;
+    background: #091120;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 7px 11px;
+    outline: none;
+    font-size: 12px;
+  }
+  .search-input:focus { border-color: var(--emerald); }
+
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .fchip {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #0a1222;
+    color: var(--muted);
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .fchip.active {
+    background: var(--emerald-bg);
+    border-color: var(--emerald);
+    color: #d1fae5;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  th {
+    text-align: left;
+    font-size: 11px;
+    color: var(--muted);
+    padding: 7px 8px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: var(--panel);
+  }
+  td {
+    padding: 7px 8px;
+    border-bottom: 1px solid rgba(36, 50, 77, 0.55);
+    vertical-align: top;
+  }
+  tr.row-click { cursor: pointer; }
+  tr.row-click:hover { background: rgba(52, 211, 153, 0.06); }
+  tr.row-click.selected { background: rgba(52, 211, 153, 0.14); }
+  .table-scroll {
+    max-height: 620px;
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+
+  /* Inspector (Right sticky column) */
+  .inspector {
+    position: sticky;
+    top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: calc(100vh - 28px);
+    overflow-y: auto;
+  }
+  .insp-sec {
+    border-top: 1px solid rgba(36, 50, 77, 0.7);
+    padding-top: 9px;
+  }
+  .insp-h {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .rec-line {
+    background: #091120;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 8px;
+    margin-bottom: 6px;
+    font-size: 12px;
+  }
+  .rec-line:last-child { margin-bottom: 0; }
+  .rec-note { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .item-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: #13203a;
+    border: 1px solid #2b3f66;
+    border-radius: 6px;
+    padding: 1px 6px;
+    font-size: 11px;
+    cursor: pointer;
+    color: #f1f5f9;
+    margin: 1px 0;
+  }
+  .item-link:hover { border-color: var(--emerald); color: #a7f3d0; }
+  .item-link.missing { border-color: var(--rose); color: #fecdd3; background: var(--rose-bg); }
+  .item-link.morph { border-color: rgba(165, 180, 252, 0.45); background: var(--indigo-bg); color: #e0e7ff; }
+
+  /* Issues */
+  .issue-item {
+    border: 1px solid var(--border);
+    border-left-width: 4px;
+    border-radius: 10px;
+    padding: 8px 11px;
+    margin-bottom: 8px;
+    background: #0a1222;
+    cursor: pointer;
+    transition: 0.12s;
+  }
+  .issue-item:hover { background: #101c34; }
+  .issue-item.error { border-left-color: var(--rose); }
+  .issue-item.warn { border-left-color: var(--amber); }
+  .issue-item.info { border-left-color: var(--sky); }
+  .issue-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 2px;
+  }
+  .issue-msg { font-size: 12px; color: #f1f5f9; }
+  .issue-det { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .empty {
+    color: var(--muted);
+    text-align: center;
+    padding: 28px 14px;
+    font-size: 12px;
+  }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    background: #091120;
+    padding: 1px 5px;
+    border-radius: 5px;
+    font-size: 11px;
+    color: #e2e8f0;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>Nexus Alchemy — レシピ・辞書ビューア</h1>
+      <span>dev.html (1ファイル完結)</span>
+    </div>
+    <div class="controls">
+      <label class="initial-box" title="初期4要素をカンマ区切りで変更して再計算できます">
+        <span>初期:</span>
+        <input id="initial-input" type="text" value="fire, water, earth, air" />
+      </label>
+      <button id="btn-fetch" class="btn primary" type="button">再読み込み (./data/*.json)</button>
+      <label class="btn" style="margin:0;">
+        JSONを選択
+        <input id="file-input" type="file" multiple accept=".json,application/json" class="hidden" />
+      </label>
+      <button id="btn-copy-issues" class="btn" type="button">チェック結果をコピー</button>
+    </div>
+  </header>
+
+  <div id="dropzone" class="dropbar">
+    <div id="load-status"><code>./data/</code> から自動読込中…（<code>file://</code> で開いた場合は3つの JSON をここへドラッグ＆ドロップ）</div>
+    <div class="file-pills">
+      <span id="pill-elements" class="pill">elements.json</span>
+      <span id="pill-recipes" class="pill">recipes.json</span>
+      <span id="pill-roots" class="pill">roots.json</span>
+    </div>
+  </div>
+
+  <div id="error-banner" class="error-banner"></div>
+
+  <section class="stats" id="stats-row"></section>
+
+  <div class="tabs">
+    <div class="tab-group">
+      <button class="btn active" data-tab="steps" type="button">到達ステップ</button>
+      <button class="btn" data-tab="reverse" type="button">逆引き・要素一覧</button>
+      <button class="btn" data-tab="issues" type="button">整合性チェック <span id="tab-issue-badge" class="pill" style="margin-left:2px;">0</span></button>
+    </div>
+    <div id="tab-meta" style="font-size:11px; color:var(--muted);"></div>
+  </div>
+
+  <div class="workspace">
+    <main>
+      <section id="view-steps" class="panel"></section>
+
+      <section id="view-reverse" class="panel hidden">
+        <div class="toolbar">
+          <input id="rev-search" class="search-input" type="text" placeholder="ID・日英中・レシピメモ・語源/漢字パーツ・火力Lv で検索..." />
+          <select id="rev-temp" class="btn" style="padding:6px 8px;">
+            <option value="">火力: すべて</option>
+          </select>
+        </div>
+        <div id="rev-chips" class="chip-row"></div>
+        <div id="rev-body"></div>
+      </section>
+
+      <section id="view-issues" class="panel hidden">
+        <div class="chip-row" id="issue-sev-chips"></div>
+        <div class="chip-row" id="issue-cat-chips"></div>
+        <div id="issues-body"></div>
+      </section>
+    </main>
+
+    <aside class="panel inspector" id="inspector">
+      <div class="empty">カード・表の行・警告項目をクリックすると、<br />作り方・使い道（逆引き）・語源チェックをここに表示します。</div>
+    </aside>
+  </div>
+</div>
+
+<script>
+(() => {
+  const state = {
+    raw: { elements: null, recipes: null, roots: null },
+    fileMeta: { elements: "", recipes: "", roots: "" },
+    tab: "steps",
+    selected: null, // { kind: "item", id } | { kind: "morph", lang, id } | { kind: "token", id }
+    revSearch: "",
+    revFilter: "all",
+    revTemp: "",
+    issueSev: "all",
+    issueCat: "all",
+    analysis: null
+  };
+
+  // --- Utilities ---
+  const esc = (v) => String(v ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
+  const pairKey = (a, b) => [String(a), String(b)].sort().join("||");
+  const morphKey = (parts) => [...parts].map(String).sort().join("|");
+
+  const normalizeSubscripts = (s) => String(s || "").replace(/[₀₁₂₃₄₅₆₇₈₉]/g, (ch) =>
+    "₀₁₂₃₄₅₆₇₈₉".indexOf(ch)
+  );
+
+  function getInitialIds() {
+    return document.getElementById("initial-input").value
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+
+  function showError(msg) {
+    const el = document.getElementById("error-banner");
+    if (!msg) {
+      el.classList.remove("show");
+      el.textContent = "";
+    } else {
+      el.classList.add("show");
+      el.textContent = msg;
+    }
+  }
+
+  function setPill(name, ok, label) {
+    const el = document.getElementById(`pill-${name}`);
+    el.className = `pill ${ok ? "ok" : "err"}`;
+    el.textContent = label;
+  }
+
+  function itemDisplay(id, items, lexicon) {
+    const it = items[id];
+    const lex = lexicon[id];
+    if (it) {
+      return {
+        id,
+        emoji: it.emoji || "🔹",
+        ja: it.ja || lex?.ja?.word || id,
+        en: it.en || lex?.en?.word || "",
+        zh: it.zh || lex?.zh?.word || "",
+        exists: true
+      };
+    }
+    if (lex) {
+      return {
+        id,
+        emoji: lex.emoji || "📘",
+        ja: lex.ja?.word || id,
+        en: lex.en?.word || "",
+        zh: lex.zh?.word || "",
+        exists: false,
+        lexOnly: true
+      };
+    }
+    return { id, emoji: "❓", ja: id, en: "", zh: "", exists: false };
+  }
+
+  function inferChemTokens(eq, tokenLabels) {
+    const produced = new Set();
+    const labelKeys = Object.keys(tokenLabels || {});
+    const stripped = String(eq.id || "").replace(/^chem_/i, "").toLowerCase();
+    labelKeys.forEach((k) => {
+      if (k.toLowerCase() === stripped) produced.add(k);
+    });
+    if (eq.eq) {
+      const m = String(eq.eq).split(/→|->/);
+      if (m.length >= 2) {
+        const rhs = normalizeSubscripts(m[m.length - 1]).trim();
+        rhs.split("+").forEach((part) => {
+          const clean = part.trim().replace(/^\d+/, "").trim();
+          if (clean) produced.add(clean);
+        });
+      }
+    }
+    return [...produced];
+  }
+
+  // --- Core Analyzer ---
+  function analyze() {
+    const items = state.raw.elements || {};
+    const recipes = state.raw.recipes || {};
+    const roots = state.raw.roots || {};
+
+    const intuitive = Array.isArray(recipes.intuitive) ? recipes.intuitive : [];
+    const decompose = Array.isArray(recipes.decompose) ? recipes.decompose : [];
+    const chemEquations = Array.isArray(recipes.chemEquations) ? recipes.chemEquations : [];
+    const chemTokenLabels = recipes.chemTokenLabels && typeof recipes.chemTokenLabels === "object"
+      ? recipes.chemTokenLabels : {};
+
+    const etymRoots = Array.isArray(roots.etymRoots) ? roots.etymRoots : [];
+    const jaMorphemes = Array.isArray(roots.jaMorphemes) ? roots.jaMorphemes : [];
+    const zhMorphemes = Array.isArray(roots.zhMorphemes) ? roots.zhMorphemes : [];
+    const lexicon = roots.lexicon && typeof roots.lexicon === "object" ? roots.lexicon : {};
+
+    const rootMaps = {
+      en: new Map(),
+      ja: new Map(),
+      zh: new Map()
+    };
+    const rootDupes = { en: [], ja: [], zh: [] };
+
+    const regMorphs = (arr, lang) => {
+      arr.forEach((m) => {
+        if (!m || !m.id) return;
+        if (rootMaps[lang].has(m.id)) rootDupes[lang].push(m.id);
+        rootMaps[lang].set(m.id, m);
+      });
+    };
+    regMorphs(etymRoots, "en");
+    regMorphs(jaMorphemes, "ja");
+    regMorphs(zhMorphemes, "zh");
+
+    // Step reachability via intuitive recipes (BFS fixed-point)
+    const initialIds = getInitialIds();
+    const stepOf = new Map();
+    const createdBy = new Map(); // id -> array of recipe refs
+    const usedIn = new Map();    // id -> array of recipe refs
+    const byproductOf = new Map();
+
+    const pushMap = (map, key, val) => {
+      if (!map.has(key)) map.set(key, []);
+      map.get(key).push(val);
+    };
+
+    intuitive.forEach((r, idx) => {
+      const ref = { idx, ...r };
+      if (r.out) pushMap(createdBy, r.out, { kind: "out", recipe: ref });
+      (Array.isArray(r.byproducts) ? r.byproducts : []).forEach((bp) => {
+        pushMap(createdBy, bp, { kind: "byproduct", recipe: ref });
+        pushMap(byproductOf, bp, ref);
+      });
+      if (r.a) pushMap(usedIn, r.a, ref);
+      if (r.b && r.b !== r.a) pushMap(usedIn, r.b, ref);
+    });
+
+    initialIds.forEach((id) => stepOf.set(id, 0));
+
+    let changed = true;
+    let guard = 0;
+    while (changed && guard < 100) {
+      changed = false;
+      guard++;
+      intuitive.forEach((r) => {
+        if (!stepOf.has(r.a) || !stepOf.has(r.b)) return;
+        const nextStep = Math.max(stepOf.get(r.a), stepOf.get(r.b)) + 1;
+        const targets = [r.out, ...(Array.isArray(r.byproducts) ? r.byproducts : [])].filter(Boolean);
+        targets.forEach((t) => {
+          if (!stepOf.has(t) || nextStep < stepOf.get(t)) {
+            stepOf.set(t, nextStep);
+            changed = true;
+          }
+        });
+      });
+    }
+
+    // Chemical reachability
+    const reachedTokens = new Set();
+    const chemStepOf = new Map(); // eq.id -> step (approx)
+    const decomposeBySource = new Map();
+    const decomposeByToken = new Map();
+    const eqById = new Map();
+    const eqUsingToken = new Map();
+
+    decompose.forEach((d, idx) => {
+      const ref = { idx, ...d };
+      pushMap(decomposeBySource, d.source, ref);
+      (Array.isArray(d.out) ? d.out : []).forEach((t) => pushMap(decomposeByToken, t, ref));
+      if (stepOf.has(d.source)) {
+        (Array.isArray(d.out) ? d.out : []).forEach((t) => reachedTokens.add(t));
+      }
+    });
+
+    chemEquations.forEach((eq, idx) => {
+      const ref = { idx, ...eq };
+      if (eq.id) eqById.set(eq.id, ref);
+      if (eq.a) pushMap(eqUsingToken, eq.a, ref);
+      if (eq.b && eq.b !== eq.a) pushMap(eqUsingToken, eq.b, ref);
+    });
+
+    let cChanged = true;
+    let cGuard = 0;
+    while (cChanged && cGuard < 50) {
+      cChanged = false;
+      cGuard++;
+      chemEquations.forEach((eq) => {
+        if (reachedTokens.has(eq.a) && reachedTokens.has(eq.b)) {
+          if (eq.id && !chemStepOf.has(eq.id)) {
+            chemStepOf.set(eq.id, cGuard);
+            cChanged = true;
+          }
+          inferChemTokens(eq, chemTokenLabels).forEach((t) => {
+            if (!reachedTokens.has(t)) {
+              reachedTokens.add(t);
+              cChanged = true;
+            }
+          });
+        }
+      });
+    }
+
+    // Collect morpheme usage & reverse craft collisions
+    const morphUsedBy = { en: new Map(), ja: new Map(), zh: new Map() };
+    const morphKeyMap = { en: new Map(), ja: new Map(), zh: new Map() };
+    let singlePartCount = 0;
+
+    Object.entries(lexicon).forEach(([id, entry]) => {
+      if (!entry || typeof entry !== "object") return;
+      (Array.isArray(entry.relatedRoots) ? entry.relatedRoots : []).forEach((rt) => {
+        pushMap(morphUsedBy.en, rt, { id, role: "related" });
+      });
+      ["en", "ja", "zh"].forEach((lang) => {
+        const ld = entry[lang];
+        if (!ld) return;
+        const parts = Array.isArray(ld.parts) ? ld.parts : [];
+        if (parts.length < 2) singlePartCount++;
+        parts.forEach((p) => pushMap(morphUsedBy[lang], p, { id, role: "part" }));
+        if (parts.length >= 2) {
+          const mk = morphKey(parts);
+          pushMap(morphKeyMap[lang], mk, id);
+        }
+      });
+    });
+
+    // Temp levels discovered in intuitive recipes
+    const tempLevels = [...new Set(
+      intuitive.map((r) => r.minTemp).filter((v) => v !== undefined && v !== null && v !== "")
+    )].sort((a, b) => Number(a) - Number(b));
+
+    // --- Integrity Checks ---
+    const issues = [];
+    const addIssue = (sev, cat, msg, detail = "", target = null) => {
+      issues.push({ sev, cat, msg, detail, target });
+    };
+
+    // Legacy roots.json warning
+    if (state.raw.roots && !roots.lexicon && (roots.wordDecomposeRules || roots.kanjiDecomposeRules)) {
+      addIssue("warn", "lexicon漏れ",
+        "roots.json が旧形式（wordDecomposeRules）です",
+        "lexicon 形式へ統合すると語彙チェック・逆引きが完全に機能します。");
+    }
+
+    // Initial elements missing
+    initialIds.forEach((id) => {
+      if (state.raw.elements && !items[id]) {
+        addIssue("warn", "ID漏れ", `初期要素 "${id}" が elements.json にありません`, "", { kind: "item", id });
+      }
+    });
+
+    // 1. Unreachable items & recipes
+    const allItemIds = Object.keys(items);
+    const maxStep = stepOf.size ? Math.max(...stepOf.values()) : 0;
+    const deadEnds = new Set();
+    const unreachableIds = [];
+    const chemOnlyIds = [];
+
+    allItemIds.forEach((id) => {
+      const inInt = stepOf.has(id);
+      const inChem = chemStepOf.has(id);
+      const isUsed = usedIn.has(id) || decomposeBySource.has(id);
+      if (!isUsed) deadEnds.add(id);
+
+      if (!inInt && inChem) {
+        chemOnlyIds.push(id);
+      } else if (!inInt && !inChem) {
+        unreachableIds.push(id);
+        addIssue("error", "到達不能",
+          `要素 "${id}" (${items[id].ja || id}) に到達できません`,
+          createdBy.has(id)
+            ? "生成レシピはありますが、その材料が初期要素から到達不能です。"
+            : (eqById.has(id) ? "化学反応式はありますが、必要な分解元・トークンが未到達です。" : "どのレシピ・副産物・化学反応式からも生成されません。"),
+          { kind: "item", id }
+        );
+      }
+    });
+
+    intuitive.forEach((r, idx) => {
+      if (!stepOf.has(r.a) || !stepOf.has(r.b)) {
+        const miss = [!stepOf.has(r.a) ? r.a : null, !stepOf.has(r.b) ? r.b : null].filter(Boolean);
+        addIssue("error", "到達不能",
+          `直感レシピ #${idx + 1} (${r.a} + ${r.b} → ${r.out}) は実行不能です`,
+          `未到達の材料: ${miss.join(", ")}`,
+          { kind: "item", id: r.out }
+        );
+      }
+    });
+
+    // 2. Missing IDs
+    const seenIntPairs = new Map();
+    intuitive.forEach((r, idx) => {
+      const checkRef = (refId, role) => {
+        if (state.raw.elements && refId && !items[refId]) {
+          addIssue("error", "ID漏れ",
+            `直感レシピ #${idx + 1} の${role} "${refId}" が elements.json に未登録`,
+            `${r.a} + ${r.b} → ${r.out}`,
+            { kind: "item", id: refId }
+          );
+        }
+      };
+      checkRef(r.a, "材料a");
+      checkRef(r.b, "材料b");
+      checkRef(r.out, "結果out");
+      (Array.isArray(r.byproducts) ? r.byproducts : []).forEach((bp) => checkRef(bp, "副産物"));
+
+      const pk = pairKey(r.a, r.b);
+      if (seenIntPairs.has(pk)) {
+        const prev = seenIntPairs.get(pk);
+        addIssue("error", "重複",
+          `直感レシピの入力ペアが重複: ${r.a} + ${r.b}`,
+          `#${prev.idx + 1} (→ ${prev.out}) と #${idx + 1} (→ ${r.out})`,
+          { kind: "item", id: r.out }
+        );
+      } else {
+        seenIntPairs.set(pk, { idx, out: r.out });
+      }
+    });
+
+    decompose.forEach((d, idx) => {
+      if (state.raw.elements && !items[d.source]) {
+        addIssue("error", "ID漏れ",
+          `decompose #${idx + 1} の source "${d.source}" が elements.json に未登録`,
+          "", { kind: "item", id: d.source });
+      }
+      (Array.isArray(d.out) ? d.out : []).forEach((t) => {
+        if (state.raw.recipes && !(t in chemTokenLabels)) {
+          addIssue("warn", "ID漏れ",
+            `decompose の出力トークン "${t}" が chemTokenLabels に未登録`,
+            `元: ${d.source}`, { kind: "token", id: t });
+        }
+      });
+    });
+
+    const seenChemPairs = new Map();
+    const seenChemIds = new Set();
+    chemEquations.forEach((eq, idx) => {
+      if (eq.id) {
+        if (seenChemIds.has(eq.id)) {
+          addIssue("error", "重複", `chemEquations の ID "${eq.id}" が重複しています`, eq.eq || "", { kind: "item", id: eq.id });
+        }
+        seenChemIds.add(eq.id);
+        if (state.raw.elements && !items[eq.id]) {
+          addIssue("warn", "ID漏れ",
+            `chemEquations の ID "${eq.id}" が elements.json に未登録`,
+            eq.eq || eq.label || "", { kind: "item", id: eq.id });
+        }
+      }
+      [eq.a, eq.b].forEach((t) => {
+        if (t && !(t in chemTokenLabels)) {
+          addIssue("warn", "ID漏れ",
+            `chemEquations (${eq.id || idx + 1}) のトークン "${t}" が chemTokenLabels に未登録`,
+            eq.eq || "", { kind: "token", id: t });
+        }
+      });
+      const pk = pairKey(eq.a, eq.b);
+      if (seenChemPairs.has(pk)) {
+        const prev = seenChemPairs.get(pk);
+        addIssue("error", "重複",
+          `chemEquations の入力ペアが重複: ${eq.a} + ${eq.b}`,
+          `${prev.id} と ${eq.id}`, { kind: "item", id: eq.id });
+      } else {
+        seenChemPairs.set(pk, eq);
+      }
+      if (!chemStepOf.has(eq.id)) {
+        addIssue("warn", "到達不能",
+          `化学反応式 "${eq.id}" (${eq.eq || ""}) に必要なトークンが揃いません`,
+          `不足候補: ${[!reachedTokens.has(eq.a) ? eq.a : null, !reachedTokens.has(eq.b) ? eq.b : null].filter(Boolean).join(", ")}`,
+          { kind: "item", id: eq.id });
+      }
+    });
+
+    // 3. Morpheme duplicates & unused roots
+    ["en", "ja", "zh"].forEach((lang) => {
+      rootDupes[lang].forEach((id) => {
+        addIssue("error", "重複", `${lang.toUpperCase()} パーツ一覧で ID "${id}" が重複しています`, "", { kind: "morph", lang, id });
+      });
+      rootMaps[lang].forEach((_, id) => {
+        if (Object.keys(lexicon).length > 0 && !morphUsedBy[lang].has(id)) {
+          addIssue("warn", "lexicon漏れ",
+            `${lang.toUpperCase()} パーツ "${id}" がどの lexicon 語にも紐付いていません（ゲーム内で解放不能）`,
+            "parts または relatedRoots への追加を検討してください。",
+            { kind: "morph", lang, id });
+        }
+      });
+    });
+
+    // 4. Lexicon checks
+    if (state.raw.roots && roots.lexicon) {
+      allItemIds.forEach((id) => {
+        if (!lexicon[id]) {
+          addIssue("warn", "lexicon漏れ",
+            `要素 "${id}" (${items[id].ja || id}) が roots.json の lexicon に未登録`,
+            "多言語比較・語源分解・逆錬成の対象外になります。",
+            { kind: "item", id });
+        }
+      });
+
+      Object.entries(lexicon).forEach(([id, entry]) => {
+        if (state.raw.elements && !items[id]) {
+          const isSpecial = entry.type === "discipline" || entry.type === "blueprint";
+          addIssue(isSpecial ? "info" : "warn", "ID漏れ",
+            `lexicon の "${id}" は elements.json に存在しません`,
+            isSpecial ? `type: ${entry.type}（学問・設計図の専用項目）` : "elements.json に追加するか、IDのタイポを確認してください。",
+            { kind: "item", id });
+        }
+        if (entry.type === "blueprint" && entry.targetItem && state.raw.elements && !items[entry.targetItem]) {
+          addIssue("warn", "ID漏れ",
+            `blueprint "${id}" の targetItem "${entry.targetItem}" が elements.json に未登録`,
+            "", { kind: "item", id: entry.targetItem });
+        }
+
+        const missingLangs = ["en", "ja", "zh"].filter((l) => !entry[l] || !entry[l].word);
+        if (missingLangs.length > 0) {
+          addIssue("warn", "lexicon漏れ",
+            `lexicon "${id}" で言語データ欠け: ${missingLangs.join(", ").toUpperCase()}`,
+            "多言語比較が欠損します。",
+            { kind: "item", id });
+        }
+
+        (Array.isArray(entry.relatedRoots) ? entry.relatedRoots : []).forEach((rt) => {
+          if (!rootMaps.en.has(rt)) {
+            addIssue("error", "ID漏れ",
+              `lexicon "${id}" の relatedRoots "${rt}" が etymRoots に未登録`,
+              "", { kind: "item", id });
+          }
+        });
+
+        ["en", "ja", "zh"].forEach((lang) => {
+          const parts = Array.isArray(entry[lang]?.parts) ? entry[lang].parts : [];
+          parts.forEach((p) => {
+            if (!rootMaps[lang].has(p)) {
+              const tableName = lang === "en" ? "etymRoots" : `${lang}Morphemes`;
+              addIssue("error", "ID漏れ",
+                `lexicon "${id}" (${lang}) のパーツ "${p}" が ${tableName} に未登録`,
+                "", { kind: "item", id });
+            }
+          });
+        });
+      });
+
+      // Reverse synthesis collisions
+      ["en", "ja", "zh"].forEach((lang) => {
+        morphKeyMap[lang].forEach((ids, mk) => {
+          if (ids.length > 1) {
+            addIssue("warn", "重複",
+              `逆錬成の衝突 (${lang.toUpperCase()}): [${mk.replace(/\|/g, " + ")}] が複数語に一致`,
+              `対象ID: ${ids.join(", ")}`,
+              { kind: "item", id: ids[0] });
+          }
+        });
+      });
+    }
+
+    // 5. Dead-end info
+    const deadEndList = [...deadEnds].filter((id) => stepOf.has(id));
+    if (deadEndList.length > 0) {
+      addIssue("info", "行き止まり",
+        `直感・分解の材料に使われていない到達済み要素が ${deadEndList.length} 件あります`,
+        deadEndList.join(", "),
+        { kind: "item", id: deadEndList[0] });
+    }
+
+    return {
+      items,
+      intuitive,
+      decompose,
+      chemEquations,
+      chemTokenLabels,
+      etymRoots,
+      jaMorphemes,
+      zhMorphemes,
+      lexicon,
+      rootMaps,
+      initialIds,
+      stepOf,
+      maxStep,
+      createdBy,
+      usedIn,
+      byproductOf,
+      chemStepOf,
+      reachedTokens,
+      decomposeBySource,
+      decomposeByToken,
+      eqById,
+      eqUsingToken,
+      morphUsedBy,
+      deadEnds,
+      unreachableIds,
+      chemOnlyIds,
+      singlePartCount,
+      tempLevels,
+      issues
+    };
+  }
+
+  // --- Renderers ---
+  function renderStats(a) {
+    const totalItems = Object.keys(a.items).length;
+    const intReached = [...a.stepOf.keys()].filter((id) => a.items[id]).length;
+    const errCount = a.issues.filter((i) => i.sev === "error").length;
+    const warnCount = a.issues.filter((i) => i.sev === "warn").length;
+    const lexCount = Object.keys(a.lexicon).length;
+    const dupCount = a.issues.filter((i) => i.cat === "重複").length;
+
+    const el = document.getElementById("stats-row");
+    el.innerHTML = `
+      <div class="stat"><div class="label">登録要素 (elements)</div><div class="val">${totalItems}</div><div class="sub">直感到達 ${intReached} / 化学到達 ${a.chemOnlyIds.length}</div></div>
+      <div class="stat"><div class="label">直感レシピ / 最大段数</div><div class="val c-emerald">${a.intuitive.length}</div><div class="sub">Step 0 〜 Step ${a.maxStep}</div></div>
+      <div class="stat"><div class="label">化学分解 / 反応式</div><div class="val c-sky">${a.decompose.length} / ${a.chemEquations.length}</div><div class="sub">トークン ${Object.keys(a.chemTokenLabels).length}種</div></div>
+      <div class="stat"><div class="label">辞書語彙 (lexicon)</div><div class="val c-indigo">${lexCount}</div><div class="sub">EN ${a.etymRoots.length}・JA ${a.jaMorphemes.length}・ZH ${a.zhMorphemes.length}（0〜1片 ${a.singlePartCount}）</div></div>
+      <div class="stat"><div class="label">エラー / 警告</div><div class="val ${errCount ? "c-rose" : (warnCount ? "c-amber" : "c-emerald")}">${errCount} / ${warnCount}</div><div class="sub">重複 ${dupCount}・到達不能 ${a.unreachableIds.length}</div></div>
+    `;
+
+    const badge = document.getElementById("tab-issue-badge");
+    const totalAlert = errCount + warnCount;
+    badge.textContent = String(totalAlert);
+    badge.className = `pill ${errCount ? "err" : (warnCount ? "warn" : "ok")}`;
+  }
+
+  function makeCardHtml(id, a, extraClass = "") {
+    const d = itemDisplay(id, a.items, a.lexicon);
+    const isSel = state.selected?.kind === "item" && state.selected.id === id;
+    const creators = (a.createdBy.get(id) || []);
+    const chemEq = a.eqById.get(id);
+    const lex = a.lexicon[id];
+
+    let formulaText = "";
+    if (a.stepOf.get(id) === 0) {
+      formulaText = "初期要素";
+    } else if (creators.length > 0) {
+      const f = creators[0];
+      const r = f.recipe;
+      const prefix = f.kind === "byproduct" ? "[副] " : "";
+      const plus = creators.length > 1 ? ` 他+${creators.length - 1}` : "";
+      formulaText = `${prefix}${r.a} + ${r.b}${plus}`;
+    } else if (chemEq) {
+      formulaText = `⚗ ${chemEq.eq || `${chemEq.a} + ${chemEq.b}`}`;
+    } else {
+      formulaText = "生成ルートなし";
+    }
+
+    const temps = creators.map((c) => c.recipe.minTemp).filter((t) => t !== undefined && t !== null);
+    const tempBadge = temps.length ? `<span class="mb temp">🔥 Lv.${Math.min(...temps.map(Number))}</span>` : "";
+
+    return `
+      <button type="button" class="card ${extraClass} ${isSel ? "selected" : ""}" data-select-item="${esc(id)}">
+        <div class="card-top">
+          <div class="card-name"><span>${esc(d.emoji)}</span><span>${esc(d.ja)}</span></div>
+          <span class="card-id">#${esc(id)}</span>
+        </div>
+        <div class="card-formula">${esc(formulaText)}</div>
+        <div class="mini-badges">
+          ${lex?.en?.word ? `<span class="mb en">EN</span>` : ""}
+          ${lex?.ja?.word ? `<span class="mb ja">JA</span>` : ""}
+          ${lex?.zh?.word ? `<span class="mb zh">ZH</span>` : ""}
+          ${a.byproductOf.has(id) ? `<span class="mb by">副産物</span>` : ""}
+          ${a.deadEnds.has(id) ? `<span class="mb dead">未使用</span>` : ""}
+          ${tempBadge}
+        </div>
+      </button>`;
+  }
+
+  function renderSteps(a) {
+    const el = document.getElementById("view-steps");
+    if (!Object.keys(a.items).length && !a.intuitive.length) {
+      el.innerHTML = `<div class="empty">まだデータが読み込まれていません。上の「JSONを選択」またはドラッグ＆ドロップで 3ファイル（elements.json / recipes.json / roots.json）を読み込んでください。</div>`;
+      return;
+    }
+
+    const buckets = new Map();
+    for (let s = 0; s <= a.maxStep; s++) buckets.set(s, []);
+    a.stepOf.forEach((step, id) => {
+      if (!buckets.has(step)) buckets.set(step, []);
+      buckets.get(step).push(id);
+    });
+
+    let html = "";
+    [...buckets.keys()].sort((x, y) => x - y).forEach((step) => {
+      const ids = buckets.get(step);
+      if (!ids.length) return;
+      html += `
+        <div class="step-band">
+          <div class="step-head">
+            <div class="step-title">
+              <span class="pill ${step === 0 ? "info" : "ok"}">Step ${step}</span>
+              <span>${step === 0 ? "初期要素" : `${step}手目で到達可能`}</span>
+            </div>
+            <span style="font-size:11px; color:var(--muted);">${ids.length} 件</span>
+          </div>
+          <div class="step-grid">${ids.map((id) => makeCardHtml(id, a)).join("")}</div>
+        </div>`;
+    });
+
+    if (a.chemOnlyIds.length > 0) {
+      html += `
+        <div class="step-band" style="border-color:rgba(56,189,248,0.4);">
+          <div class="step-head">
+            <div class="step-title">
+              <span class="pill info">化学ラボ</span>
+              <span>元素分解・化学反応式で到達</span>
+            </div>
+            <span style="font-size:11px; color:var(--muted);">${a.chemOnlyIds.length} 件</span>
+          </div>
+          <div class="step-grid">${a.chemOnlyIds.map((id) => makeCardHtml(id, a, "chem")).join("")}</div>
+        </div>`;
+    }
+
+    if (a.unreachableIds.length > 0) {
+      html += `
+        <div class="step-band" style="border-color:rgba(244,63,94,0.5);">
+          <div class="step-head">
+            <div class="step-title">
+              <span class="pill err">到達不能</span>
+              <span>初期要素から辿り着けない項目</span>
+            </div>
+            <span style="font-size:11px; color:var(--rose);">${a.unreachableIds.length} 件</span>
+          </div>
+          <div class="step-grid">${a.unreachableIds.map((id) => makeCardHtml(id, a, "unreach")).join("")}</div>
+        </div>`;
+    }
+
+    el.innerHTML = html;
+  }
+
+  function buildReverseControls(a) {
+    const tempSel = document.getElementById("rev-temp");
+    const current = state.revTemp;
+    tempSel.innerHTML = `<option value="">火力: すべて</option>` +
+      a.tempLevels.map((t) => `<option value="${esc(t)}" ${String(current) === String(t) ? "selected" : ""}>火力 Lv.${esc(t)} を含む</option>`).join("");
+
+    const chips = [
+      ["all", "すべて"],
+      ["dead", "行き止まり（未使用）"],
+      ["multi", "複数ルートあり"],
+      ["byproduct", "副産物"],
+      ["unreach", "到達不能"],
+      ["nolex", "lexicon未登録"],
+      ["morph", "語源・漢字パーツ逆引き"]
+    ];
+    document.getElementById("rev-chips").innerHTML = chips.map(([k, lbl]) =>
+      `<button type="button" class="fchip ${state.revFilter === k ? "active" : ""}" data-rev-filter="${k}">${lbl}</button>`
+    ).join("");
+  }
+
+  function renderReverseResults(a) {
+    const body = document.getElementById("rev-body");
+    const q = state.revSearch.trim().toLowerCase();
+
+    if (state.revFilter === "morph") {
+      const rows = [];
+      ["en", "ja", "zh"].forEach((lang) => {
+        a.rootMaps[lang].forEach((m, id) => {
+          const users = a.morphUsedBy[lang].get(id) || [];
+          const hit = !q || id.toLowerCase().includes(q) || (m.meaning || "").toLowerCase().includes(q) ||
+            users.some((u) => u.id.toLowerCase().includes(q));
+          if (hit) rows.push({ lang, id, meaning: m.meaning || "", users });
+        });
+      });
+
+      body.innerHTML = rows.length ? `
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>言語</th><th>パーツ</th><th>意味</th><th>使われている語彙 (lexicon)</th></tr></thead>
+            <tbody>
+              ${rows.map((r) => `
+                <tr class="row-click ${state.selected?.kind === "morph" && state.selected.lang === r.lang && state.selected.id === r.id ? "selected" : ""}"
+                    data-select-morph="${esc(r.lang)}:${esc(r.id)}">
+                  <td><span class="pill ${r.lang === "en" ? "ok" : (r.lang === "ja" ? "warn" : "info")}">${r.lang.toUpperCase()}</span></td>
+                  <td><strong>${esc(r.id)}</strong></td>
+                  <td>${esc(r.meaning)}</td>
+                  <td>${r.users.length
+                    ? r.users.map((u) => `<span class="mb ${u.role === "related" ? "by" : ""}">${esc(u.id)}${u.role === "related" ? "(古典)" : ""}</span>`).join(" ")
+                    : `<span class="c-rose" style="font-size:11px;">未使用（解放不能）</span>`}</td>
+                </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>` : `<div class="empty">一致する語源・形態素パーツはありません。</div>`;
+      return;
+    }
+
+    const allIds = [...new Set([...Object.keys(a.items), ...Object.keys(a.lexicon)])];
+    const rows = allIds.filter((id) => {
+      const it = a.items[id] || {};
+      const lex = a.lexicon[id] || {};
+      const creators = a.createdBy.get(id) || [];
+      const used = a.usedIn.get(id) || [];
+      const inInt = a.stepOf.has(id);
+      const inChem = a.chemStepOf.has(id);
+
+      if (state.revFilter === "dead" && (!a.items[id] || !a.deadEnds.has(id))) return false;
+      if (state.revFilter === "multi" && creators.length < 2) return false;
+      if (state.revFilter === "byproduct" && !a.byproductOf.has(id)) return false;
+      if (state.revFilter === "unreach" && (inInt || inChem || !a.items[id])) return false;
+      if (state.revFilter === "nolex" && (!a.items[id] || a.lexicon[id])) return false;
+
+      if (state.revTemp) {
+        const hasTemp = [...creators.map((c) => c.recipe), ...used].some((r) => String(r.minTemp ?? "") === String(state.revTemp));
+        if (!hasTemp) return false;
+      }
+
+      if (!q) return true;
+      const hay = [
+        id, it.ja, it.en, it.zh,
+        lex.ja?.word, lex.en?.word, lex.zh?.word,
+        lex.desc, lex.history,
+        ...(lex.en?.parts || []), ...(lex.ja?.parts || []), ...(lex.zh?.parts || []), ...(lex.relatedRoots || []),
+        ...creators.map((c) => `${c.recipe.a} ${c.recipe.b} ${c.recipe.note || ""}`),
+        ...used.map((r) => `${r.a} ${r.b} ${r.out} ${(r.byproducts || []).join(" ")}`)
+      ].filter(Boolean).join(" ").toLowerCase();
+      return hay.includes(q);
+    });
+
+    body.innerHTML = rows.length ? `
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>要素</th><th>到達</th><th>作り方数</th><th>材料使用</th><th>EN / JA / ZH</th></tr></thead>
+          <tbody>
+            ${rows.map((id) => {
+              const d = itemDisplay(id, a.items, a.lexicon);
+              const lex = a.lexicon[id];
+              const stepText = a.stepOf.has(id)
+                ? `<span class="pill ok">Step ${a.stepOf.get(id)}</span>`
+                : (a.chemStepOf.has(id)
+                    ? `<span class="pill info">化学</span>`
+                    : (a.items[id] ? `<span class="pill err">不可</span>` : `<span class="pill indigo">${esc(lex?.type || "lexicon")}</span>`));
+              const cCount = (a.createdBy.get(id) || []).length + (a.eqById.has(id) ? 1 : 0);
+              const uCount = (a.usedIn.get(id) || []).length + (a.decomposeBySource.get(id) || []).length;
+              return `
+                <tr class="row-click ${state.selected?.kind === "item" && state.selected.id === id ? "selected" : ""}" data-select-item="${esc(id)}">
+                  <td><strong>${esc(d.emoji)} ${esc(d.ja)}</strong><div class="card-id">#${esc(id)}</div></td>
+                  <td>${stepText}</td>
+                  <td>${cCount}</td>
+                  <td>${uCount || `<span class="c-muted">0</span>`}</td>
+                  <td style="font-size:11px;">
+                    <span class="${lex?.en?.word ? "c-emerald" : "c-muted"}">EN:${lex?.en?.word ? esc(lex.en.word) : "-"}</span><br />
+                    <span class="${lex?.zh?.word ? "c-sky" : "c-muted"}">ZH:${lex?.zh?.word ? esc(lex.zh.word) : "-"}</span>
+                  </td>
+                </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>` : `<div class="empty">条件に一致する要素が見つかりませんでした。</div>`;
+  }
+
+  function renderIssues(a) {
+    const sevChips = [
+      ["all", `すべて (${a.issues.length})`],
+      ["error", `エラー (${a.issues.filter((i) => i.sev === "error").length})`],
+      ["warn", `警告 (${a.issues.filter((i) => i.sev === "warn").length})`],
+      ["info", `情報 (${a.issues.filter((i) => i.sev === "info").length})`]
+    ];
+    document.getElementById("issue-sev-chips").innerHTML = sevChips.map(([k, lbl]) =>
+      `<button type="button" class="fchip ${state.issueSev === k ? "active" : ""}" data-issue-sev="${k}">${lbl}</button>`
+    ).join("");
+
+    const cats = ["all", "到達不能", "ID漏れ", "重複", "lexicon漏れ", "行き止まり"];
+    document.getElementById("issue-cat-chips").innerHTML = cats.map((c) => {
+      const cnt = c === "all" ? a.issues.length : a.issues.filter((i) => i.cat === c).length;
+      return `<button type="button" class="fchip ${state.issueCat === c ? "active" : ""}" data-issue-cat="${c}">${c === "all" ? "全カテゴリ" : c} (${cnt})</button>`;
+    }).join("");
+
+    const filtered = a.issues.filter((i) =>
+      (state.issueSev === "all" || i.sev === state.issueSev) &&
+      (state.issueCat === "all" || i.cat === state.issueCat)
+    );
+
+    const sevLabel = { error: "ERROR", warn: "WARN", info: "INFO" };
+    const sevCls = { error: "err", warn: "warn", info: "info" };
+    document.getElementById("issues-body").innerHTML = filtered.length ? filtered.map((it, idx) => `
+      <div class="issue-item ${it.sev}" data-issue-idx="${idx}" data-orig="${a.issues.indexOf(it)}">
+        <div class="issue-top">
+          <span class="pill ${sevCls[it.sev]}">${sevLabel[it.sev]}</span>
+          <span class="pill">${esc(it.cat)}</span>
+        </div>
+        <div class="issue-msg">${esc(it.msg)}</div>
+        ${it.detail ? `<div class="issue-det">${esc(it.detail)}</div>` : ""}
+      </div>`).join("") : `<div class="empty">該当する指摘はありません。問題なし！</div>`;
+  }
+
+  function linkChip(id, a) {
+    const d = itemDisplay(id, a.items, a.lexicon);
+    const miss = !d.exists && !d.lexOnly;
+    return `<button type="button" class="item-link ${miss ? "missing" : ""}" data-select-item="${esc(id)}">${esc(d.emoji)} ${esc(d.ja)}</button>`;
+  }
+
+  function morphChip(lang, id, a) {
+    const exists = a.rootMaps[lang].has(id);
+    return `<button type="button" class="item-link ${exists ? "morph" : "missing"}" data-select-morph="${esc(lang)}:${esc(id)}">${esc(id)}</button>`;
+  }
+
+  function renderInspector(a) {
+    const el = document.getElementById("inspector");
+    if (!state.selected) {
+      el.innerHTML = `<div class="empty">カード・表の行・警告項目をクリックすると、<br />作り方・使い道（逆引き）・語源チェックをここに表示します。</div>`;
+      return;
+    }
+
+    if (state.selected.kind === "morph") {
+      const { lang, id } = state.selected;
+      const m = a.rootMaps[lang].get(id);
+      const users = a.morphUsedBy[lang].get(id) || [];
+      el.innerHTML = `
+        <div>
+          <span class="pill indigo">${lang.toUpperCase()} パーツ</span>
+          <h2 style="margin:6px 0 2px; font-size:20px;">${esc(id)}</h2>
+          <div style="color:var(--muted); font-size:12px;">意味: ${esc(m?.meaning || "未登録")}</div>
+          ${m?.unlockLabel ? `<div style="color:var(--muted); font-size:11px; margin-top:2px;">解放ラベル: ${esc(m.unlockLabel)}</div>` : ""}
+        </div>
+        <div class="insp-sec">
+          <div class="insp-h"><span>使われている語彙 (lexicon)</span><span>${users.length} 件</span></div>
+          ${users.length ? users.map((u) => `
+            <div class="rec-line">${linkChip(u.id, a)} <span class="mb ${u.role === "related" ? "by" : ""}">${u.role === "related" ? "古典語根" : "構成パーツ"}</span></div>
+          `).join("") : `<div class="c-rose" style="font-size:12px;">どの lexicon 語にも紐付いていないため、現状ゲーム内で解放できません。</div>`}
+        </div>`;
+      return;
+    }
+
+    if (state.selected.kind === "token") {
+      const id = state.selected.id;
+      const src = a.decomposeByToken.get(id) || [];
+      const eqs = a.eqUsingToken.get(id) || [];
+      el.innerHTML = `
+        <div>
+          <span class="pill info">化学トークン</span>
+          <h2 style="margin:6px 0 2px; font-size:20px;">${esc(a.chemTokenLabels[id] || id)}</h2>
+          <div class="card-id">token: ${esc(id)} / ${a.reachedTokens.has(id) ? "到達済" : "未到達"}</div>
+        </div>
+        <div class="insp-sec">
+          <div class="insp-h"><span>分解元 (decompose)</span><span>${src.length}</span></div>
+          ${src.length ? src.map((d) => `<div class="rec-line">${linkChip(d.source, a)} → ${esc(d.label || d.out.join(", "))}</div>`).join("") : `<div class="card-id">直接分解なし（反応式から生成される場合があります）</div>`}
+        </div>
+        <div class="insp-sec">
+          <div class="insp-h"><span>使用する化学反応式</span><span>${eqs.length}</span></div>
+          ${eqs.length ? eqs.map((eq) => `<div class="rec-line">${linkChip(eq.id, a)} <div class="rec-note">${esc(eq.eq || "")}</div></div>`).join("") : `<div class="card-id">なし</div>`}
+        </div>`;
+      return;
+    }
+
+    // Item view
+    const id = state.selected.id;
+    const d = itemDisplay(id, a.items, a.lexicon);
+    const lex = a.lexicon[id];
+    const creators = a.createdBy.get(id) || [];
+    const used = a.usedIn.get(id) || [];
+    const decomps = a.decomposeBySource.get(id) || [];
+    const eq = a.eqById.get(id);
+
+    const statusBadge = a.stepOf.has(id)
+      ? `<span class="pill ok">Step ${a.stepOf.get(id)}</span>`
+      : (a.chemStepOf.has(id)
+          ? `<span class="pill info">化学到達</span>`
+          : (d.exists ? `<span class="pill err">到達不能</span>` : `<span class="pill indigo">${esc(lex?.type || "未登録")}</span>`));
+
+    const makeRecipeLine = (r, extraTag = "") => `
+      <div class="rec-line">
+        <div>${extraTag}${linkChip(r.a, a)} ＋ ${linkChip(r.b, a)} → ${linkChip(r.out, a)}
+          ${(Array.isArray(r.byproducts) && r.byproducts.length) ? `<div style="margin-top:3px; font-size:11px; color:var(--indigo);">副産物: ${r.byproducts.map((bp) => linkChip(bp, a)).join(" ")}</div>` : ""}
+          ${r.minTemp !== undefined ? `<span class="mb temp">🔥 Lv.${esc(r.minTemp)}</span>` : ""}
+        </div>
+        ${r.note ? `<div class="rec-note">${esc(r.note)}</div>` : ""}
+      </div>`;
+
+    el.innerHTML = `
+      <div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+          ${statusBadge}
+          <span class="card-id">#${esc(id)}</span>
+        </div>
+        <h2 style="margin:6px 0 4px; font-size:19px;">${esc(d.emoji)} ${esc(d.ja)}</h2>
+        <div style="font-size:12px; color:var(--muted);">
+          EN: <strong style="color:var(--text);">${esc(d.en || "-")}</strong> /
+          ZH: <strong style="color:var(--text);">${esc(d.zh || "-")}</strong>
+        </div>
+        ${!d.exists && !d.lexOnly ? `<div class="pill err" style="margin-top:6px;">elements.json に未登録</div>` : ""}
+      </div>
+
+      <div class="insp-sec">
+        <div class="insp-h"><span>作り方（入力元）</span><span>${creators.length + (eq ? 1 : 0)}</span></div>
+        ${a.stepOf.get(id) === 0 ? `<div class="rec-line">初期要素として所持</div>` : ""}
+        ${creators.map((c) => makeRecipeLine(c.recipe, c.kind === "byproduct" ? `<span class="mb by" style="margin-right:4px;">副産物</span>` : "")).join("")}
+        ${eq ? `<div class="rec-line">⚗ <strong>${esc(eq.eq || `${eq.a} + ${eq.b}`)}</strong><div class="rec-note">${esc(eq.note || eq.label || "")}</div></div>` : ""}
+        ${!creators.length && !eq && a.stepOf.get(id) !== 0 ? `<div class="card-id">生成ルートはありません。</div>` : ""}
+      </div>
+
+      <div class="insp-sec">
+        <div class="insp-h"><span>使い道（派生先・分解）</span><span>${used.length + decomps.length}</span></div>
+        ${used.map((r) => makeRecipeLine(r)).join("")}
+        ${decomps.map((dc) => `<div class="rec-line">🧪 分解: ${esc(dc.label || `${dc.source} → ${dc.out.join(", ")}`)}</div>`).join("")}
+        ${!used.length && !decomps.length ? `<div class="card-id">現在はどのレシピの材料にも使われていません。</div>` : ""}
+      </div>
+
+      <div class="insp-sec">
+        <div class="insp-h"><span>言語・語源 (lexicon)</span><span>${lex ? "登録済" : "未登録"}</span></div>
+        ${lex ? `
+          ${lex.desc ? `<div style="font-size:11px; margin-bottom:6px;">${esc(lex.desc)}</div>` : ""}
+          ${lex.history ? `<div class="rec-line" style="border-color:rgba(165,180,252,0.4); font-size:11px;">📜 ${esc(lex.history)}</div>` : ""}
+          ${["en", "ja", "zh"].map((lang) => {
+            const ld = lex[lang];
+            if (!ld) return `<div class="rec-line"><span class="pill warn">${lang.toUpperCase()}</span> 未登録</div>`;
+            const parts = Array.isArray(ld.parts) ? ld.parts : [];
+            return `<div class="rec-line">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong>${lang.toUpperCase()}: ${esc(ld.word)}</strong>
+                <span class="card-id">${parts.length >= 2 ? "逆錬成OK" : (parts.length === 1 ? "単一字" : "単一語")}</span>
+              </div>
+              <div style="margin-top:4px; display:flex; flex-wrap:wrap; gap:4px;">
+                ${parts.map((p) => morphChip(lang, p, a)).join("")}
+                ${lang === "en" && Array.isArray(lex.relatedRoots) ? lex.relatedRoots.map((rt) => `${morphChip("en", rt, a)}<span class="mb by">古典</span>`).join("") : ""}
+              </div>
+              ${ld.note ? `<div class="rec-note">${esc(ld.note)}</div>` : ""}
+            </div>`;
+          }).join("")}
+        ` : `<div class="c-amber" style="font-size:11px;">roots.json の lexicon にこのIDがありません。</div>`}
+      </div>
+    `;
+  }
+
+  function renderAll() {
+    state.analysis = analyze();
+    const a = state.analysis;
+
+    renderStats(a);
+    renderSteps(a);
+    buildReverseControls(a);
+    renderReverseResults(a);
+    renderIssues(a);
+    renderInspector(a);
+
+    document.querySelectorAll("[data-tab]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.tab === state.tab);
+    });
+    document.getElementById("view-steps").classList.toggle("hidden", state.tab !== "steps");
+    document.getElementById("view-reverse").classList.toggle("hidden", state.tab !== "reverse");
+    document.getElementById("view-issues").classList.toggle("hidden", state.tab !== "issues");
+    document.getElementById("tab-meta").textContent =
+      state.tab === "steps" ? `初期要素: ${a.initialIds.join(", ")}`
+      : state.tab === "reverse" ? `検索ヒット対象をタップして右で逆引き確認`
+      : `項目をクリックすると対象を右に表示`;
+  }
+
+  // --- Loading ---
+  function applyLoadedData(name, json, sourceLabel) {
+    state.raw[name] = json;
+    state.fileMeta[name] = sourceLabel;
+    setPill(name, true, `${name}.json ✓`);
+  }
+
+  async function tryFetchAll() {
+    showError("");
+    const status = document.getElementById("load-status");
+    const files = ["elements", "recipes", "roots"];
+    const errs = [];
+    let okCount = 0;
+
+    await Promise.all(files.map(async (name) => {
+      try {
+        const res = await fetch(`./data/${name}.json`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        applyLoadedData(name, json, "fetch");
+        okCount++;
+      } catch (e) {
+        setPill(name, false, `${name}.json ✗`);
+        errs.push(`data/${name}.json: ${e.message}`);
+      }
+    }));
+
+    const time = new Date().toLocaleTimeString("ja-JP", { hour12: false });
+    if (okCount === 3) {
+      status.innerHTML = `<code>./data/</code> から 3ファイル読込完了（${time}）`;
+    } else if (location.protocol === "file:") {
+      status.innerHTML = `<code>file://</code> 直開きのため自動読込をスキップしました。下の「JSONを選択」またはこの枠に 3ファイルをドラッグ＆ドロップしてください。`;
+    } else {
+      status.innerHTML = `${okCount}/3 ファイル読込完了（${time}）— 不足分はドラッグ＆ドロップで読込できます。`;
+      showError(errs.join("\n"));
+    }
+    renderAll();
+  }
+
+  async function handleFileList(fileList) {
+    showError("");
+    const errs = [];
+    let loaded = 0;
+    for (const file of fileList) {
+      try {
+        const text = await file.text();
+        const json = JSON.parse(text);
+        const lname = file.name.toLowerCase();
+        let key = null;
+        if (lname.includes("element")) key = "elements";
+        else if (lname.includes("recipe")) key = "recipes";
+        else if (lname.includes("root")) key = "roots";
+        else if (json && (Array.isArray(json.intuitive) || Array.isArray(json.chemEquations))) key = "recipes";
+        else if (json && (json.lexicon || json.etymRoots || json.wordDecomposeRules)) key = "roots";
+        else key = "elements";
+        applyLoadedData(key, json, file.name);
+        loaded++;
+      } catch (e) {
+        errs.push(`${file.name}: ${e.message}`);
+      }
+    }
+    document.getElementById("load-status").textContent =
+      `${loaded} ファイルをローカル選択から読み込みました（${new Date().toLocaleTimeString("ja-JP", { hour12: false })}）`;
+    if (errs.length) showError(errs.join("\n"));
+    renderAll();
+  }
+
+  // --- Events ---
+  document.addEventListener("click", (e) => {
+    const tabBtn = e.target.closest("[data-tab]");
+    if (tabBtn) {
+      state.tab = tabBtn.dataset.tab;
+      renderAll();
+      return;
+    }
+    const selItem = e.target.closest("[data-select-item]");
+    if (selItem) {
+      state.selected = { kind: "item", id: selItem.dataset.selectItem };
+      renderSteps(state.analysis);
+      renderReverseResults(state.analysis);
+      renderInspector(state.analysis);
+      return;
+    }
+    const selMorph = e.target.closest("[data-select-morph]");
+    if (selMorph) {
+      const idx = selMorph.dataset.selectMorph.indexOf(":");
+      state.selected = {
+        kind: "morph",
+        lang: selMorph.dataset.selectMorph.slice(0, idx),
+        id: selMorph.dataset.selectMorph.slice(idx + 1)
+      };
+      renderReverseResults(state.analysis);
+      renderInspector(state.analysis);
+      return;
+    }
+    const rf = e.target.closest("[data-rev-filter]");
+    if (rf) {
+      state.revFilter = rf.dataset.revFilter;
+      buildReverseControls(state.analysis);
+      renderReverseResults(state.analysis);
+      return;
+    }
+    const sev = e.target.closest("[data-issue-sev]");
+    if (sev) {
+      state.issueSev = sev.dataset.issueSev;
+      renderIssues(state.analysis);
+      return;
+    }
+    const cat = e.target.closest("[data-issue-cat]");
+    if (cat) {
+      state.issueCat = cat.dataset.issueCat;
+      renderIssues(state.analysis);
+      return;
+    }
+    const issueRow = e.target.closest("[data-orig]");
+    if (issueRow) {
+      const it = state.analysis.issues[Number(issueRow.dataset.orig)];
+      if (it && it.target) {
+        state.selected = it.target;
+        renderInspector(state.analysis);
+      }
+    }
+  });
+
+  document.getElementById("rev-search").addEventListener("input", (e) => {
+    state.revSearch = e.target.value;
+    renderReverseResults(state.analysis);
+  });
+  document.getElementById("rev-temp").addEventListener("change", (e) => {
+    state.revTemp = e.target.value;
+    renderReverseResults(state.analysis);
+  });
+  document.getElementById("initial-input").addEventListener("input", () => {
+    renderAll();
+  });
+  document.getElementById("btn-fetch").addEventListener("click", tryFetchAll);
+  document.getElementById("file-input").addEventListener("change", (e) => {
+    if (e.target.files?.length) handleFileList(e.target.files);
+    e.target.value = "";
+  });
+
+  document.getElementById("btn-copy-issues").addEventListener("click", async () => {
+    const a = state.analysis;
+    if (!a) return;
+    const lines = a.issues.map((i) => `[${i.sev.toUpperCase()}][${i.cat}] ${i.msg}${i.detail ? ` — ${i.detail}` : ""}`);
+    const text = lines.length ? lines.join("\n") : "指摘なし（問題なし）";
+    try {
+      await navigator.clipboard.writeText(text);
+      const btn = document.getElementById("btn-copy-issues");
+      const orig = btn.textContent;
+      btn.textContent = "コピーしました ✓";
+      setTimeout(() => (btn.textContent = orig), 1400);
+    } catch {
+      prompt("以下をコピーしてください", text);
+    }
+  });
+
+  const dz = document.getElementById("dropzone");
+  ["dragenter", "dragover"].forEach((ev) => dz.addEventListener(ev, (e) => {
+    e.preventDefault();
+    dz.classList.add("dragover");
+  }));
+  ["dragleave", "drop"].forEach((ev) => dz.addEventListener(ev, (e) => {
+    e.preventDefault();
+    dz.classList.remove("dragover");
+  }));
+  dz.addEventListener("drop", (e) => {
+    if (e.dataTransfer?.files?.length) handleFileList(e.dataTransfer.files);
+  });
+
+  tryFetchAll();
+})();
+</script>
+</body>
+</html>
