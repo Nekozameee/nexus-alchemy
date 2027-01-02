@@ -1,5 +1,5 @@
 {
-  "fire": {"emoji":"🔥","ja":"火","en":"fire","zh":"火","id":"fire","desc":"熱と光のエネルギー。"},
+  "fire": {"emoji":"🔥","ja":"火","en":"fire","zh":"火","tempSlot":"base","tempBonus":600,"id":"fire","desc":"熱と光のエネルギー。"},
   "water": {"emoji":"💧","ja":"水","en":"water","zh":"水","id":"water","desc":"すべての生命と化学の出発点。"},
   "earth": {"emoji":"🟫","ja":"土","en":"earth","zh":"土","id":"earth","desc":"鉱物や砂をふくむ大地。"},
   "air": {"emoji":"🌬️","ja":"空気","en":"air","zh":"空气","id":"air","desc":"地球をつつむ気体。"},
