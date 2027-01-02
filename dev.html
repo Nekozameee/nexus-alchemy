@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Nexus Alchemy — Dev Editor &amp; Viewer</title>
+<title>Nexus Alchemy — Dev Editor &amp; Temp Simulator</title>
 <style>
   :root {
     --bg: #070d19;
@@ -18,6 +18,8 @@
     --sky-bg: rgba(56, 189, 248, 0.14);
     --amber: #fbbf24;
     --amber-bg: rgba(251, 191, 36, 0.14);
+    --orange: #fb923c;
+    --orange-bg: rgba(249, 115, 22, 0.14);
     --rose: #fb7185;
     --rose-bg: rgba(244, 63, 94, 0.14);
     --indigo: #a5b4fc;
@@ -38,12 +40,12 @@
   button, input, select, textarea { font: inherit; color: inherit; }
 
   .wrap {
-    max-width: 1520px;
+    max-width: 1560px;
     margin: 0 auto;
     padding: 14px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 11px;
   }
 
   /* Header */
@@ -51,14 +53,14 @@
     background: var(--panel);
     border: 1px solid var(--border);
     border-radius: 14px;
-    padding: 12px 15px;
+    padding: 11px 14px;
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
     align-items: center;
     justify-content: space-between;
   }
-  .brand { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; }
   .brand h1 { margin: 0; font-size: 16px; color: #f8fafc; }
   .brand span {
     font-size: 11px;
@@ -75,7 +77,7 @@
     border: 1px solid var(--border);
     background: var(--panel-2);
     color: var(--text);
-    padding: 6px 11px;
+    padding: 5px 10px;
     border-radius: 8px;
     cursor: pointer;
     font-size: 12px;
@@ -99,6 +101,11 @@
     border-color: rgba(56, 189, 248, 0.5);
     color: #bae6fd;
   }
+  .btn.orange {
+    background: var(--orange-bg);
+    border-color: rgba(251, 146, 60, 0.55);
+    color: #fed7aa;
+  }
   .btn.danger {
     background: var(--rose-bg);
     border-color: rgba(244, 63, 94, 0.45);
@@ -117,13 +124,13 @@
     gap: 5px;
     background: #0a1222;
     border: 1px solid var(--border);
-    padding: 4px 8px;
+    padding: 3px 8px;
     border-radius: 8px;
     font-size: 11px;
     color: var(--muted);
   }
   .initial-box input {
-    width: 155px;
+    width: 150px;
     background: transparent;
     border: none;
     outline: none;
@@ -137,7 +144,7 @@
     background: #0b1325;
     border: 1px dashed var(--border);
     border-radius: 12px;
-    padding: 8px 13px;
+    padding: 7px 13px;
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
@@ -172,11 +179,30 @@
     border: 1px solid rgba(244, 63, 94, 0.55);
     color: #fecdd3;
     border-radius: 10px;
-    padding: 9px 13px;
+    padding: 8px 13px;
     font-size: 12px;
     white-space: pre-wrap;
   }
   .error-banner.show { display: block; }
+
+  .toast {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    background: #0b2920;
+    border: 1px solid var(--emerald);
+    color: #d1fae5;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    display: none;
+    align-items: center;
+    gap: 10px;
+    z-index: 60;
+  }
+  .toast.show { display: flex; }
 
   .file-pills { display: flex; flex-wrap: wrap; gap: 6px; }
   .pill {
@@ -192,25 +218,58 @@
   .pill.err { border-color: rgba(244, 63, 94, 0.5); background: var(--rose-bg); color: #fecdd3; }
   .pill.warn { border-color: rgba(251, 191, 36, 0.5); background: var(--amber-bg); color: #fde68a; }
   .pill.info { border-color: rgba(56, 189, 248, 0.45); background: var(--sky-bg); color: #bae6fd; }
+  .pill.orange { border-color: rgba(251, 146, 60, 0.5); background: var(--orange-bg); color: #fed7aa; }
   .pill.indigo { border-color: rgba(165, 180, 252, 0.45); background: var(--indigo-bg); color: #e0e7ff; }
+
+  /* Live Temperature Strip */
+  .temp-strip {
+    background: linear-gradient(90deg, rgba(249, 115, 22, 0.12), rgba(251, 191, 36, 0.06), rgba(15, 23, 42, 0.9));
+    border: 1px solid rgba(251, 146, 60, 0.4);
+    border-radius: 12px;
+    padding: 8px 13px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .temp-main { display: flex; align-items: baseline; gap: 8px; }
+  .temp-val {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--orange);
+    font-variant-numeric: tabular-nums;
+  }
+  .temp-slots-inline { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
 
   /* Export Bar */
   .export-bar {
     background: linear-gradient(90deg, rgba(16, 185, 129, 0.08), rgba(56, 189, 248, 0.06));
     border: 1px solid rgba(52, 211, 153, 0.35);
     border-radius: 12px;
-    padding: 9px 13px;
+    padding: 8px 12px;
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
     align-items: center;
     justify-content: space-between;
   }
+  .export-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+    background: rgba(7, 13, 25, 0.45);
+    border: 1px solid rgba(36, 50, 77, 0.8);
+    border-radius: 9px;
+    padding: 4px 7px;
+  }
+  .export-lbl { font-size: 10px; font-weight: 700; color: var(--muted); margin-right: 2px; }
   .diff-badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; }
   .chk-label {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     font-size: 11px;
     color: var(--muted);
     cursor: pointer;
@@ -227,14 +286,15 @@
     background: var(--panel);
     border: 1px solid var(--border);
     border-radius: 11px;
-    padding: 9px 11px;
+    padding: 8px 11px;
   }
   .stat .label { font-size: 11px; color: var(--muted); }
-  .stat .val { font-size: 19px; font-weight: 700; margin-top: 1px; font-variant-numeric: tabular-nums; }
+  .stat .val { font-size: 18px; font-weight: 700; margin-top: 1px; font-variant-numeric: tabular-nums; }
   .stat .sub { font-size: 10px; color: var(--muted); }
   .c-emerald { color: var(--emerald); }
   .c-sky { color: var(--sky); }
   .c-amber { color: var(--amber); }
+  .c-orange { color: var(--orange); }
   .c-rose { color: var(--rose); }
   .c-indigo { color: var(--indigo); }
   .c-muted { color: var(--muted); }
@@ -251,11 +311,11 @@
 
   .workspace {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-columns: minmax(0, 1fr) 330px;
     gap: 12px;
     align-items: start;
   }
-  @media (max-width: 1120px) {
+  @media (max-width: 1150px) {
     .workspace { grid-template-columns: 1fr; }
   }
 
@@ -268,7 +328,7 @@
   }
   .hidden { display: none !important; }
 
-  /* Editor */
+  /* Inputs & Toolbars */
   .toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -278,7 +338,7 @@
   }
   .search-input {
     flex: 1;
-    min-width: 210px;
+    min-width: 200px;
     background: #091120;
     border: 1px solid var(--border);
     border-radius: 8px;
@@ -288,12 +348,7 @@
   }
   .search-input:focus { border-color: var(--emerald); }
 
-  .chip-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 10px;
-  }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
   .fchip {
     font-size: 11px;
     padding: 3px 9px;
@@ -310,25 +365,104 @@
     color: #d1fae5;
   }
 
-  .ed-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+  .ed-in {
+    background: #070d19;
+    border: 1px solid #2b3f66;
+    border-radius: 7px;
+    padding: 5px 8px;
+    font-size: 12px;
+    outline: none;
+    width: 100%;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   }
-  .ed-row {
+  .ed-in.prose { font-family: inherit; }
+  .ed-in:focus { border-color: var(--emerald); }
+  .ed-in.bad { border-color: var(--rose); background: rgba(244, 63, 94, 0.08); }
+  .ed-in:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* Element Create Card */
+  .create-card {
+    background: linear-gradient(180deg, rgba(16, 185, 129, 0.07), #0a1222);
+    border: 1px solid rgba(52, 211, 153, 0.42);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .create-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #a7f3d0;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .create-grid {
+    display: grid;
+    grid-template-columns: minmax(130px, 1.2fr) 68px minmax(110px, 1fr) minmax(110px, 1fr) minmax(100px, 0.9fr) minmax(140px, 1.1fr) 92px;
+    gap: 7px;
+    align-items: end;
+  }
+  @media (max-width: 1200px) {
+    .create-grid { grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); }
+  }
+  .field label {
+    display: block;
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .create-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 8px;
+  }
+
+  /* Element Rows */
+  .el-list, .ed-list { display: flex; flex-direction: column; gap: 7px; }
+  .el-row, .ed-row {
     background: #0a1222;
     border: 1px solid var(--border);
     border-left: 4px solid var(--border);
     border-radius: 10px;
-    padding: 9px 10px;
+    padding: 8px 10px;
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 6px;
   }
-  .ed-row.is-new { border-left-color: var(--emerald); background: rgba(16, 185, 129, 0.05); }
-  .ed-row.is-mod { border-left-color: var(--amber); background: rgba(251, 191, 36, 0.04); }
-  .ed-row.has-err { border-color: rgba(244, 63, 94, 0.55); border-left-color: var(--rose); }
+  .el-row.is-new, .ed-row.is-new { border-left-color: var(--emerald); background: rgba(16, 185, 129, 0.05); }
+  .el-row.is-mod, .ed-row.is-mod { border-left-color: var(--amber); background: rgba(251, 191, 36, 0.04); }
+  .el-row.has-err, .ed-row.has-err { border-color: rgba(244, 63, 94, 0.55); border-left-color: var(--rose); }
 
+  .el-grid {
+    display: grid;
+    grid-template-columns: minmax(115px, 1.05fr) 54px minmax(95px, 0.9fr) minmax(95px, 0.9fr) minmax(85px, 0.8fr) minmax(130px, 1.1fr) 82px auto;
+    gap: 6px;
+    align-items: center;
+  }
+  @media (max-width: 1180px) {
+    .el-grid { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+  }
+  .el-id-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+  .el-id-name {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: #f8fafc;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Recipe Editor Rows */
   .ed-main {
     display: flex;
     flex-wrap: wrap;
@@ -346,68 +480,109 @@
     flex-direction: column;
     gap: 2px;
     flex: 1;
-    min-width: 120px;
-    max-width: 190px;
+    min-width: 135px;
+    max-width: 215px;
   }
-  .ed-op {
-    font-weight: 700;
-    color: var(--muted);
-    padding: 0 2px;
-    align-self: flex-start;
-    margin-top: 6px;
-  }
-  .ed-in {
-    background: #070d19;
-    border: 1px solid #2b3f66;
-    border-radius: 7px;
-    padding: 5px 8px;
-    font-size: 12px;
-    outline: none;
-    width: 100%;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  }
-  .ed-in.prose { font-family: inherit; }
-  .ed-in:focus { border-color: var(--emerald); }
-  .ed-in.bad { border-color: var(--rose); background: rgba(244, 63, 94, 0.08); }
-  .ed-lbl {
-    font-size: 10px;
-    color: var(--muted);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    padding-left: 2px;
-  }
-  .ed-lbl.miss { color: var(--rose); }
-  .ed-lbl.lex { color: var(--indigo); }
-
-  .ed-actions {
-    display: flex;
-    gap: 4px;
-    margin-left: auto;
-    align-self: flex-start;
-  }
-
+  .ed-op { font-weight: 700; color: var(--muted); padding: 0 2px; }
+  .ed-actions { display: flex; gap: 4px; margin-left: auto; }
   .ed-sub {
     display: grid;
-    grid-template-columns: minmax(150px, 1.1fr) 82px minmax(180px, 1.6fr);
+    grid-template-columns: minmax(210px, 1.3fr) 115px minmax(180px, 1.5fr);
     gap: 8px;
     align-items: start;
   }
-  @media (max-width: 820px) {
-    .ed-sub { grid-template-columns: 1fr; }
+  @media (max-width: 860px) { .ed-sub { grid-template-columns: 1fr; } }
+
+  .bp-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
+  .bp-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--indigo-bg);
+    border: 1px solid rgba(165, 180, 252, 0.45);
+    color: #e0e7ff;
+    border-radius: 6px;
+    padding: 1px 6px;
+    font-size: 11px;
   }
-  .ed-field label {
-    display: block;
-    font-size: 10px;
-    color: var(--muted);
-    margin-bottom: 2px;
+  .bp-chip.miss {
+    background: var(--rose-bg);
+    border-color: rgba(244, 63, 94, 0.5);
+    color: #fecdd3;
   }
+  .bp-chip button {
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    color: inherit;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .bp-adder { display: flex; gap: 4px; }
+
   .ed-status {
     display: flex;
     flex-wrap: wrap;
     gap: 5px;
     align-items: center;
     padding-top: 2px;
+  }
+
+  /* Temp Simulator */
+  .slot-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 9px;
+    margin-bottom: 12px;
+  }
+  .slot-card {
+    background: #0a1222;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .slot-card.active-slot { border-color: rgba(251, 146, 60, 0.5); }
+  .slot-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-weight: 700; }
+  .slot-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 4px 6px;
+    border-radius: 7px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    font-size: 11px;
+  }
+  .slot-item.winner {
+    border-color: rgba(251, 146, 60, 0.6);
+    background: rgba(249, 115, 22, 0.12);
+  }
+  .slot-item.off { opacity: 0.48; }
+
+  .meter-wrap {
+    background: #08101f;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+  .meter-bar {
+    height: 14px;
+    border-radius: 999px;
+    background: #17233b;
+    overflow: hidden;
+    position: relative;
+    margin: 7px 0;
+  }
+  .meter-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ef4444 0%, #f97316 32%, #fbbf24 62%, #fef08a 82%, #7dd3fc 100%);
+    transition: width 0.25s ease;
   }
 
   /* Step Bands */
@@ -422,9 +597,11 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
     margin-bottom: 7px;
   }
-  .step-title { font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 7px; }
+  .step-title { font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
   .step-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
@@ -465,7 +642,7 @@
   .mb.zh { color: #bae6fd; border-color: rgba(56, 189, 248, 0.35); }
   .mb.by { color: #e0e7ff; border-color: rgba(165, 180, 252, 0.35); }
   .mb.dead { color: #fecdd3; border-color: rgba(244, 63, 94, 0.35); }
-  .mb.temp { color: #fdba74; border-color: rgba(251, 146, 60, 0.45); }
+  .mb.temp { color: #fed7aa; border-color: rgba(251, 146, 60, 0.5); background: rgba(249, 115, 22, 0.1); }
 
   /* Tables & Issues */
   table { width: 100%; border-collapse: collapse; font-size: 12px; }
@@ -483,7 +660,7 @@
   tr.row-click { cursor: pointer; }
   tr.row-click:hover { background: rgba(52, 211, 153, 0.06); }
   tr.row-click.selected { background: rgba(52, 211, 153, 0.14); }
-  .table-scroll { max-height: 600px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; }
+  .table-scroll { max-height: 580px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; }
 
   .issue-item {
     border: 1px solid var(--border);
@@ -507,7 +684,7 @@
     top: 12px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 9px;
     max-height: calc(100vh - 24px);
     overflow-y: auto;
   }
@@ -537,9 +714,8 @@
   }
   .item-link:hover { border-color: var(--emerald); color: #a7f3d0; }
   .item-link.missing { border-color: var(--rose); color: #fecdd3; background: var(--rose-bg); }
-  .item-link.morph { border-color: rgba(165, 180, 252, 0.45); background: var(--indigo-bg); color: #e0e7ff; }
 
-  /* Preview Modal */
+  /* Modal */
   .modal-bg {
     position: fixed;
     inset: 0;
@@ -555,7 +731,7 @@
     background: var(--panel);
     border: 1px solid var(--border);
     border-radius: 14px;
-    width: min(920px, 100%);
+    width: min(940px, 100%);
     max-height: 86vh;
     display: flex;
     flex-direction: column;
@@ -583,19 +759,24 @@
     border-radius: 5px;
     font-size: 11px;
   }
+  .sep-line { font-size: 11px; color: var(--muted); margin: 2px 0 6px; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <div class="brand">
-      <h1>Nexus Alchemy — レシピ改良エディタ &amp; ビューア</h1>
+      <h1>Nexus Alchemy — 要素・レシピ・温度エディタ</h1>
       <span>dev.html (1ファイル完結)</span>
     </div>
     <div class="controls">
       <label class="initial-box" title="到達計算の初期要素（カンマ区切り）">
         <span>初期:</span>
         <input id="initial-input" type="text" value="fire, water, earth, air" />
+      </label>
+      <label class="chk-label" title="温度表示を °F に切り替えます（内部計算・JSONは常に °C）">
+        <input id="chk-unit-f" type="checkbox" />
+        °F表示
       </label>
       <button id="btn-fetch" class="btn" type="button">再読み込み</button>
       <label class="btn" style="margin:0;">
@@ -624,19 +805,32 @@
 
   <div id="error-banner" class="error-banner"></div>
 
+  <!-- Live Temperature Strip -->
+  <div id="temp-strip" class="temp-strip"></div>
+
+  <!-- Export Bar -->
   <div class="export-bar">
     <div class="diff-badges" id="diff-badges">
       <span class="pill">読込待機中</span>
     </div>
     <div class="controls">
-      <label class="chk-label" title="intuitiveの各レシピを1行にまとめて出力します">
+      <label class="chk-label" title="各要素・各レシピを1行に整形して出力します">
         <input id="chk-compact" type="checkbox" checked />
-        1行1レシピ整形
+        1行1件整形
       </label>
-      <button id="btn-preview-json" class="btn" type="button">JSONプレビュー</button>
-      <button id="btn-copy-int" class="btn sky" type="button">intuitive 配列だけコピー</button>
-      <button id="btn-copy-full" class="btn primary" type="button">recipes.json 全体をコピー</button>
-      <button id="btn-dl-json" class="btn" type="button">DL</button>
+      <div class="export-group">
+        <span class="export-lbl">elements.json</span>
+        <button id="btn-preview-el" class="btn sm" type="button">プレビュー</button>
+        <button id="btn-copy-el" class="btn sm sky" type="button">コピー</button>
+        <button id="btn-dl-el" class="btn sm" type="button">DL</button>
+      </div>
+      <div class="export-group">
+        <span class="export-lbl">recipes.json</span>
+        <button id="btn-preview-rec" class="btn sm" type="button">プレビュー</button>
+        <button id="btn-copy-int" class="btn sm" type="button">intuitiveのみ</button>
+        <button id="btn-copy-rec" class="btn sm primary" type="button">全体コピー</button>
+        <button id="btn-dl-rec" class="btn sm" type="button">DL</button>
+      </div>
     </div>
   </div>
 
@@ -644,41 +838,109 @@
 
   <div class="tabs">
     <div class="tab-group">
-      <button class="btn active" data-tab="editor" type="button">レシピ編集 <span id="tab-ed-badge" class="pill" style="margin-left:2px;">0</span></button>
+      <button class="btn active" data-tab="elements" type="button">要素管理 <span id="tab-el-badge" class="pill" style="margin-left:2px;">0</span></button>
+      <button class="btn" data-tab="editor" type="button">レシピ編集 <span id="tab-ed-badge" class="pill" style="margin-left:2px;">0</span></button>
+      <button class="btn" data-tab="temp" type="button">温度バランス <span id="tab-temp-badge" class="pill orange" style="margin-left:2px;">0°C</span></button>
       <button class="btn" data-tab="steps" type="button">到達ステップ</button>
       <button class="btn" data-tab="reverse" type="button">逆引き・要素一覧</button>
       <button class="btn" data-tab="issues" type="button">整合性チェック <span id="tab-issue-badge" class="pill" style="margin-left:2px;">0</span></button>
     </div>
-    <div id="tab-meta" style="font-size:11px; color:var(--muted);"></div>
+    <div style="display:flex; gap:6px; align-items:center;">
+      <button id="btn-undo" class="btn sm" type="button" title="元に戻す (Ctrl+Z)" disabled>↩ 戻す</button>
+      <button id="btn-redo" class="btn sm" type="button" title="やり直し (Ctrl+Y)" disabled>↪ やり直し</button>
+      <button id="btn-reset-origin" class="btn sm danger" type="button">全変更を破棄</button>
+    </div>
   </div>
 
   <div class="workspace">
     <main>
-      <section id="view-editor" class="panel">
+      <!-- TAB: Elements Manager -->
+      <section id="view-elements" class="panel">
+        <div class="create-card">
+          <div class="create-title">
+            <span>＋ 新しい要素を手動登録（登録後に「レシピ編集」の選択肢に出ます）</span>
+            <span style="font-size:11px; color:var(--muted); font-weight:400;">IDは英小文字・数字・アンダースコア（例: <code>charcoal</code>）</span>
+          </div>
+          <div class="create-grid">
+            <div class="field">
+              <label>要素ID *（必須）</label>
+              <input id="new-el-id" class="ed-in" type="text" placeholder="例: charcoal" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label>絵文字</label>
+              <input id="new-el-emoji" class="ed-in prose" type="text" placeholder="🪵" />
+            </div>
+            <div class="field">
+              <label>日本語名 ja *（必須）</label>
+              <input id="new-el-ja" class="ed-in prose" type="text" placeholder="例: 木炭" />
+            </div>
+            <div class="field">
+              <label>英語名 en</label>
+              <input id="new-el-en" class="ed-in prose" type="text" placeholder="Charcoal" />
+            </div>
+            <div class="field">
+              <label>中国語名 zh</label>
+              <input id="new-el-zh" class="ed-in prose" type="text" placeholder="木炭" />
+            </div>
+            <div class="field">
+              <label>温度枠 (tempSlot)</label>
+              <select id="new-el-slot" class="ed-in prose">
+                <option value="">なし（温度変化なし）</option>
+                <option value="base">base — 基準熱源（最大1つ）</option>
+                <option value="furnace">furnace — 器・保温（最大1つ）</option>
+                <option value="fuel">fuel — 燃料（最大1つ）</option>
+                <option value="air">air — 空気・酸素（最大1つ）</option>
+                <option value="mastery">mastery — 知見・熟練（全加算）</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>加算温度 °C</label>
+              <input id="new-el-bonus" class="ed-in" type="number" step="1" min="0" placeholder="例: 200" disabled />
+            </div>
+          </div>
+          <div class="create-foot">
+            <span id="new-el-hint" style="font-size:11px; color:var(--muted);">要素IDと日本語名を入力すると登録できます。</span>
+            <button id="btn-create-el" class="btn primary" type="button" disabled>要素を登録する</button>
+          </div>
+        </div>
+
         <div class="toolbar">
-          <input id="ed-search" class="search-input" type="text" placeholder="ID・日英中・副産物・メモ・火力Lv で絞り込み..." />
+          <input id="el-search" class="search-input" type="text" placeholder="ID・日英中・tempSlot で絞り込み..." />
+        </div>
+        <div id="el-chips" class="chip-row"></div>
+        <div id="el-list" class="el-list"></div>
+      </section>
+
+      <!-- TAB: Recipe Editor -->
+      <section id="view-editor" class="panel hidden">
+        <div class="sep-line">組み合わせ欄（<code>a / b / out / 副産物</code>）は <strong><code>elements.json</code> に登録済みの要素だけ</strong> を選べます。新要素を使いたいときは先に「要素管理」で登録してください。</div>
+        <div class="toolbar">
+          <input id="ed-search" class="search-input" type="text" placeholder="ID・日英中・副産物・メモ・必要温度 で絞り込み..." />
           <button id="btn-add-recipe" class="btn primary" type="button">＋ レシピ追加</button>
-          <button id="btn-undo" class="btn" type="button" title="元に戻す (Ctrl+Z)" disabled>↩ 戻す</button>
-          <button id="btn-redo" class="btn" type="button" title="やり直し (Ctrl+Y)" disabled>↪ やり直し</button>
-          <button id="btn-reset-origin" class="btn danger" type="button">元に戻す(全破棄)</button>
         </div>
         <div id="ed-chips" class="chip-row"></div>
         <div id="ed-list" class="ed-list"></div>
       </section>
 
+      <!-- TAB: Temperature Simulator -->
+      <section id="view-temp" class="panel hidden"></section>
+
+      <!-- TAB: Reach Steps -->
       <section id="view-steps" class="panel hidden"></section>
 
+      <!-- TAB: Reverse Lookup -->
       <section id="view-reverse" class="panel hidden">
         <div class="toolbar">
-          <input id="rev-search" class="search-input" type="text" placeholder="ID・日英中・レシピメモ・語源/漢字パーツ・火力Lv で検索..." />
+          <input id="rev-search" class="search-input" type="text" placeholder="ID・日英中・レシピメモ・語源/漢字パーツ・温度 で検索..." />
           <select id="rev-temp" class="btn" style="padding:6px 8px;">
-            <option value="">火力: すべて</option>
+            <option value="">必要温度: すべて</option>
           </select>
         </div>
         <div id="rev-chips" class="chip-row"></div>
         <div id="rev-body"></div>
       </section>
 
+      <!-- TAB: Issues -->
       <section id="view-issues" class="panel hidden">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
           <div class="chip-row" id="issue-sev-chips" style="margin:0;"></div>
@@ -690,7 +952,7 @@
     </main>
 
     <aside class="panel inspector" id="inspector">
-      <div class="empty">編集行の「詳細」や、カード・表・警告項目をクリックすると、<br />作り方・使い道（逆引き）・語源チェックを表示します。</div>
+      <div class="empty">行の「詳細」やカード・警告をクリックすると、<br />作り方・使い道・温度・語源チェックを表示します。</div>
     </aside>
   </div>
 </div>
@@ -699,7 +961,7 @@
 <div id="json-modal" class="modal-bg">
   <div class="modal">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-      <strong id="modal-title">recipes.json プレビュー</strong>
+      <strong id="modal-title">JSON プレビュー</strong>
       <div style="display:flex; gap:6px;">
         <button id="btn-modal-copy" class="btn primary sm" type="button">コピー</button>
         <button id="btn-modal-close" class="btn sm" type="button">閉じる</button>
@@ -709,24 +971,57 @@
   </div>
 </div>
 
-<datalist id="id-datalist"></datalist>
+<div id="toast" class="toast">
+  <span id="toast-msg"></span>
+  <button id="toast-action" class="btn sm primary hidden" type="button"></button>
+</div>
 
 <script>
 (() => {
-  const DRAFT_KEY = `nexus_alchemy_recipes_draft::${location.pathname}`;
+  const DRAFT_KEY = `nexus_alchemy_dev_draft_v2::${location.pathname}`;
+  const ID_RE = /^[a-z0-9_]+$/;
+  const SLOT_KEYS = ["base", "furnace", "fuel", "air", "mastery"];
+  const SLOT_META = {
+    base:    { label: "基準熱源", mode: "max", icon: "🔥", desc: "初期の火など" },
+    furnace: { label: "器（保温）", mode: "max", icon: "🧱", desc: "炉・窯・高炉" },
+    fuel:    { label: "燃料", mode: "max", icon: "🪵", desc: "木炭・コークス" },
+    air:     { label: "空気・酸素", mode: "max", icon: "💨", desc: "ふいご・純酸素" },
+    mastery: { label: "火の知見", mode: "sum", icon: "✨", desc: "マッチ・ランプ等（全加算・上限あり）" }
+  };
+
+  // Historical smelting / reaction targets for balancing comparison
+  const METAL_TARGETS = [
+    { name: "水銀 (Hg)", temp: 550, note: "辰砂を焙焼＋冷却凝縮" },
+    { name: "鉛 (Pb)", temp: 900, note: "融点327°C／還元に空気・炭素" },
+    { name: "銀 (Ag)", temp: 950, note: "灰吹法（鉛・大量の空気・骨灰）" },
+    { name: "スズ (Sn)", temp: 1000, note: "融点232°C／還元に炭素" },
+    { name: "金 (Au) 溶解", temp: 1064, note: "自然金なら加熱なしでも加工可" },
+    { name: "銅 (Cu)", temp: 1100, note: "融点1,085°C／炭素還元" },
+    { name: "亜鉛 (Zn)", temp: 1100, note: "沸点907°C／密閉炉＋凝縮装置" },
+    { name: "鉄 (鍛造)", temp: 1200, note: "炭素還元＋ハンマー鍛造" },
+    { name: "ガラス溶解", temp: 1350, note: "砂（シリカ）を炉と送風で溶かす" },
+    { name: "鉄・鋼 (高炉)", temp: 1500, note: "送風＋炭素＋石灰石" },
+    { name: "白金 (Pt)", temp: 1800, note: "王水分離＋超高温溶解" },
+    { name: "タングステン (W)", temp: 3422, note: "水素還元＋焼結（最高融点帯）" }
+  ];
+
   let uidSeq = 1;
-  let undoTimer = null;
+  let draftTimer = null;
+  let toastTimer = null;
 
   const state = {
     raw: { elements: null, recipes: null, roots: null },
-    originRecipes: null,         // original loaded recipes.json object (clean, no _uid)
-    originSnap: new Map(),       // uid -> normalized JSON string
-    recipesIsArrayRoot: false,   // handles edge case if recipes.json were a plain array
+    elementsWrapKey: null,
+    originElements: null,
+    originRecipes: null,
+    recipesIsArrayRoot: false,
     pendingDraft: null,
     undoStack: [],
     redoStack: [],
-    tab: "editor",
+    tab: "elements",
     selected: null,
+    elSearch: "",
+    elFilter: "all",
     edSearch: "",
     edFilter: "all",
     revSearch: "",
@@ -734,169 +1029,213 @@
     revTemp: "",
     issueSev: "all",
     issueCat: "all",
+    masteryCap: 50,
+    simToggles: null,   // Set<id> or null (= auto follow reachable)
     analysis: null
   };
 
   // --- Utilities ---
+  const $ = (id) => document.getElementById(id);
   const clone = (v) => JSON.parse(JSON.stringify(v));
   const esc = (v) => String(v ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   const pairKey = (a, b) => [String(a), String(b)].sort().join("||");
   const morphKey = (parts) => [...parts].map(String).sort().join("|");
-  const normalizeSubscripts = (s) => String(s || "").replace(/[₀₁₂₃₄₅₆₇₈₉]/g, (ch) =>
-    "₀₁₂₃₄₅₆₇₈₉".indexOf(ch)
-  );
-  const parseList = (s) => String(s || "").split(/[,、\s]+/).map((x) => x.trim()).filter(Boolean);
+  const normSub = (s) => String(s || "").replace(/[₀₁₂₃₄₅₆₇₈₉]/g, (c) => "₀₁₂₃₄₅₆₇₈₉".indexOf(c));
+  const getItems = () => (state.raw.elements && typeof state.raw.elements === "object") ? state.raw.elements : {};
+  const getIntuitive = () => Array.isArray(state.raw.recipes?.intuitive) ? state.raw.recipes.intuitive : [];
+  const getInitialIds = () => $("initial-input").value.split(",").map((s) => s.trim()).filter(Boolean);
+
+  const isUnitF = () => $("chk-unit-f").checked;
+  const fmtTemp = (c) => {
+    const n = Number(c) || 0;
+    return isUnitF() ? `${Math.round(n * 9 / 5 + 32).toLocaleString()}°F` : `${Math.round(n).toLocaleString()}°C`;
+  };
+  const fmtDelta = (c) => {
+    const n = Number(c) || 0;
+    const sign = n >= 0 ? "+" : "";
+    return isUnitF() ? `${sign}${Math.round(n * 9 / 5).toLocaleString()}°F` : `${sign}${Math.round(n).toLocaleString()}°C`;
+  };
+
+  function stripElement(el) {
+    const out = {};
+    if (!el || typeof el !== "object") return out;
+    ["emoji", "ja", "en", "zh"].forEach((k) => { if (el[k] !== undefined) out[k] = String(el[k]); });
+    if (el.tempSlot && SLOT_KEYS.includes(el.tempSlot)) {
+      out.tempSlot = el.tempSlot;
+      const b = Number(el.tempBonus);
+      if (Number.isFinite(b) && b !== 0) out.tempBonus = b;
+    }
+    Object.keys(el).forEach((k) => {
+      if (["emoji", "ja", "en", "zh", "tempSlot", "tempBonus"].includes(k)) return;
+      out[k] = el[k];
+    });
+    return out;
+  }
 
   function stripRecipe(r) {
     const out = {};
-    // Preserve known keys in clean order first
     if (r.a !== undefined) out.a = String(r.a).trim();
     if (r.b !== undefined) out.b = String(r.b).trim();
     if (r.out !== undefined) out.out = String(r.out).trim();
-    if (Array.isArray(r.byproducts) && r.byproducts.length > 0) {
-      out.byproducts = r.byproducts.map((x) => String(x).trim()).filter(Boolean);
-      if (out.byproducts.length === 0) delete out.byproducts;
+    if (Array.isArray(r.byproducts)) {
+      const bps = r.byproducts.map((x) => String(x).trim()).filter(Boolean);
+      if (bps.length) out.byproducts = bps;
     }
     if (r.minTemp !== undefined && r.minTemp !== null && r.minTemp !== "" && Number.isFinite(Number(r.minTemp))) {
       out.minTemp = Number(r.minTemp);
     }
-    if (r.note !== undefined && r.note !== null && String(r.note).trim() !== "") {
-      out.note = String(r.note);
-    }
-    // Preserve any unknown custom properties from the original JSON
+    if (r.note !== undefined && r.note !== null && String(r.note).trim() !== "") out.note = String(r.note);
     Object.keys(r).forEach((k) => {
-      if (k === "_uid" || k === "a" || k === "b" || k === "out" || k === "byproducts" || k === "minTemp" || k === "note") return;
+      if (["_uid", "a", "b", "out", "byproducts", "minTemp", "note"].includes(k)) return;
       out[k] = r[k];
     });
     return out;
   }
 
-  const normKey = (r) => JSON.stringify(stripRecipe(r));
-
-  function ensureUids(arr) {
-    return (Array.isArray(arr) ? arr : []).map((r) => {
-      const copy = clone(r && typeof r === "object" ? r : {});
-      if (!copy._uid) copy._uid = `r_${uidSeq++}`;
-      return copy;
-    });
-  }
-
-  function getIntuitiveList() {
-    if (!state.raw.recipes) return [];
-    return Array.isArray(state.raw.recipes.intuitive) ? state.raw.recipes.intuitive : [];
-  }
-
-  function getInitialIds() {
-    return document.getElementById("initial-input").value
-      .split(",").map((s) => s.trim()).filter(Boolean);
-  }
+  const ensureUids = (arr) => (Array.isArray(arr) ? arr : []).map((r) => {
+    const c = clone(r && typeof r === "object" ? r : {});
+    if (!c._uid) c._uid = `r_${uidSeq++}`;
+    return c;
+  });
 
   function showError(msg) {
-    const el = document.getElementById("error-banner");
+    const el = $("error-banner");
     el.classList.toggle("show", !!msg);
     el.textContent = msg || "";
   }
 
   function setPill(name, ok, label) {
-    const el = document.getElementById(`pill-${name}`);
+    const el = $(`pill-${name}`);
     el.className = `pill ${ok ? "ok" : "err"}`;
     el.textContent = label;
+  }
+
+  function showToast(msg, actionLabel = "", onAction = null) {
+    clearTimeout(toastTimer);
+    $("toast-msg").textContent = msg;
+    const btn = $("toast-action");
+    if (actionLabel && onAction) {
+      btn.textContent = actionLabel;
+      btn.classList.remove("hidden");
+      btn.onclick = () => { $("toast").classList.remove("show"); onAction(); };
+    } else {
+      btn.classList.add("hidden");
+      btn.onclick = null;
+    }
+    $("toast").classList.add("show");
+    toastTimer = setTimeout(() => $("toast").classList.remove("show"), 3600);
   }
 
   function flashBtn(btn, msg) {
     const orig = btn.textContent;
     btn.textContent = msg;
-    setTimeout(() => { btn.textContent = orig; }, 1400);
+    setTimeout(() => { btn.textContent = orig; }, 1300);
   }
 
   function itemDisplay(id, items, lexicon) {
-    if (!id) return { id: "", emoji: "·", ja: "（空）", en: "", zh: "", exists: false };
-    const it = items[id];
-    const lex = lexicon[id];
-    if (it) {
-      return {
-        id,
-        emoji: it.emoji || "🔹",
-        ja: it.ja || lex?.ja?.word || id,
-        en: it.en || lex?.en?.word || "",
-        zh: it.zh || lex?.zh?.word || "",
-        exists: true
-      };
-    }
-    if (lex) {
-      return {
-        id,
-        emoji: lex.emoji || "📘",
-        ja: lex.ja?.word || id,
-        en: lex.en?.word || "",
-        zh: lex.zh?.word || "",
-        exists: false,
-        lexOnly: true
-      };
-    }
+    if (!id) return { id: "", emoji: "·", ja: "（未選択）", en: "", zh: "", exists: false };
+    const it = items[id], lex = lexicon[id];
+    if (it) return {
+      id, emoji: it.emoji || "🔹", ja: it.ja || lex?.ja?.word || id,
+      en: it.en || lex?.en?.word || "", zh: it.zh || lex?.zh?.word || "", exists: true
+    };
+    if (lex) return {
+      id, emoji: lex.emoji || "📘", ja: lex.ja?.word || id,
+      en: lex.en?.word || "", zh: lex.zh?.word || "", exists: false, lexOnly: true
+    };
     return { id, emoji: "❓", ja: id, en: "", zh: "", exists: false };
   }
 
   function inferChemTokens(eq, tokenLabels) {
-    const produced = new Set();
-    const labelKeys = Object.keys(tokenLabels || {});
+    const out = new Set();
     const stripped = String(eq.id || "").replace(/^chem_/i, "").toLowerCase();
-    labelKeys.forEach((k) => { if (k.toLowerCase() === stripped) produced.add(k); });
+    Object.keys(tokenLabels || {}).forEach((k) => { if (k.toLowerCase() === stripped) out.add(k); });
     if (eq.eq) {
-      const m = String(eq.eq).split(/→|->/);
-      if (m.length >= 2) {
-        const rhs = normalizeSubscripts(m[m.length - 1]).trim();
-        rhs.split("+").forEach((part) => {
-          const clean = part.trim().replace(/^\d+/, "").trim();
-          if (clean) produced.add(clean);
+      const sp = String(eq.eq).split(/→|->/);
+      if (sp.length >= 2) {
+        normSub(sp[sp.length - 1]).split("+").forEach((p) => {
+          const clean = p.trim().replace(/^\d+/, "").trim();
+          if (clean) out.add(clean);
         });
       }
     }
-    return [...produced];
+    return [...out];
   }
 
-  // --- Formatting Export JSON ---
-  function buildExportObject(onlyIntuitive = false) {
-    const cleanedInt = getIntuitiveList().map(stripRecipe);
-    if (onlyIntuitive) return cleanedInt;
-    if (state.recipesIsArrayRoot) return cleanedInt;
-    const base = state.raw.recipes ? clone(state.raw.recipes) : {};
-    base.intuitive = cleanedInt;
-    return base;
+  // --- Temperature Engine ---
+  function calcTempStatus(unlockedIds, items, cap = state.masteryCap) {
+    const best = {};
+    const masteryItems = [];
+    const ids = unlockedIds instanceof Set ? unlockedIds : new Set(unlockedIds || []);
+    ids.forEach((id) => {
+      const el = items[id];
+      if (!el?.tempSlot || !SLOT_KEYS.includes(el.tempSlot)) return;
+      const val = Number(el.tempBonus) || 0;
+      if (!val) return;
+      if (el.tempSlot === "mastery") {
+        masteryItems.push({ id, val });
+      } else if (!best[el.tempSlot] || val > best[el.tempSlot].val) {
+        best[el.tempSlot] = { id, val };
+      }
+    });
+    const rawMastery = masteryItems.reduce((s, x) => s + x.val, 0);
+    const cappedMastery = Math.min(rawMastery, Math.max(0, Number(cap) || 0));
+    const slotSum = ["base", "furnace", "fuel", "air"].reduce((s, k) => s + (best[k]?.val || 0), 0);
+    return {
+      maxTemp: slotSum + cappedMastery,
+      slotSum,
+      best,
+      masteryItems,
+      rawMastery,
+      cappedMastery
+    };
+  }
+
+  function getActiveSimIds(a) {
+    if (state.simToggles) return state.simToggles;
+    return new Set([...a.stepOf.keys()].filter((id) => a.items[id]?.tempSlot));
+  }
+
+  // --- Export & Download ---
+  function formatElementsJson() {
+    const items = getItems();
+    const compact = $("chk-compact").checked;
+    const cleaned = {};
+    Object.keys(items).forEach((id) => { cleaned[id] = stripElement(items[id]); });
+    const wrap = state.elementsWrapKey ? { [state.elementsWrapKey]: cleaned } : cleaned;
+    if (!compact) return JSON.stringify(wrap, null, 2);
+    const entries = Object.keys(cleaned).map((k) => `${state.elementsWrapKey ? "    " : "  "}${JSON.stringify(k)}: ${JSON.stringify(cleaned[k])}`);
+    if (state.elementsWrapKey) {
+      return `{\n  ${JSON.stringify(state.elementsWrapKey)}: {\n${entries.join(",\n")}\n  }\n}`;
+    }
+    return entries.length ? `{\n${entries.join(",\n")}\n}` : "{}";
   }
 
   function formatRecipesJson(onlyIntuitive = false) {
-    const compact = document.getElementById("chk-compact").checked;
-    const target = buildExportObject(onlyIntuitive);
-    if (!compact) return JSON.stringify(target, null, 2);
-
-    if (onlyIntuitive || Array.isArray(target)) {
-      if (!target.length) return "[]";
-      return "[\n" + target.map((r) => "  " + JSON.stringify(r)).join(",\n") + "\n]";
+    const compact = $("chk-compact").checked;
+    const intArr = getIntuitive().map(stripRecipe);
+    if (onlyIntuitive || state.recipesIsArrayRoot) {
+      if (!compact) return JSON.stringify(intArr, null, 2);
+      return intArr.length ? `[\n${intArr.map((r) => "  " + JSON.stringify(r)).join(",\n")}\n]` : "[]";
     }
-
+    const base = state.raw.recipes ? clone(state.raw.recipes) : {};
+    base.intuitive = intArr;
+    if (!compact) return JSON.stringify(base, null, 2);
+    const keys = Object.keys(base);
     const lines = ["{"];
-    const keys = Object.keys(target);
     keys.forEach((k, i) => {
       const comma = i < keys.length - 1 ? "," : "";
-      if (k === "intuitive" && Array.isArray(target[k])) {
-        if (!target[k].length) {
-          lines.push(`  "intuitive": []${comma}`);
-        } else {
+      if (k === "intuitive" && Array.isArray(base[k])) {
+        if (!base[k].length) lines.push(`  "intuitive": []${comma}`);
+        else {
           lines.push(`  "intuitive": [`);
-          target[k].forEach((r, j) => {
-            lines.push(`    ${JSON.stringify(r)}${j < target[k].length - 1 ? "," : ""}`);
-          });
+          base[k].forEach((r, j) => lines.push(`    ${JSON.stringify(r)}${j < base[k].length - 1 ? "," : ""}`));
           lines.push(`  ]${comma}`);
         }
       } else {
-        const val = JSON.stringify(target[k], null, 2).replace(/\n/g, "\n  ");
+        const val = JSON.stringify(base[k], null, 2).replace(/\n/g, "\n  ");
         lines.push(`  ${JSON.stringify(k)}: ${val}${comma}`);
       }
     });
@@ -909,122 +1248,144 @@
       await navigator.clipboard.writeText(text);
       if (btn) flashBtn(btn, okLabel);
     } catch {
-      openJsonModal("コピー用テキスト（手動で全選択・コピーしてください）", text);
+      openModal("コピー用テキスト（手動で全選択・コピー）", text);
     }
   }
 
-  function openJsonModal(title, text) {
-    document.getElementById("modal-title").textContent = title;
-    const ta = document.getElementById("modal-textarea");
+  function downloadFile(filename, text) {
+    const blob = new Blob([text + "\n"], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  function openModal(title, text) {
+    $("modal-title").textContent = title;
+    const ta = $("modal-textarea");
     ta.value = text;
-    document.getElementById("json-modal").classList.add("show");
-    setTimeout(() => { ta.focus(); ta.select(); }, 40);
+    $("json-modal").classList.add("show");
+    setTimeout(() => { ta.focus(); ta.select(); }, 30);
   }
 
-  // --- Diff & Draft ---
-  function getRowDiffState(r) {
-    if (!state.originRecipes) return "same";
-    if (!state.originSnap.has(r._uid)) return "new";
-    return normKey(r) !== state.originSnap.get(r._uid) ? "mod" : "same";
-  }
-
-  function calcDiffStats() {
-    const list = getIntuitiveList();
-    let added = 0, modified = 0;
-    const present = new Set();
-    list.forEach((r) => {
-      present.add(r._uid);
-      const st = getRowDiffState(r);
-      if (st === "new") added++;
-      else if (st === "mod") modified++;
+  // --- Diff / Undo / Draft ---
+  function calcElDiff() {
+    const cur = getItems(), org = state.originElements || {};
+    let added = 0, modified = 0, deleted = 0;
+    Object.keys(cur).forEach((id) => {
+      if (!(id in org)) added++;
+      else if (JSON.stringify(stripElement(cur[id])) !== JSON.stringify(stripElement(org[id]))) modified++;
     });
-    let deleted = 0;
-    state.originSnap.forEach((_, uid) => { if (!present.has(uid)) deleted++; });
+    Object.keys(org).forEach((id) => { if (!(id in cur)) deleted++; });
     return { added, modified, deleted, total: added + modified + deleted };
   }
 
+  function getElDiffKind(id) {
+    const org = state.originElements;
+    if (!org || !(id in org)) return "new";
+    return JSON.stringify(stripElement(getItems()[id])) !== JSON.stringify(stripElement(org[id])) ? "mod" : "same";
+  }
+
+  function calcRecDiff() {
+    const cur = getIntuitive(), orgArr = Array.isArray(state.originRecipes?.intuitive) ? state.originRecipes.intuitive : [];
+    const orgMap = new Map(orgArr.map((r) => [r._uid, JSON.stringify(stripRecipe(r))]));
+    let added = 0, modified = 0;
+    const seen = new Set();
+    cur.forEach((r) => {
+      seen.add(r._uid);
+      if (!orgMap.has(r._uid)) added++;
+      else if (JSON.stringify(stripRecipe(r)) !== orgMap.get(r._uid)) modified++;
+    });
+    let deleted = 0;
+    orgMap.forEach((_, uid) => { if (!seen.has(uid)) deleted++; });
+    return { added, modified, deleted, total: added + modified + deleted };
+  }
+
+  function getRecDiffKind(r) {
+    const orgArr = state.originRecipes?.intuitive;
+    if (!Array.isArray(orgArr)) return "same";
+    const found = orgArr.find((x) => x._uid === r._uid);
+    if (!found) return "new";
+    return JSON.stringify(stripRecipe(r)) !== JSON.stringify(stripRecipe(found)) ? "mod" : "same";
+  }
+
+  const captureSnap = () => JSON.stringify({
+    elements: state.raw.elements,
+    intuitive: getIntuitive(),
+    masteryCap: state.masteryCap
+  });
+
+  function pushUndo(snapStr) {
+    const cur = snapStr ?? captureSnap();
+    if (state.undoStack.length && state.undoStack[state.undoStack.length - 1] === cur) return;
+    state.undoStack.push(cur);
+    if (state.undoStack.length > 60) state.undoStack.shift();
+    state.redoStack = [];
+    updateUndoBtns();
+  }
+
+  function updateUndoBtns() {
+    $("btn-undo").disabled = state.undoStack.length === 0;
+    $("btn-redo").disabled = state.redoStack.length === 0;
+  }
+
+  function applySnap(str) {
+    const s = JSON.parse(str);
+    state.raw.elements = s.elements;
+    if (!state.raw.recipes) state.raw.recipes = { intuitive: [] };
+    state.raw.recipes.intuitive = ensureUids(s.intuitive);
+    if (typeof s.masteryCap === "number") state.masteryCap = s.masteryCap;
+    updateUndoBtns();
+    saveDraft();
+    refreshAll();
+  }
+
   function saveDraft() {
-    if (!state.raw.recipes) return;
-    const d = calcDiffStats();
-    if (d.total === 0) {
-      localStorage.removeItem(DRAFT_KEY);
-      return;
-    }
+    if (!state.raw.elements && !state.raw.recipes) return;
+    const total = calcElDiff().total + calcRecDiff().total;
+    if (total === 0) { localStorage.removeItem(DRAFT_KEY); return; }
     try {
       localStorage.setItem(DRAFT_KEY, JSON.stringify({
         savedAt: new Date().toISOString(),
-        intuitive: getIntuitiveList()
+        elements: state.raw.elements,
+        intuitive: getIntuitive(),
+        masteryCap: state.masteryCap
       }));
-    } catch { /* ignore quota error */ }
+    } catch { /* ignore quota */ }
   }
 
-  function checkPendingDraft() {
+  function scheduleDraftSave() {
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(saveDraft, 250);
+  }
+
+  function checkDraft() {
     try {
       const raw = localStorage.getItem(DRAFT_KEY);
       if (!raw) return;
-      const parsed = JSON.parse(raw);
-      if (parsed && Array.isArray(parsed.intuitive)) {
-        state.pendingDraft = parsed;
-        const when = parsed.savedAt ? new Date(parsed.savedAt).toLocaleString("ja-JP") : "";
-        document.getElementById("draft-msg").textContent =
-          `ブラウザに未保存の編集案（${parsed.intuitive.length}件${when ? ` / ${when}` : ""}）が残っています。`;
-        document.getElementById("draft-bar").classList.add("show");
+      const p = JSON.parse(raw);
+      if (p && (p.elements || Array.isArray(p.intuitive))) {
+        state.pendingDraft = p;
+        const when = p.savedAt ? new Date(p.savedAt).toLocaleString("ja-JP") : "";
+        const ec = p.elements ? Object.keys(p.elements).length : 0;
+        const rc = Array.isArray(p.intuitive) ? p.intuitive.length : 0;
+        $("draft-msg").textContent = `未保存の編集案（要素 ${ec}件 / レシピ ${rc}件${when ? `・${when}` : ""}）があります。`;
+        $("draft-bar").classList.add("show");
       }
     } catch { /* ignore */ }
   }
 
-  // --- Undo / Redo ---
-  function pushUndoSnapshot(snapStr) {
-    const current = snapStr ?? JSON.stringify(getIntuitiveList());
-    if (state.undoStack.length && state.undoStack[state.undoStack.length - 1] === current) return;
-    state.undoStack.push(current);
-    if (state.undoStack.length > 60) state.undoStack.shift();
-    state.redoStack = [];
-    updateUndoButtons();
-  }
-
-  function scheduleUndoSave() {
-    clearTimeout(undoTimer);
-    undoTimer = setTimeout(() => { saveDraft(); }, 250);
-  }
-
-  function updateUndoButtons() {
-    document.getElementById("btn-undo").disabled = state.undoStack.length === 0;
-    document.getElementById("btn-redo").disabled = state.redoStack.length === 0;
-  }
-
-  function performUndo() {
-    if (!state.undoStack.length || !state.raw.recipes) return;
-    state.redoStack.push(JSON.stringify(getIntuitiveList()));
-    const prev = JSON.parse(state.undoStack.pop());
-    state.raw.recipes.intuitive = ensureUids(prev);
-    updateUndoButtons();
-    saveDraft();
-    refreshAll(true);
-  }
-
-  function performRedo() {
-    if (!state.redoStack.length || !state.raw.recipes) return;
-    state.undoStack.push(JSON.stringify(getIntuitiveList()));
-    const next = JSON.parse(state.redoStack.pop());
-    state.raw.recipes.intuitive = ensureUids(next);
-    updateUndoButtons();
-    saveDraft();
-    refreshAll(true);
-  }
-
-  // --- Core Analyzer ---
+  // --- Core Analysis (with Temperature-Aware Step Reachability) ---
   function analyze() {
-    const items = state.raw.elements || {};
+    const items = getItems();
     const recipes = state.raw.recipes || {};
     const roots = state.raw.roots || {};
 
     const intuitive = Array.isArray(recipes.intuitive) ? recipes.intuitive : [];
     const decompose = Array.isArray(recipes.decompose) ? recipes.decompose : [];
     const chemEquations = Array.isArray(recipes.chemEquations) ? recipes.chemEquations : [];
-    const chemTokenLabels = recipes.chemTokenLabels && typeof recipes.chemTokenLabels === "object"
-      ? recipes.chemTokenLabels : {};
-
+    const chemTokenLabels = recipes.chemTokenLabels && typeof recipes.chemTokenLabels === "object" ? recipes.chemTokenLabels : {};
     const etymRoots = Array.isArray(roots.etymRoots) ? roots.etymRoots : [];
     const jaMorphemes = Array.isArray(roots.jaMorphemes) ? roots.jaMorphemes : [];
     const zhMorphemes = Array.isArray(roots.zhMorphemes) ? roots.zhMorphemes : [];
@@ -1032,28 +1393,22 @@
 
     const rootMaps = { en: new Map(), ja: new Map(), zh: new Map() };
     const rootDupes = { en: [], ja: [], zh: [] };
-    const regMorphs = (arr, lang) => {
+    [["en", etymRoots], ["ja", jaMorphemes], ["zh", zhMorphemes]].forEach(([lang, arr]) => {
       arr.forEach((m) => {
-        if (!m || !m.id) return;
+        if (!m?.id) return;
         if (rootMaps[lang].has(m.id)) rootDupes[lang].push(m.id);
         rootMaps[lang].set(m.id, m);
       });
-    };
-    regMorphs(etymRoots, "en");
-    regMorphs(jaMorphemes, "ja");
-    regMorphs(zhMorphemes, "zh");
+    });
 
-    const pushMap = (map, key, val) => {
-      if (!map.has(key)) map.set(key, []);
-      map.get(key).push(val);
-    };
-
+    const pushMap = (map, k, v) => { if (!map.has(k)) map.set(k, []); map.get(k).push(v); };
     const initialIds = getInitialIds();
     const stepOf = new Map();
     const createdBy = new Map();
     const usedIn = new Map();
     const byproductOf = new Map();
-    const rowFlags = new Map(); // uid -> { dupOf, missing, unreachable, step, hasErr }
+    const rfStepMap = new Map();
+    const tempAtStep = [];
 
     intuitive.forEach((r, idx) => {
       const ref = { idx, ...r };
@@ -1069,58 +1424,57 @@
 
     initialIds.forEach((id) => stepOf.set(id, 0));
 
-    let changed = true, guard = 0;
-    while (changed && guard < 100) {
-      changed = false;
-      guard++;
+    // Step-by-step expansion considering temperature gained at previous steps
+    for (let step = 1; step <= 100; step++) {
+      const tNow = calcTempStatus(stepOf.keys(), items);
+      tempAtStep.push({ step: step - 1, ...tNow });
+      const unlockedThisStep = new Set();
       intuitive.forEach((r) => {
         if (!r.a || !r.b || !stepOf.has(r.a) || !stepOf.has(r.b)) return;
-        const nextStep = Math.max(stepOf.get(r.a), stepOf.get(r.b)) + 1;
-        const targets = [r.out, ...(Array.isArray(r.byproducts) ? r.byproducts : [])].filter(Boolean);
-        targets.forEach((t) => {
-          if (!stepOf.has(t) || nextStep < stepOf.get(t)) {
-            stepOf.set(t, nextStep);
-            changed = true;
-          }
+        const need = (r.minTemp !== undefined && r.minTemp !== null && r.minTemp !== "") ? Number(r.minTemp) : 0;
+        if (tNow.maxTemp < need) return;
+        if (!rfStepMap.has(r._uid)) rfStepMap.set(r._uid, step);
+        [r.out, ...(Array.isArray(r.byproducts) ? r.byproducts : [])].filter(Boolean).forEach((t) => {
+          if (!stepOf.has(t)) unlockedThisStep.add(t);
         });
       });
+      if (unlockedThisStep.size === 0) break;
+      unlockedThisStep.forEach((t) => stepOf.set(t, step));
     }
 
-    // Per-row quick diagnostics
+    const reachTemp = calcTempStatus(stepOf.keys(), items);
+    const allItemsTemp = calcTempStatus(Object.keys(items), items);
+
+    // Row diagnostics
+    const rowFlags = new Map();
     const seenPairs = new Map();
     intuitive.forEach((r, idx) => {
-      const dupWith = [];
+      let dup = false;
       if (r.a && r.b) {
         const pk = pairKey(r.a, r.b);
         if (seenPairs.has(pk)) {
-          dupWith.push(...seenPairs.get(pk));
-          seenPairs.get(pk).forEach((prevUid) => {
-            const pf = rowFlags.get(prevUid);
+          dup = true;
+          seenPairs.get(pk).forEach((uid) => {
+            const pf = rowFlags.get(uid);
             if (pf) { pf.dup = true; pf.hasErr = true; }
           });
           seenPairs.get(pk).push(r._uid);
-        } else {
-          seenPairs.set(pk, [r._uid]);
-        }
+        } else seenPairs.set(pk, [r._uid]);
       }
       const missing = [];
-      if (state.raw.elements) {
-        [r.a, r.b, r.out, ...(Array.isArray(r.byproducts) ? r.byproducts : [])].forEach((id) => {
-          if (id && !items[id] && !missing.includes(id)) missing.push(id);
-        });
-      }
+      [r.a, r.b, r.out, ...(Array.isArray(r.byproducts) ? r.byproducts : [])].forEach((id) => {
+        if (id && !items[id] && !missing.includes(id)) missing.push(id);
+      });
       const blank = !r.a || !r.b || !r.out;
-      const unreachable = !!(r.a && r.b && (!stepOf.has(r.a) || !stepOf.has(r.b)));
-      const step = (!unreachable && r.a && r.b) ? Math.max(stepOf.get(r.a), stepOf.get(r.b)) + 1 : null;
-      const dup = dupWith.length > 0;
+      const matMissing = !!(r.a && r.b && (!stepOf.has(r.a) || !stepOf.has(r.b)));
+      const needTemp = (r.minTemp !== undefined && r.minTemp !== null && r.minTemp !== "") ? Number(r.minTemp) : 0;
+      const tempBlocked = !!(r.a && r.b && !matMissing && needTemp > reachTemp.maxTemp);
+      const step = rfStepMap.get(r._uid) ?? null;
       rowFlags.set(r._uid, {
-        idx,
-        step,
-        dup,
-        missing,
-        blank,
-        unreachable,
-        hasErr: dup || missing.length > 0 || unreachable || blank
+        idx, step, dup, missing, blank,
+        unreachable: matMissing,
+        tempBlocked, needTemp, haveTemp: reachTemp.maxTemp,
+        hasErr: dup || missing.length > 0 || blank || matMissing || tempBlocked
       });
     });
 
@@ -1128,28 +1482,15 @@
     const reachedTokens = new Set();
     const chemStepOf = new Map();
     const decomposeBySource = new Map();
-    const decomposeByToken = new Map();
     const eqById = new Map();
-    const eqUsingToken = new Map();
-
     decompose.forEach((d, idx) => {
-      const ref = { idx, ...d };
-      pushMap(decomposeBySource, d.source, ref);
-      (Array.isArray(d.out) ? d.out : []).forEach((t) => pushMap(decomposeByToken, t, ref));
+      pushMap(decomposeBySource, d.source, { idx, ...d });
       if (stepOf.has(d.source)) (Array.isArray(d.out) ? d.out : []).forEach((t) => reachedTokens.add(t));
     });
-
-    chemEquations.forEach((eq, idx) => {
-      const ref = { idx, ...eq };
-      if (eq.id) eqById.set(eq.id, ref);
-      if (eq.a) pushMap(eqUsingToken, eq.a, ref);
-      if (eq.b && eq.b !== eq.a) pushMap(eqUsingToken, eq.b, ref);
-    });
-
+    chemEquations.forEach((eq, idx) => { if (eq.id) eqById.set(eq.id, { idx, ...eq }); });
     let cChanged = true, cGuard = 0;
     while (cChanged && cGuard < 50) {
-      cChanged = false;
-      cGuard++;
+      cChanged = false; cGuard++;
       chemEquations.forEach((eq) => {
         if (reachedTokens.has(eq.a) && reachedTokens.has(eq.b)) {
           if (eq.id && !chemStepOf.has(eq.id)) { chemStepOf.set(eq.id, cGuard); cChanged = true; }
@@ -1163,16 +1504,11 @@
     // Lexicon usage
     const morphUsedBy = { en: new Map(), ja: new Map(), zh: new Map() };
     const morphKeyMap = { en: new Map(), ja: new Map(), zh: new Map() };
-    let singlePartCount = 0;
-
     Object.entries(lexicon).forEach(([id, entry]) => {
       if (!entry || typeof entry !== "object") return;
       (Array.isArray(entry.relatedRoots) ? entry.relatedRoots : []).forEach((rt) => pushMap(morphUsedBy.en, rt, { id, role: "related" }));
       ["en", "ja", "zh"].forEach((lang) => {
-        const ld = entry[lang];
-        if (!ld) return;
-        const parts = Array.isArray(ld.parts) ? ld.parts : [];
-        if (parts.length < 2) singlePartCount++;
+        const parts = Array.isArray(entry[lang]?.parts) ? entry[lang].parts : [];
         parts.forEach((p) => pushMap(morphUsedBy[lang], p, { id, role: "part" }));
         if (parts.length >= 2) pushMap(morphKeyMap[lang], morphKey(parts), id);
       });
@@ -1182,10 +1518,19 @@
       intuitive.map((r) => r.minTemp).filter((v) => v !== undefined && v !== null && v !== "")
     )].sort((a, b) => Number(a) - Number(b));
 
+    // Element usage count
+    const elRefCount = new Map();
+    const bump = (id) => { if (id) elRefCount.set(id, (elRefCount.get(id) || 0) + 1); };
+    intuitive.forEach((r) => {
+      bump(r.a); bump(r.b); bump(r.out);
+      (Array.isArray(r.byproducts) ? r.byproducts : []).forEach(bump);
+    });
+    decompose.forEach((d) => bump(d.source));
+    chemEquations.forEach((eq) => bump(eq.id));
+
     // Issues
     const issues = [];
     const addIssue = (sev, cat, msg, detail = "", target = null) => issues.push({ sev, cat, msg, detail, target });
-
     const allItemIds = Object.keys(items);
     const maxStep = stepOf.size ? Math.max(...stepOf.values()) : 0;
     const deadEnds = new Set();
@@ -1193,103 +1538,66 @@
     const chemOnlyIds = [];
 
     allItemIds.forEach((id) => {
-      const inInt = stepOf.has(id);
-      const inChem = chemStepOf.has(id);
       if (!usedIn.has(id) && !decomposeBySource.has(id)) deadEnds.add(id);
-      if (!inInt && inChem) chemOnlyIds.push(id);
-      else if (!inInt && !inChem) {
+      if (!stepOf.has(id) && chemStepOf.has(id)) chemOnlyIds.push(id);
+      else if (!stepOf.has(id)) {
         unreachableIds.push(id);
         addIssue("error", "到達不能", `要素 "${id}" (${items[id].ja || id}) に到達できません`,
-          createdBy.has(id) ? "生成レシピはありますが、材料が到達不能です。" : "どのレシピ・反応式からも生成されません。",
+          createdBy.has(id) ? "生成レシピはありますが、材料または必要温度が足りません。" : "どのレシピ・反応式からも生成されません。",
           { kind: "item", id });
       }
     });
 
-    const seenIntPairs = new Map();
+    const seenInt = new Map();
     intuitive.forEach((r, idx) => {
       const rf = rowFlags.get(r._uid);
-      if (rf.blank) {
-        addIssue("error", "ID漏れ", `直感レシピ #${idx + 1} に空欄があります`, `a="${r.a || ""}", b="${r.b || ""}", out="${r.out || ""}"`, { kind: "item", id: r.out || r.a });
-      }
+      if (rf.blank) addIssue("error", "ID漏れ", `直感レシピ #${idx + 1} に未選択の空欄があります`, `a="${r.a || ""}", b="${r.b || ""}", out="${r.out || ""}"`, { kind: "item", id: r.out || r.a });
       if (rf.unreachable) {
         const miss = [!stepOf.has(r.a) ? r.a : null, !stepOf.has(r.b) ? r.b : null].filter(Boolean);
-        addIssue("error", "到達不能", `直感レシピ #${idx + 1} (${r.a} + ${r.b} → ${r.out}) は実行不能です`, `未到達の材料: ${miss.join(", ")}`, { kind: "item", id: r.out });
+        addIssue("error", "到達不能", `レシピ #${idx + 1} (${r.a} + ${r.b} → ${r.out}) の材料に到達できません`, `未到達: ${miss.join(", ")}`, { kind: "item", id: r.out });
       }
-      if (state.raw.elements) {
-        const checkRef = (refId, role) => {
-          if (refId && !items[refId]) {
-            addIssue("error", "ID漏れ", `直感レシピ #${idx + 1} の${role} "${refId}" が elements.json に未登録`, `${r.a} + ${r.b} → ${r.out}`, { kind: "item", id: refId });
-          }
-        };
-        checkRef(r.a, "材料a");
-        checkRef(r.b, "材料b");
-        checkRef(r.out, "結果out");
-        (Array.isArray(r.byproducts) ? r.byproducts : []).forEach((bp) => checkRef(bp, "副産物"));
+      if (rf.tempBlocked) {
+        addIssue("error", "温度不足", `レシピ #${idx + 1} (${r.a} + ${r.b} → ${r.out}) は温度不足で実行不能`, `必要 ${fmtTemp(rf.needTemp)} / 到達可能最大 ${fmtTemp(rf.haveTemp)}`, { kind: "item", id: r.out });
       }
+      [r.a, r.b, r.out, ...(Array.isArray(r.byproducts) ? r.byproducts : [])].forEach((refId) => {
+        if (refId && !items[refId]) {
+          addIssue("error", "ID漏れ", `レシピ #${idx + 1} の "${refId}" が elements.json に未登録`, "「要素管理」で手動登録してください。", { kind: "item", id: refId });
+        }
+      });
       if (r.a && r.b) {
         const pk = pairKey(r.a, r.b);
-        if (seenIntPairs.has(pk)) {
-          const prev = seenIntPairs.get(pk);
-          addIssue("error", "重複", `直感レシピの入力ペア重複: ${r.a} + ${r.b}`, `#${prev.idx + 1} (→ ${prev.out}) と #${idx + 1} (→ ${r.out})`, { kind: "item", id: r.out });
-        } else {
-          seenIntPairs.set(pk, { idx, out: r.out });
-        }
+        if (seenInt.has(pk)) {
+          const prev = seenInt.get(pk);
+          addIssue("error", "重複", `入力ペア重複: ${r.a} + ${r.b}`, `#${prev.idx + 1} (→${prev.out}) と #${idx + 1} (→${r.out})`, { kind: "item", id: r.out });
+        } else seenInt.set(pk, { idx, out: r.out });
       }
     });
 
     decompose.forEach((d, idx) => {
-      if (state.raw.elements && !items[d.source]) {
-        addIssue("error", "ID漏れ", `decompose #${idx + 1} の source "${d.source}" が elements.json に未登録`, "", { kind: "item", id: d.source });
-      }
+      if (!items[d.source]) addIssue("error", "ID漏れ", `decompose #${idx + 1} の "${d.source}" が elements.json に未登録`, "", { kind: "item", id: d.source });
       (Array.isArray(d.out) ? d.out : []).forEach((t) => {
-        if (state.raw.recipes && !(t in chemTokenLabels)) {
-          addIssue("warn", "ID漏れ", `decompose のトークン "${t}" が chemTokenLabels に未登録`, `元: ${d.source}`, { kind: "token", id: t });
-        }
+        if (!(t in chemTokenLabels)) addIssue("warn", "ID漏れ", `decompose トークン "${t}" が chemTokenLabels に未登録`, `元: ${d.source}`);
       });
     });
 
-    const seenChemPairs = new Map();
-    const seenChemIds = new Set();
+    const seenChemPairs = new Map(), seenChemIds = new Set();
     chemEquations.forEach((eq, idx) => {
       if (eq.id) {
         if (seenChemIds.has(eq.id)) addIssue("error", "重複", `chemEquations ID "${eq.id}" 重複`, eq.eq || "", { kind: "item", id: eq.id });
         seenChemIds.add(eq.id);
-        if (state.raw.elements && !items[eq.id]) addIssue("warn", "ID漏れ", `chemEquations ID "${eq.id}" が elements.json に未登録`, eq.eq || "", { kind: "item", id: eq.id });
+        if (!items[eq.id]) addIssue("warn", "ID漏れ", `chemEquations ID "${eq.id}" が elements.json に未登録`, eq.eq || "", { kind: "item", id: eq.id });
       }
-      [eq.a, eq.b].forEach((t) => {
-        if (t && !(t in chemTokenLabels)) addIssue("warn", "ID漏れ", `chemEquations (${eq.id || idx + 1}) の "${t}" が chemTokenLabels に未登録`, eq.eq || "", { kind: "token", id: t });
-      });
       const pk = pairKey(eq.a, eq.b);
-      if (seenChemPairs.has(pk)) addIssue("error", "重複", `chemEquations 入力ペア重複: ${eq.a} + ${eq.b}`, `${seenChemPairs.get(pk).id} と ${eq.id}`, { kind: "item", id: eq.id });
+      if (seenChemPairs.has(pk)) addIssue("error", "重複", `chemEquations ペア重複: ${eq.a} + ${eq.b}`, "", { kind: "item", id: eq.id });
       else seenChemPairs.set(pk, eq);
-    });
-
-    ["en", "ja", "zh"].forEach((lang) => {
-      rootDupes[lang].forEach((id) => addIssue("error", "重複", `${lang.toUpperCase()} パーツ "${id}" 重複`, "", { kind: "morph", lang, id }));
-      rootMaps[lang].forEach((_, id) => {
-        if (Object.keys(lexicon).length > 0 && !morphUsedBy[lang].has(id)) {
-          addIssue("warn", "lexicon漏れ", `${lang.toUpperCase()} パーツ "${id}" がどの lexicon 語にも紐付いていません`, "", { kind: "morph", lang, id });
-        }
-      });
     });
 
     if (state.raw.roots && roots.lexicon) {
       allItemIds.forEach((id) => {
         if (!lexicon[id]) addIssue("warn", "lexicon漏れ", `要素 "${id}" (${items[id].ja || id}) が lexicon に未登録`, "", { kind: "item", id });
       });
-      Object.entries(lexicon).forEach(([id, entry]) => {
-        const missingLangs = ["en", "ja", "zh"].filter((l) => !entry[l] || !entry[l].word);
-        if (missingLangs.length) addIssue("warn", "lexicon漏れ", `lexicon "${id}" で言語欠け: ${missingLangs.join(", ").toUpperCase()}`, "", { kind: "item", id });
-        (Array.isArray(entry.relatedRoots) ? entry.relatedRoots : []).forEach((rt) => {
-          if (!rootMaps.en.has(rt)) addIssue("error", "ID漏れ", `lexicon "${id}" の relatedRoots "${rt}" が etymRoots に未登録`, "", { kind: "item", id });
-        });
-        ["en", "ja", "zh"].forEach((lang) => {
-          (Array.isArray(entry[lang]?.parts) ? entry[lang].parts : []).forEach((p) => {
-            if (!rootMaps[lang].has(p)) addIssue("error", "ID漏れ", `lexicon "${id}" (${lang}) の "${p}" が未登録`, "", { kind: "item", id });
-          });
-        });
-      });
       ["en", "ja", "zh"].forEach((lang) => {
+        rootDupes[lang].forEach((id) => addIssue("error", "重複", `${lang.toUpperCase()} パーツ "${id}" 重複`, "", { kind: "morph", lang, id }));
         morphKeyMap[lang].forEach((ids, mk) => {
           if (ids.length > 1) addIssue("warn", "重複", `逆錬成衝突 (${lang.toUpperCase()}): [${mk.replace(/\|/g, " + ")}]`, `対象: ${ids.join(", ")}`, { kind: "item", id: ids[0] });
         });
@@ -1297,241 +1605,305 @@
     }
 
     const deadEndList = [...deadEnds].filter((id) => stepOf.has(id));
-    if (deadEndList.length) {
-      addIssue("info", "行き止まり", `材料に使われていない到達済み要素が ${deadEndList.length} 件あります`, deadEndList.join(", "), { kind: "item", id: deadEndList[0] });
-    }
+    if (deadEndList.length) addIssue("info", "行き止まり", `材料として未使用の到達済み要素が ${deadEndList.length} 件`, deadEndList.join(", "), { kind: "item", id: deadEndList[0] });
 
     return {
       items, intuitive, decompose, chemEquations, chemTokenLabels,
       etymRoots, jaMorphemes, zhMorphemes, lexicon, rootMaps,
       initialIds, stepOf, maxStep, createdBy, usedIn, byproductOf,
-      chemStepOf, reachedTokens, decomposeBySource, decomposeByToken,
-      eqById, eqUsingToken, morphUsedBy, deadEnds, unreachableIds,
-      chemOnlyIds, singlePartCount, tempLevels, rowFlags, issues
+      chemStepOf, decomposeBySource, eqById, morphUsedBy, deadEnds,
+      unreachableIds, chemOnlyIds, tempLevels, rowFlags, issues,
+      tempAtStep, reachTemp, allItemsTemp, elRefCount
     };
   }
 
-  // --- Datalist refresh ---
-  function updateDatalist(a) {
-    const ids = new Set([...Object.keys(a.items), ...Object.keys(a.lexicon), ...a.initialIds]);
-    a.intuitive.forEach((r) => {
-      [r.a, r.b, r.out, ...(Array.isArray(r.byproducts) ? r.byproducts : [])].forEach((id) => {
-        if (id) ids.add(id);
-      });
+  // --- Shared Select Builder (Registered elements ONLY) ---
+  function buildElOptions(currentVal, a, allowEmpty = true, emptyLabel = "-- 選択 --") {
+    const ids = Object.keys(a.items).sort((x, y) => (a.items[x].ja || x).localeCompare(a.items[y].ja || y, "ja"));
+    let html = allowEmpty ? `<option value="" ${!currentVal ? "selected" : ""}>${esc(emptyLabel)}</option>` : "";
+    if (currentVal && !a.items[currentVal]) {
+      html += `<option value="${esc(currentVal)}" selected>⚠ ${esc(currentVal)} (未登録)</option>`;
+    }
+    ids.forEach((id) => {
+      const it = a.items[id];
+      html += `<option value="${esc(id)}" ${currentVal === id ? "selected" : ""}>${esc(it.emoji || "🔹")} ${esc(it.ja || id)} (#${esc(id)})</option>`;
     });
-    const opts = [...ids].sort().map((id) => {
-      const d = itemDisplay(id, a.items, a.lexicon);
-      return `<option value="${esc(id)}">${esc(d.emoji)} ${esc(d.ja)}${d.exists ? "" : " (未登録)"}</option>`;
-    }).join("");
-    document.getElementById("id-datalist").innerHTML = opts;
+    return html;
   }
 
-  // --- Diff & Stats Render ---
+  // --- Header Strips & Stats ---
+  function renderTempStrip(a) {
+    const sim = calcTempStatus(getActiveSimIds(a), a.items);
+    const pills = SLOT_KEYS.map((k) => {
+      const meta = SLOT_META[k];
+      if (k === "mastery") {
+        return sim.masteryItems.length
+          ? `<span class="pill orange">${meta.icon} 知見 ${fmtDelta(sim.cappedMastery)}${sim.rawMastery > state.masteryCap ? " (上限)" : ""}</span>`
+          : `<span class="pill">${meta.icon} 知見 +0</span>`;
+      }
+      const b = sim.best[k];
+      if (!b) return `<span class="pill">${meta.icon} ${meta.label}: —</span>`;
+      const d = itemDisplay(b.id, a.items, a.lexicon);
+      return `<span class="pill orange">${meta.icon} ${esc(d.ja)} ${k === "base" ? fmtTemp(b.val) : fmtDelta(b.val)}</span>`;
+    }).join("");
+    $("temp-strip").innerHTML = `
+      <div class="temp-main">
+        <span style="font-size:11px; color:var(--muted); font-weight:700;">現在の到達温度</span>
+        <span class="temp-val">${fmtTemp(sim.maxTemp)}</span>
+        <span class="c-muted" style="font-size:11px;">(到達可能最大: ${fmtTemp(a.reachTemp.maxTemp)} / 全要素最大: ${fmtTemp(a.allItemsTemp.maxTemp)})</span>
+      </div>
+      <div class="temp-slots-inline">
+        ${pills}
+        <button type="button" class="btn sm orange" data-tab="temp">温度調整 →</button>
+      </div>`;
+    $("tab-temp-badge").textContent = fmtTemp(sim.maxTemp);
+  }
+
   function renderDiffBar() {
-    const el = document.getElementById("diff-badges");
-    if (!state.raw.recipes) {
-      el.innerHTML = `<span class="pill">recipes.json 読込待機中</span>`;
-      return;
-    }
-    const d = calcDiffStats();
-    const total = getIntuitiveList().length;
-    if (d.total === 0) {
-      el.innerHTML = `<span class="pill ok">変更なし（全 ${total} レシピ）</span>`;
-    } else {
-      el.innerHTML = `
-        <span class="pill warn">未反映の変更あり</span>
-        ${d.added ? `<span class="pill ok">追加 +${d.added}</span>` : ""}
-        ${d.modified ? `<span class="pill warn">変更 ${d.modified}</span>` : ""}
-        ${d.deleted ? `<span class="pill err">削除 -${d.deleted}</span>` : ""}
-        <span class="c-muted" style="font-size:11px;">（編集後: ${total} 件）</span>`;
-    }
-    const edBadge = document.getElementById("tab-ed-badge");
-    edBadge.textContent = d.total > 0 ? `+${d.total}` : String(total);
-    edBadge.className = `pill ${d.total > 0 ? "warn" : ""}`;
+    const elD = calcElDiff(), recD = calcRecDiff();
+    const parts = [];
+    if (elD.total) parts.push(`<span class="pill info">elements: +${elD.added} / 変${elD.modified} / -${elD.deleted}</span>`);
+    if (recD.total) parts.push(`<span class="pill warn">recipes: +${recD.added} / 変${recD.modified} / -${recD.deleted}</span>`);
+    $("diff-badges").innerHTML = parts.length
+      ? `<span class="pill warn">未反映の変更</span> ${parts.join(" ")}`
+      : `<span class="pill ok">変更なし（要素 ${Object.keys(getItems()).length} / レシピ ${getIntuitive().length}）</span>`;
+
+    $("tab-el-badge").textContent = elD.total ? `+${elD.total}` : String(Object.keys(getItems()).length);
+    $("tab-el-badge").className = `pill ${elD.total ? "info" : ""}`;
+    $("tab-ed-badge").textContent = recD.total ? `+${recD.total}` : String(getIntuitive().length);
+    $("tab-ed-badge").className = `pill ${recD.total ? "warn" : ""}`;
   }
 
   function renderStats(a) {
-    const totalItems = Object.keys(a.items).length;
-    const intReached = [...a.stepOf.keys()].filter((id) => a.items[id]).length;
-    const errCount = a.issues.filter((i) => i.sev === "error").length;
-    const warnCount = a.issues.filter((i) => i.sev === "warn").length;
-    const dupCount = a.issues.filter((i) => i.cat === "重複").length;
-
-    document.getElementById("stats-row").innerHTML = `
-      <div class="stat"><div class="label">登録要素 (elements)</div><div class="val">${totalItems}</div><div class="sub">直感到達 ${intReached} / 化学到達 ${a.chemOnlyIds.length}</div></div>
+    const total = Object.keys(a.items).length;
+    const intReach = [...a.stepOf.keys()].filter((id) => a.items[id]).length;
+    const errC = a.issues.filter((i) => i.sev === "error").length;
+    const warnC = a.issues.filter((i) => i.sev === "warn").length;
+    const tempBlk = a.issues.filter((i) => i.cat === "温度不足").length;
+    $("stats-row").innerHTML = `
+      <div class="stat"><div class="label">登録要素 (elements)</div><div class="val">${total}</div><div class="sub">到達 ${intReach} / 化学のみ ${a.chemOnlyIds.length}</div></div>
       <div class="stat"><div class="label">直感レシピ / 最大段数</div><div class="val c-emerald">${a.intuitive.length}</div><div class="sub">Step 0 〜 Step ${a.maxStep}</div></div>
-      <div class="stat"><div class="label">化学分解 / 反応式</div><div class="val c-sky">${a.decompose.length} / ${a.chemEquations.length}</div><div class="sub">トークン ${Object.keys(a.chemTokenLabels).length}種</div></div>
-      <div class="stat"><div class="label">辞書語彙 (lexicon)</div><div class="val c-indigo">${Object.keys(a.lexicon).length}</div><div class="sub">EN ${a.etymRoots.length}・JA ${a.jaMorphemes.length}・ZH ${a.zhMorphemes.length}</div></div>
-      <div class="stat"><div class="label">エラー / 警告</div><div class="val ${errCount ? "c-rose" : (warnCount ? "c-amber" : "c-emerald")}">${errCount} / ${warnCount}</div><div class="sub">重複 ${dupCount}・到達不能 ${a.unreachableIds.length}</div></div>
-    `;
-    const badge = document.getElementById("tab-issue-badge");
-    badge.textContent = String(errCount + warnCount);
-    badge.className = `pill ${errCount ? "err" : (warnCount ? "warn" : "ok")}`;
+      <div class="stat"><div class="label">到達可能 上限温度</div><div class="val c-orange">${fmtTemp(a.reachTemp.maxTemp)}</div><div class="sub">全要素ON時 ${fmtTemp(a.allItemsTemp.maxTemp)}</div></div>
+      <div class="stat"><div class="label">辞書 (lexicon)</div><div class="val c-indigo">${Object.keys(a.lexicon).length}</div><div class="sub">化学式 ${a.chemEquations.length}件</div></div>
+      <div class="stat"><div class="label">エラー / 警告</div><div class="val ${errC ? "c-rose" : (warnC ? "c-amber" : "c-emerald")}">${errC} / ${warnC}</div><div class="sub">到達不能 ${a.unreachableIds.length}・温度不足 ${tempBlk}</div></div>`;
+    const b = $("tab-issue-badge");
+    b.textContent = String(errC + warnC);
+    b.className = `pill ${errC ? "err" : (warnC ? "warn" : "ok")}`;
   }
 
-  // --- Editor Render & In-Place Row Update ---
-  function rowStatusHtml(r, a) {
-    const rf = a.rowFlags.get(r._uid);
-    if (!rf) return "";
-    const diff = getRowDiffState(r);
+  // --- TAB 1: Elements Manager ---
+  function validateNewElementForm() {
+    const id = $("new-el-id").value.trim();
+    const ja = $("new-el-ja").value.trim();
+    const slot = $("new-el-slot").value;
+    $("new-el-bonus").disabled = !slot;
+    const items = getItems();
+    const hint = $("new-el-hint");
+    let msg = "", bad = false;
+    if (!id) msg = "要素ID（例: charcoal）と日本語名を入力してください。";
+    else if (!ID_RE.test(id)) { msg = "IDは英小文字・数字・アンダースコア（a-z, 0-9, _）のみ使えます。"; bad = true; }
+    else if (id in items) { msg = `ID "${id}" はすでに登録済みです。`; bad = true; }
+    else if (!ja) msg = "日本語名（ja）を入力してください。";
+    else msg = `✓ "${id}"（${ja}）を登録できます。`;
+    hint.textContent = msg;
+    hint.style.color = bad ? "var(--rose)" : (id && ja ? "var(--emerald)" : "var(--muted)");
+    $("new-el-id").classList.toggle("bad", !!id && (!ID_RE.test(id) || id in items));
+    $("btn-create-el").disabled = bad || !id || !ja;
+  }
+
+  function buildElChips(a) {
+    const ids = Object.keys(a.items);
+    const chips = [
+      ["all", `すべて (${ids.length})`],
+      ["changed", `追加・変更 (${ids.filter((id) => getElDiffKind(id) !== "same").length})`],
+      ["temp", `温度ボーナス (${ids.filter((id) => a.items[id].tempSlot).length})`],
+      ["unused", `レシピ未使用 (${ids.filter((id) => !a.elRefCount.get(id)).length})`],
+      ["nolex", `lexicon未登録 (${ids.filter((id) => !a.lexicon[id]).length})`]
+    ];
+    $("el-chips").innerHTML = chips.map(([k, lbl]) =>
+      `<button type="button" class="fchip ${state.elFilter === k ? "active" : ""}" data-el-filter="${k}">${lbl}</button>`
+    ).join("");
+  }
+
+  function elRowStatusHtml(id, a) {
+    const it = a.items[id], diff = getElDiffKind(id), refs = a.elRefCount.get(id) || 0;
     const pills = [];
     if (diff === "new") pills.push(`<span class="pill ok">新規</span>`);
     if (diff === "mod") pills.push(`<span class="pill warn">変更</span>`);
-    if (rf.blank) pills.push(`<span class="pill err">空欄あり</span>`);
-    else if (rf.unreachable) pills.push(`<span class="pill err">到達不能</span>`);
-    else if (rf.step !== null) pills.push(`<span class="pill info">Step ${rf.step}</span>`);
-    if (rf.dup) pills.push(`<span class="pill err">入力ペア重複</span>`);
-    if (rf.missing.length) pills.push(`<span class="pill err">未登録: ${esc(rf.missing.join(", "))}</span>`);
-    if (r.minTemp !== undefined && r.minTemp !== "") pills.push(`<span class="mb temp">🔥 Lv.${esc(r.minTemp)}</span>`);
+    if (a.stepOf.has(id)) pills.push(`<span class="pill info">Step ${a.stepOf.get(id)}</span>`);
+    else if (a.chemStepOf.has(id)) pills.push(`<span class="pill info">化学のみ</span>`);
+    else pills.push(`<span class="pill err">到達不能</span>`);
+    pills.push(refs ? `<span class="pill">参照 ${refs}件</span>` : `<span class="pill warn">未使用</span>`);
+    if (it.tempSlot) pills.push(`<span class="mb temp">${SLOT_META[it.tempSlot]?.icon || "🔥"} ${it.tempSlot}: ${it.tempSlot === "base" ? fmtTemp(it.tempBonus || 0) : fmtDelta(it.tempBonus || 0)}</span>`);
     return pills.join("");
   }
 
-  function lblHtml(id, a) {
-    const d = itemDisplay(id, a.items, a.lexicon);
-    if (!id) return `<span class="ed-lbl miss">未入力</span>`;
-    if (d.exists) return `<span class="ed-lbl">${esc(d.emoji)} ${esc(d.ja)}</span>`;
-    if (d.lexOnly) return `<span class="ed-lbl lex">${esc(d.emoji)} ${esc(d.ja)} (lexのみ)</span>`;
-    return `<span class="ed-lbl miss">❓ 未登録ID</span>`;
-  }
-
-  function updateRowInPlace(uid, a) {
-    const r = getIntuitiveList().find((x) => x._uid === uid);
-    const rowEl = document.querySelector(`.ed-row[data-row-uid="${uid}"]`);
-    if (!r || !rowEl) return;
-    const rf = a.rowFlags.get(uid);
-    const diff = getRowDiffState(r);
-    rowEl.classList.toggle("is-new", diff === "new");
-    rowEl.classList.toggle("is-mod", diff === "mod");
-    rowEl.classList.toggle("has-err", !!rf?.hasErr);
-
-    ["a", "b", "out"].forEach((k) => {
-      const inp = rowEl.querySelector(`[data-field="${k}"]`);
-      const lbl = rowEl.querySelector(`[data-lbl="${k}"]`);
-      const val = r[k] || "";
-      const miss = !val || (state.raw.elements && !a.items[val]);
-      if (inp) inp.classList.toggle("bad", !!miss);
-      if (lbl) lbl.outerHTML = lblHtml(val, a).replace("<span ", `<span data-lbl="${k}" `);
-    });
-    const bpPrev = rowEl.querySelector("[data-bp-preview]");
-    if (bpPrev) {
-      const bps = Array.isArray(r.byproducts) ? r.byproducts : [];
-      bpPrev.innerHTML = bps.map((bp) => {
-        const d = itemDisplay(bp, a.items, a.lexicon);
-        return `<span class="mb ${d.exists || !state.raw.elements ? "by" : "dead"}">${esc(d.emoji)} ${esc(d.ja)}</span>`;
-      }).join(" ");
+  function renderElements(a) {
+    buildElChips(a);
+    const listEl = $("el-list");
+    const ids = Object.keys(a.items);
+    if (!ids.length) {
+      listEl.innerHTML = `<div class="empty">まだ要素が登録されていません。JSONを読み込むか、上のフォームから最初の要素を手動登録してください。</div>`;
+      return;
     }
-    const statusEl = rowEl.querySelector("[data-row-status]");
-    if (statusEl) statusEl.innerHTML = rowStatusHtml(r, a);
-  }
-
-  function refreshAllRowStatuses(a) {
-    document.querySelectorAll(".ed-row[data-row-uid]").forEach((el) => {
-      updateRowInPlace(el.dataset.rowUid, a);
+    const q = state.elSearch.trim().toLowerCase();
+    const filtered = ids.filter((id) => {
+      const it = a.items[id];
+      if (state.elFilter === "changed" && getElDiffKind(id) === "same") return false;
+      if (state.elFilter === "temp" && !it.tempSlot) return false;
+      if (state.elFilter === "unused" && a.elRefCount.get(id)) return false;
+      if (state.elFilter === "nolex" && a.lexicon[id]) return false;
+      if (!q) return true;
+      return [id, it.ja, it.en, it.zh, it.tempSlot].filter(Boolean).join(" ").toLowerCase().includes(q);
     });
+    if (!filtered.length) { listEl.innerHTML = `<div class="empty">条件に一致する要素はありません。</div>`; return; }
+
+    listEl.innerHTML = filtered.map((id) => {
+      const it = a.items[id], diff = getElDiffKind(id);
+      const slotOpts = `<option value="">なし</option>` + SLOT_KEYS.map((k) =>
+        `<option value="${k}" ${it.tempSlot === k ? "selected" : ""}>${k} (${SLOT_META[k].label})</option>`
+      ).join("");
+      return `
+        <div class="el-row ${diff === "new" ? "is-new" : (diff === "mod" ? "is-mod" : "")}" data-el-id="${esc(id)}">
+          <div class="el-grid">
+            <div class="el-id-cell"><div class="el-id-name">#${esc(id)}</div></div>
+            <input class="ed-in prose" data-ef="emoji" value="${esc(it.emoji || "")}" placeholder="🔹" title="絵文字" />
+            <input class="ed-in prose" data-ef="ja" value="${esc(it.ja || "")}" placeholder="日本語名" title="ja" />
+            <input class="ed-in prose" data-ef="en" value="${esc(it.en || "")}" placeholder="English" title="en" />
+            <input class="ed-in prose" data-ef="zh" value="${esc(it.zh || "")}" placeholder="中文" title="zh" />
+            <select class="ed-in prose" data-ef="tempSlot" title="温度スロット">${slotOpts}</select>
+            <input class="ed-in" type="number" step="1" data-ef="tempBonus" value="${it.tempBonus !== undefined ? esc(it.tempBonus) : ""}" placeholder="°C" ${it.tempSlot ? "" : "disabled"} />
+            <div style="display:flex; gap:4px; justify-content:flex-end;">
+              <button type="button" class="btn sm" data-el-act="detail">詳細</button>
+              <button type="button" class="btn sm danger" data-el-act="del">削除</button>
+            </div>
+          </div>
+          <div class="ed-status" data-el-status>${elRowStatusHtml(id, a)}</div>
+        </div>`;
+    }).join("");
   }
 
-  function buildEditorChips(a) {
-    const list = getIntuitiveList();
-    const diffCount = list.filter((r) => getRowDiffState(r) !== "same").length;
-    const errCount = list.filter((r) => a.rowFlags.get(r._uid)?.hasErr).length;
-    const tempCount = list.filter((r) => r.minTemp !== undefined && r.minTemp !== "").length;
-    const bpCount = list.filter((r) => Array.isArray(r.byproducts) && r.byproducts.length > 0).length;
+  function updateElRowInPlace(id, a) {
+    const row = document.querySelector(`.el-row[data-el-id="${CSS.escape(id)}"]`);
+    if (!row || !a.items[id]) return;
+    const diff = getElDiffKind(id);
+    row.classList.toggle("is-new", diff === "new");
+    row.classList.toggle("is-mod", diff === "mod");
+    const st = row.querySelector("[data-el-status]");
+    if (st) st.innerHTML = elRowStatusHtml(id, a);
+    const bonusEl = row.querySelector('[data-ef="tempBonus"]');
+    if (bonusEl) {
+      bonusEl.disabled = !a.items[id].tempSlot;
+      if (!a.items[id].tempSlot) bonusEl.value = "";
+    }
+  }
 
+  // --- TAB 2: Recipe Editor (Registered-only dropdowns) ---
+  function rowStatusHtml(r, a) {
+    const rf = a.rowFlags.get(r._uid);
+    if (!rf) return "";
+    const diff = getRecDiffKind(r), pills = [];
+    if (diff === "new") pills.push(`<span class="pill ok">新規</span>`);
+    if (diff === "mod") pills.push(`<span class="pill warn">変更</span>`);
+    if (rf.blank) pills.push(`<span class="pill err">未選択あり</span>`);
+    else if (rf.unreachable) pills.push(`<span class="pill err">材料未到達</span>`);
+    else if (rf.tempBlocked) pills.push(`<span class="pill err">温度不足 (要${fmtTemp(rf.needTemp)} / 最大${fmtTemp(rf.haveTemp)})</span>`);
+    else if (rf.step !== null) pills.push(`<span class="pill info">Step ${rf.step}</span>`);
+    if (rf.dup) pills.push(`<span class="pill err">入力ペア重複</span>`);
+    if (rf.needTemp > 0 && !rf.tempBlocked) pills.push(`<span class="mb temp">🔥 必要 ${fmtTemp(rf.needTemp)}</span>`);
+    rf.missing.forEach((m) => {
+      pills.push(`<span class="pill err">未登録: ${esc(m)}</span>`);
+      pills.push(`<button type="button" class="btn sm sky" data-reg-el="${esc(m)}">＋ "${esc(m)}" を要素管理で登録</button>`);
+    });
+    return pills.join("");
+  }
+
+  function buildBpChipsHtml(r, a) {
+    const bps = Array.isArray(r.byproducts) ? r.byproducts : [];
+    return bps.map((bp, i) => {
+      const d = itemDisplay(bp, a.items, a.lexicon);
+      return `<span class="bp-chip ${d.exists ? "" : "miss"}">${esc(d.emoji)} ${esc(d.ja)}${d.exists ? "" : " (未登録)"} <button type="button" data-act="bp-del" data-bp-idx="${i}" title="削除">×</button></span>`;
+    }).join("");
+  }
+
+  function buildEdChips(a) {
+    const list = getIntuitive();
     const chips = [
       ["all", `すべて (${list.length})`],
-      ["changed", `追加・変更 (${diffCount})`],
-      ["err", `問題あり (${errCount})`],
-      ["temp", `火力Lvあり (${tempCount})`],
-      ["bp", `副産物あり (${bpCount})`]
+      ["changed", `追加・変更 (${list.filter((r) => getRecDiffKind(r) !== "same").length})`],
+      ["err", `問題あり (${list.filter((r) => a.rowFlags.get(r._uid)?.hasErr).length})`],
+      ["temp", `必要温度あり (${list.filter((r) => r.minTemp !== undefined && r.minTemp !== "").length})`],
+      ["bp", `副産物あり (${list.filter((r) => r.byproducts?.length).length})`]
     ];
-    document.getElementById("ed-chips").innerHTML = chips.map(([k, lbl]) =>
+    $("ed-chips").innerHTML = chips.map(([k, lbl]) =>
       `<button type="button" class="fchip ${state.edFilter === k ? "active" : ""}" data-ed-filter="${k}">${lbl}</button>`
     ).join("");
   }
 
   function renderEditor(a) {
-    buildEditorChips(a);
-    const listEl = document.getElementById("ed-list");
+    buildEdChips(a);
+    const listEl = $("ed-list");
+    const list = getIntuitive();
     if (!state.raw.recipes) {
-      listEl.innerHTML = `<div class="empty">まだ recipes.json が読み込まれていません。上の「JSONを選択」またはドラッグ＆ドロップで読み込むか、<br />そのまま「＋ レシピ追加」でゼロから組み立てることもできます。</div>`;
+      listEl.innerHTML = `<div class="empty">recipes.json が読み込まれていません。ドロップするか「＋ レシピ追加」から始められます。</div>`;
       return;
     }
-
     const q = state.edSearch.trim().toLowerCase();
-    const list = getIntuitiveList();
     const filtered = list.map((r, idx) => ({ r, idx })).filter(({ r }) => {
-      const diff = getRowDiffState(r);
       const rf = a.rowFlags.get(r._uid);
-      if (state.edFilter === "changed" && diff === "same") return false;
+      if (state.edFilter === "changed" && getRecDiffKind(r) === "same") return false;
       if (state.edFilter === "err" && !rf?.hasErr) return false;
       if (state.edFilter === "temp" && (r.minTemp === undefined || r.minTemp === "")) return false;
-      if (state.edFilter === "bp" && !(Array.isArray(r.byproducts) && r.byproducts.length)) return false;
-
+      if (state.edFilter === "bp" && !r.byproducts?.length) return false;
       if (!q) return true;
-      const names = [r.a, r.b, r.out, ...(r.byproducts || [])].flatMap((id) => {
+      const hay = [r.a, r.b, r.out, ...(r.byproducts || [])].flatMap((id) => {
         const d = itemDisplay(id, a.items, a.lexicon);
         return [id, d.ja, d.en, d.zh];
-      });
-      const hay = [...names, r.note || "", r.minTemp !== undefined ? `lv.${r.minTemp} ${r.minTemp}` : ""]
-        .filter(Boolean).join(" ").toLowerCase();
+      }).concat([r.note || "", r.minTemp !== undefined ? String(r.minTemp) : ""]).join(" ").toLowerCase();
       return hay.includes(q);
     });
-
-    if (!filtered.length) {
-      listEl.innerHTML = `<div class="empty">条件に一致するレシピはありません。</div>`;
-      return;
-    }
+    if (!filtered.length) { listEl.innerHTML = `<div class="empty">条件に一致するレシピはありません。</div>`; return; }
 
     listEl.innerHTML = filtered.map(({ r, idx }) => {
-      const diff = getRowDiffState(r);
-      const rf = a.rowFlags.get(r._uid);
-      const bps = Array.isArray(r.byproducts) ? r.byproducts : [];
-      const bpPreview = bps.map((bp) => {
-        const d = itemDisplay(bp, a.items, a.lexicon);
-        return `<span class="mb ${d.exists || !state.raw.elements ? "by" : "dead"}">${esc(d.emoji)} ${esc(d.ja)}</span>`;
-      }).join(" ");
-
-      const badA = !r.a || (state.raw.elements && !a.items[r.a]);
-      const badB = !r.b || (state.raw.elements && !a.items[r.b]);
-      const badOut = !r.out || (state.raw.elements && !a.items[r.out]);
-
+      const diff = getRecDiffKind(r), rf = a.rowFlags.get(r._uid);
+      const badA = !r.a || !a.items[r.a], badB = !r.b || !a.items[r.b], badOut = !r.out || !a.items[r.out];
       return `
         <div class="ed-row ${diff === "new" ? "is-new" : (diff === "mod" ? "is-mod" : "")} ${rf?.hasErr ? "has-err" : ""}" data-row-uid="${esc(r._uid)}">
           <div class="ed-main">
             <span class="ed-idx">#${idx + 1}</span>
             <div class="ed-slot">
-              <input class="ed-in ${badA ? "bad" : ""}" list="id-datalist" data-field="a" value="${esc(r.a || "")}" placeholder="材料a ID" />
-              ${lblHtml(r.a, a).replace("<span ", `<span data-lbl="a" `)}
+              <select class="ed-in prose ${badA ? "bad" : ""}" data-field="a">${buildElOptions(r.a, a, true, "-- 材料a --")}</select>
             </div>
             <span class="ed-op">＋</span>
             <div class="ed-slot">
-              <input class="ed-in ${badB ? "bad" : ""}" list="id-datalist" data-field="b" value="${esc(r.b || "")}" placeholder="材料b ID" />
-              ${lblHtml(r.b, a).replace("<span ", `<span data-lbl="b" `)}
+              <select class="ed-in prose ${badB ? "bad" : ""}" data-field="b">${buildElOptions(r.b, a, true, "-- 材料b --")}</select>
             </div>
             <span class="ed-op">→</span>
             <div class="ed-slot">
-              <input class="ed-in ${badOut ? "bad" : ""}" list="id-datalist" data-field="out" value="${esc(r.out || "")}" placeholder="結果out ID" />
-              ${lblHtml(r.out, a).replace("<span ", `<span data-lbl="out" `)}
+              <select class="ed-in prose ${badOut ? "bad" : ""}" data-field="out">${buildElOptions(r.out, a, true, "-- 結果out --")}</select>
             </div>
             <div class="ed-actions">
-              <button type="button" class="btn sm" data-act="detail" title="右で詳細表示">詳細</button>
-              <button type="button" class="btn sm" data-act="up" title="上へ移動" ${idx === 0 ? "disabled" : ""}>↑</button>
-              <button type="button" class="btn sm" data-act="down" title="下へ移動" ${idx === list.length - 1 ? "disabled" : ""}>↓</button>
-              <button type="button" class="btn sm" data-act="dup" title="下に複製">複製</button>
-              <button type="button" class="btn sm danger" data-act="del" title="削除">削除</button>
+              <button type="button" class="btn sm" data-act="detail">詳細</button>
+              <button type="button" class="btn sm" data-act="up" ${idx === 0 ? "disabled" : ""}>↑</button>
+              <button type="button" class="btn sm" data-act="down" ${idx === list.length - 1 ? "disabled" : ""}>↓</button>
+              <button type="button" class="btn sm" data-act="dup">複製</button>
+              <button type="button" class="btn sm danger" data-act="del">削除</button>
             </div>
           </div>
           <div class="ed-sub">
-            <div class="ed-field">
-              <label>副産物（カンマ区切り ID）</label>
-              <input class="ed-in" list="id-datalist" data-field="byproducts" value="${esc(bps.join(", "))}" placeholder="例: hot_water, extinguish" />
-              <div data-bp-preview style="display:flex; flex-wrap:wrap; gap:3px; margin-top:3px;">${bpPreview}</div>
+            <div class="field">
+              <label>副産物（登録済み要素から追加）</label>
+              <div class="bp-chips" data-bp-list>${buildBpChipsHtml(r, a)}</div>
+              <div class="bp-adder">
+                <select class="ed-in prose" data-bp-sel>${buildElOptions("", a, true, "-- 追加する副産物 --")}</select>
+                <button type="button" class="btn sm sky" data-act="bp-add">＋追加</button>
+              </div>
             </div>
-            <div class="ed-field">
-              <label>火力Lv (任意)</label>
-              <input class="ed-in" type="number" min="1" step="1" data-field="minTemp" value="${r.minTemp !== undefined ? esc(r.minTemp) : ""}" placeholder="なし" />
+            <div class="field">
+              <label>必要温度 minTemp (°C)</label>
+              <input class="ed-in" type="number" step="10" min="0" data-field="minTemp" value="${r.minTemp !== undefined ? esc(r.minTemp) : ""}" placeholder="不要" />
             </div>
-            <div class="ed-field">
+            <div class="field">
               <label>発見メモ (note)</label>
               <input class="ed-in prose" data-field="note" value="${esc(r.note || "")}" placeholder="発見時のメッセージ..." />
             </div>
@@ -1541,194 +1913,285 @@
     }).join("");
   }
 
-  // --- Viewer Renderers (Steps / Reverse / Issues / Inspector) ---
-  function makeCardHtml(id, a, extraClass = "") {
+  function refreshRecipeRowStatuses(a) {
+    document.querySelectorAll(".ed-row[data-row-uid]").forEach((row) => {
+      const uid = row.dataset.rowUid;
+      const r = getIntuitive().find((x) => x._uid === uid);
+      if (!r) return;
+      const rf = a.rowFlags.get(uid), diff = getRecDiffKind(r);
+      row.classList.toggle("is-new", diff === "new");
+      row.classList.toggle("is-mod", diff === "mod");
+      row.classList.toggle("has-err", !!rf?.hasErr);
+      ["a", "b", "out"].forEach((k) => {
+        const s = row.querySelector(`[data-field="${k}"]`);
+        if (s) s.classList.toggle("bad", !r[k] || !a.items[r[k]]);
+      });
+      const st = row.querySelector("[data-row-status]");
+      if (st) st.innerHTML = rowStatusHtml(r, a);
+    });
+  }
+
+  // --- TAB 3: Temperature Simulator ---
+  function renderTempTab(a) {
+    const activeIds = getActiveSimIds(a);
+    const sim = calcTempStatus(activeIds, a.items);
+    const scaleMax = Math.max(3600, a.allItemsTemp.maxTemp, sim.maxTemp);
+    const pct = Math.min(100, (sim.maxTemp / scaleMax) * 100);
+
+    const slotCards = SLOT_KEYS.map((k) => {
+      const meta = SLOT_META[k];
+      const candidates = Object.keys(a.items).filter((id) => a.items[id].tempSlot === k)
+        .sort((x, y) => (Number(a.items[y].tempBonus) || 0) - (Number(a.items[x].tempBonus) || 0));
+      const itemsHtml = candidates.length ? candidates.map((id) => {
+        const it = a.items[id], val = Number(it.tempBonus) || 0;
+        const on = activeIds.has(id);
+        const isWin = on && (k === "mastery" || sim.best[k]?.id === id);
+        return `
+          <label class="slot-item ${isWin ? "winner" : ""} ${on ? "" : "off"}" style="cursor:pointer;">
+            <span style="display:flex; align-items:center; gap:5px;">
+              <input type="checkbox" data-sim-id="${esc(id)}" ${on ? "checked" : ""} />
+              <span>${esc(it.emoji || "🔹")} ${esc(it.ja || id)}</span>
+            </span>
+            <strong style="color:${isWin ? "var(--orange)" : "var(--muted)"};">${k === "base" ? fmtTemp(val) : fmtDelta(val)}</strong>
+          </label>`;
+      }).join("") : `<div class="c-muted" style="font-size:11px;">該当要素なし（「要素管理」で tempSlot="${k}" を設定）</div>`;
+
+      const headRight = k === "mastery"
+        ? `<span class="pill orange">${fmtDelta(sim.cappedMastery)}${sim.rawMastery > state.masteryCap ? ` / 上限${fmtDelta(state.masteryCap)}` : ""}</span>`
+        : `<span class="pill ${sim.best[k] ? "orange" : ""}">${sim.best[k] ? (k === "base" ? fmtTemp(sim.best[k].val) : fmtDelta(sim.best[k].val)) : "0"}</span>`;
+
+      return `
+        <div class="slot-card ${sim.best[k] || (k === "mastery" && sim.cappedMastery > 0) ? "active-slot" : ""}">
+          <div class="slot-head"><span>${meta.icon} ${meta.label} <span class="card-id">(${k})</span></span>${headRight}</div>
+          <div class="c-muted" style="font-size:10px;">${meta.desc}（${meta.mode === "max" ? "最大1つ採用" : "全加算・上限あり"}）</div>
+          ${itemsHtml}
+        </div>`;
+    }).join("");
+
+    const targetRows = METAL_TARGETS.map((m) => {
+      const okSim = sim.maxTemp >= m.temp;
+      const okAll = a.allItemsTemp.maxTemp >= m.temp;
+      return `
+        <tr>
+          <td><strong>${esc(m.name)}</strong></td>
+          <td style="font-variant-numeric:tabular-nums;">${fmtTemp(m.temp)}</td>
+          <td>${okSim ? `<span class="pill ok">✓ 到達</span>` : `<span class="pill err">あと ${fmtDelta(m.temp - sim.maxTemp)}</span>`}</td>
+          <td>${okAll ? `<span class="pill info">全ON可</span>` : `<span class="pill warn">要素不足</span>`}</td>
+          <td class="c-muted" style="font-size:11px;">${esc(m.note)}</td>
+        </tr>`;
+    }).join("");
+
+    const minTempRecs = a.intuitive.filter((r) => r.minTemp !== undefined && r.minTemp !== "");
+    const recRows = minTempRecs.length ? minTempRecs.map((r) => {
+      const need = Number(r.minTemp);
+      const ok = sim.maxTemp >= need;
+      const d = itemDisplay(r.out, a.items, a.lexicon);
+      return `
+        <tr class="row-click" data-select-item="${esc(r.out)}">
+          <td><strong>${esc(d.emoji)} ${esc(d.ja)}</strong><div class="card-id">${esc(r.a)} + ${esc(r.b)}</div></td>
+          <td>${fmtTemp(need)}</td>
+          <td>${ok ? `<span class="pill ok">✓ 実行可</span>` : `<span class="pill err">あと ${fmtDelta(need - sim.maxTemp)}</span>`}</td>
+          <td>${a.stepOf.has(r.out) ? `<span class="pill info">Step ${a.stepOf.get(r.out)}</span>` : `<span class="pill err">未到達</span>`}</td>
+        </tr>`;
+    }).join("") : `<tr><td colspan="4" class="empty">minTemp が設定されたレシピはまだありません。</td></tr>`;
+
+    $("view-temp").innerHTML = `
+      <div class="meter-wrap">
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; align-items:center;">
+          <div>
+            <span class="c-muted" style="font-size:11px;">シミュレーション上限温度（3枠最大値 ＋ 知見枠）</span><br />
+            <span class="temp-val" style="font-size:26px;">${fmtTemp(sim.maxTemp)}</span>
+            <span class="c-muted" style="font-size:11px; margin-left:6px;">枠合計 ${fmtTemp(sim.slotSum)} ＋ 知見 ${fmtDelta(sim.cappedMastery)}</span>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+            <label class="initial-box"><span>知見上限 °C:</span><input id="sim-cap" type="number" min="0" step="5" value="${esc(state.masteryCap)}" style="width:60px;" /></label>
+            <button type="button" class="btn sm sky" data-sim-preset="reach">到達可に合わせる</button>
+            <button type="button" class="btn sm" data-sim-preset="init">初期のみ</button>
+            <button type="button" class="btn sm" data-sim-preset="all">全ON</button>
+            <button type="button" class="btn sm" data-sim-preset="none">全OFF</button>
+          </div>
+        </div>
+        <div class="meter-bar"><div class="meter-fill" style="width:${pct.toFixed(1)}%;"></div></div>
+        <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--muted);">
+          <span>${fmtTemp(0)}</span><span>${fmtTemp(scaleMax * 0.25)}</span><span>${fmtTemp(scaleMax * 0.5)}</span><span>${fmtTemp(scaleMax * 0.75)}</span><span>${fmtTemp(scaleMax)}</span>
+        </div>
+      </div>
+
+      <div class="slot-grid">${slotCards}</div>
+
+      <h3 style="margin:10px 0 6px; font-size:13px;">主な金属・ガラスの精錬温度ターゲット</h3>
+      <div class="table-scroll" style="margin-bottom:12px;">
+        <table><thead><tr><th>対象</th><th>目安温度</th><th>現在の試算</th><th>全要素ON</th><th>温度以外に必要な条件・備考</th></tr></thead><tbody>${targetRows}</tbody></table>
+      </div>
+
+      <h3 style="margin:10px 0 6px; font-size:13px;">minTemp 設定済みレシピの判定 (${minTempRecs.length}件)</h3>
+      <div class="table-scroll">
+        <table><thead><tr><th>生成物 / 材料</th><th>必要温度</th><th>現在の試算</th><th>全体到達</th></tr></thead><tbody>${recRows}</tbody></table>
+      </div>`;
+  }
+
+  // --- TAB 4: Reach Steps ---
+  function makeCardHtml(id, a, cls = "") {
     const d = itemDisplay(id, a.items, a.lexicon);
     const isSel = state.selected?.kind === "item" && state.selected.id === id;
-    const creators = a.createdBy.get(id) || [];
-    const chemEq = a.eqById.get(id);
-    const lex = a.lexicon[id];
-    let formulaText = a.stepOf.get(id) === 0 ? "初期要素"
+    const creators = a.createdBy.get(id) || [], eq = a.eqById.get(id), lex = a.lexicon[id];
+    const formula = a.stepOf.get(id) === 0 ? "初期要素"
       : creators.length ? `${creators[0].kind === "byproduct" ? "[副] " : ""}${creators[0].recipe.a} + ${creators[0].recipe.b}${creators.length > 1 ? ` 他+${creators.length - 1}` : ""}`
-      : chemEq ? `⚗ ${chemEq.eq || `${chemEq.a} + ${chemEq.b}`}` : "生成ルートなし";
-    const temps = creators.map((c) => c.recipe.minTemp).filter((t) => t !== undefined && t !== null);
+      : eq ? `⚗ ${eq.eq || ""}` : "生成ルートなし";
+    const temps = creators.map((c) => c.recipe.minTemp).filter((t) => t !== undefined && t !== null && t !== "");
+    const elTemp = a.items[id]?.tempSlot ? `${SLOT_META[a.items[id].tempSlot]?.icon || "🔥"}${a.items[id].tempSlot === "base" ? fmtTemp(a.items[id].tempBonus || 0) : fmtDelta(a.items[id].tempBonus || 0)}` : "";
     return `
-      <button type="button" class="card ${extraClass} ${isSel ? "selected" : ""}" data-select-item="${esc(id)}">
-        <div class="card-top">
-          <div class="card-name"><span>${esc(d.emoji)}</span><span>${esc(d.ja)}</span></div>
-          <span class="card-id">#${esc(id)}</span>
-        </div>
-        <div class="card-formula">${esc(formulaText)}</div>
+      <button type="button" class="card ${cls} ${isSel ? "selected" : ""}" data-select-item="${esc(id)}">
+        <div class="card-top"><div class="card-name"><span>${esc(d.emoji)}</span><span>${esc(d.ja)}</span></div><span class="card-id">#${esc(id)}</span></div>
+        <div class="card-formula">${esc(formula)}</div>
         <div class="mini-badges">
+          ${elTemp ? `<span class="mb temp">${esc(elTemp)}</span>` : ""}
+          ${temps.length ? `<span class="mb temp">要${fmtTemp(Math.min(...temps.map(Number)))}</span>` : ""}
           ${lex?.en?.word ? `<span class="mb en">EN</span>` : ""}
-          ${lex?.ja?.word ? `<span class="mb ja">JA</span>` : ""}
-          ${lex?.zh?.word ? `<span class="mb zh">ZH</span>` : ""}
-          ${a.byproductOf.has(id) ? `<span class="mb by">副産物</span>` : ""}
+          ${a.byproductOf.has(id) ? `<span class="mb by">副</span>` : ""}
           ${a.deadEnds.has(id) ? `<span class="mb dead">未使用</span>` : ""}
-          ${temps.length ? `<span class="mb temp">🔥 Lv.${Math.min(...temps.map(Number))}</span>` : ""}
         </div>
       </button>`;
   }
 
   function renderSteps(a) {
-    const el = document.getElementById("view-steps");
-    if (!Object.keys(a.items).length && !a.intuitive.length) {
-      el.innerHTML = `<div class="empty">まだデータが読み込まれていません。</div>`;
-      return;
-    }
+    const el = $("view-steps");
+    if (!Object.keys(a.items).length && !a.intuitive.length) { el.innerHTML = `<div class="empty">データがありません。</div>`; return; }
     const buckets = new Map();
-    for (let s = 0; s <= a.maxStep; s++) buckets.set(s, []);
     a.stepOf.forEach((step, id) => { if (!buckets.has(step)) buckets.set(step, []); buckets.get(step).push(id); });
     let html = "";
     [...buckets.keys()].sort((x, y) => x - y).forEach((step) => {
       const ids = buckets.get(step);
-      if (!ids.length) return;
-      html += `<div class="step-band"><div class="step-head"><div class="step-title"><span class="pill ${step === 0 ? "info" : "ok"}">Step ${step}</span><span>${step === 0 ? "初期要素" : `${step}手目で到達`}</span></div><span class="c-muted" style="font-size:11px;">${ids.length} 件</span></div><div class="step-grid">${ids.map((id) => makeCardHtml(id, a)).join("")}</div></div>`;
+      const tInfo = a.tempAtStep[step];
+      html += `
+        <div class="step-band">
+          <div class="step-head">
+            <div class="step-title"><span class="pill ${step === 0 ? "info" : "ok"}">Step ${step}</span><span>${step === 0 ? "初期要素" : `${step}手目で到達`}</span>${tInfo ? `<span class="pill orange">この時点の上限温度: ${fmtTemp(tInfo.maxTemp)}</span>` : ""}</div>
+            <span class="c-muted" style="font-size:11px;">${ids.length} 件</span>
+          </div>
+          <div class="step-grid">${ids.map((id) => makeCardHtml(id, a)).join("")}</div>
+        </div>`;
     });
     if (a.chemOnlyIds.length) {
-      html += `<div class="step-band" style="border-color:rgba(56,189,248,0.4);"><div class="step-head"><div class="step-title"><span class="pill info">化学ラボ</span><span>元素分解・反応式で到達</span></div><span class="c-muted" style="font-size:11px;">${a.chemOnlyIds.length} 件</span></div><div class="step-grid">${a.chemOnlyIds.map((id) => makeCardHtml(id, a, "chem")).join("")}</div></div>`;
+      html += `<div class="step-band" style="border-color:rgba(56,189,248,0.4);"><div class="step-head"><div class="step-title"><span class="pill info">化学ラボ</span><span>分解・反応式で到達</span></div><span>${a.chemOnlyIds.length} 件</span></div><div class="step-grid">${a.chemOnlyIds.map((id) => makeCardHtml(id, a, "chem")).join("")}</div></div>`;
     }
     if (a.unreachableIds.length) {
-      html += `<div class="step-band" style="border-color:rgba(244,63,94,0.5);"><div class="step-head"><div class="step-title"><span class="pill err">到達不能</span><span>初期要素から辿り着けない項目</span></div><span class="c-rose" style="font-size:11px;">${a.unreachableIds.length} 件</span></div><div class="step-grid">${a.unreachableIds.map((id) => makeCardHtml(id, a, "unreach")).join("")}</div></div>`;
+      html += `<div class="step-band" style="border-color:rgba(244,63,94,0.5);"><div class="step-head"><div class="step-title"><span class="pill err">到達不能</span><span>材料または必要温度が不足</span></div><span class="c-rose">${a.unreachableIds.length} 件</span></div><div class="step-grid">${a.unreachableIds.map((id) => makeCardHtml(id, a, "unreach")).join("")}</div></div>`;
     }
     el.innerHTML = html;
   }
 
-  function buildReverseControls(a) {
-    const tempSel = document.getElementById("rev-temp");
-    tempSel.innerHTML = `<option value="">火力: すべて</option>` +
-      a.tempLevels.map((t) => `<option value="${esc(t)}" ${String(state.revTemp) === String(t) ? "selected" : ""}>火力 Lv.${esc(t)}</option>`).join("");
-    const chips = [
-      ["all", "すべて"], ["dead", "行き止まり"], ["multi", "複数ルート"],
-      ["byproduct", "副産物"], ["unreach", "到達不能"], ["nolex", "lexicon未登録"], ["morph", "語源・漢字パーツ"]
-    ];
-    document.getElementById("rev-chips").innerHTML = chips.map(([k, lbl]) =>
-      `<button type="button" class="fchip ${state.revFilter === k ? "active" : ""}" data-rev-filter="${k}">${lbl}</button>`
-    ).join("");
+  // --- TAB 5: Reverse Lookup ---
+  function buildRevControls(a) {
+    $("rev-temp").innerHTML = `<option value="">必要温度: すべて</option>` +
+      a.tempLevels.map((t) => `<option value="${esc(t)}" ${String(state.revTemp) === String(t) ? "selected" : ""}>要 ${fmtTemp(t)}</option>`).join("");
+    const chips = [["all", "すべて"], ["dead", "行き止まり"], ["multi", "複数ルート"], ["byproduct", "副産物"], ["unreach", "到達不能"], ["nolex", "lexicon未登録"], ["morph", "語源・漢字"]];
+    $("rev-chips").innerHTML = chips.map(([k, lbl]) => `<button type="button" class="fchip ${state.revFilter === k ? "active" : ""}" data-rev-filter="${k}">${lbl}</button>`).join("");
   }
 
-  function renderReverseResults(a) {
-    const body = document.getElementById("rev-body");
-    const q = state.revSearch.trim().toLowerCase();
+  function renderReverse(a) {
+    buildRevControls(a);
+    const body = $("rev-body"), q = state.revSearch.trim().toLowerCase();
     if (state.revFilter === "morph") {
       const rows = [];
-      ["en", "ja", "zh"].forEach((lang) => {
-        a.rootMaps[lang].forEach((m, id) => {
-          const users = a.morphUsedBy[lang].get(id) || [];
-          if (!q || id.toLowerCase().includes(q) || (m.meaning || "").toLowerCase().includes(q) || users.some((u) => u.id.toLowerCase().includes(q))) {
-            rows.push({ lang, id, meaning: m.meaning || "", users });
-          }
-        });
-      });
+      ["en", "ja", "zh"].forEach((lang) => a.rootMaps[lang].forEach((m, id) => {
+        const users = a.morphUsedBy[lang].get(id) || [];
+        if (!q || id.toLowerCase().includes(q) || (m.meaning || "").toLowerCase().includes(q)) rows.push({ lang, id, meaning: m.meaning || "", users });
+      }));
       body.innerHTML = rows.length ? `<div class="table-scroll"><table><thead><tr><th>言語</th><th>パーツ</th><th>意味</th><th>使用語彙</th></tr></thead><tbody>${rows.map((r) => `
         <tr class="row-click" data-select-morph="${esc(r.lang)}:${esc(r.id)}">
           <td><span class="pill ${r.lang === "en" ? "ok" : (r.lang === "ja" ? "warn" : "info")}">${r.lang.toUpperCase()}</span></td>
           <td><strong>${esc(r.id)}</strong></td><td>${esc(r.meaning)}</td>
-          <td>${r.users.length ? r.users.map((u) => `<span class="mb">${esc(u.id)}</span>`).join(" ") : `<span class="c-rose" style="font-size:11px;">未使用</span>`}</td>
+          <td>${r.users.map((u) => `<span class="mb">${esc(u.id)}</span>`).join(" ") || `<span class="c-rose">未使用</span>`}</td>
         </tr>`).join("")}</tbody></table></div>` : `<div class="empty">該当なし</div>`;
       return;
     }
-
-    const allIds = [...new Set([...Object.keys(a.items), ...Object.keys(a.lexicon)])];
-    const rows = allIds.filter((id) => {
+    const ids = [...new Set([...Object.keys(a.items), ...Object.keys(a.lexicon)])].filter((id) => {
       const it = a.items[id] || {}, lex = a.lexicon[id] || {};
-      const creators = a.createdBy.get(id) || [], used = a.usedIn.get(id) || [];
+      const cr = a.createdBy.get(id) || [], us = a.usedIn.get(id) || [];
       if (state.revFilter === "dead" && (!a.items[id] || !a.deadEnds.has(id))) return false;
-      if (state.revFilter === "multi" && creators.length < 2) return false;
+      if (state.revFilter === "multi" && cr.length < 2) return false;
       if (state.revFilter === "byproduct" && !a.byproductOf.has(id)) return false;
       if (state.revFilter === "unreach" && (a.stepOf.has(id) || a.chemStepOf.has(id) || !a.items[id])) return false;
       if (state.revFilter === "nolex" && (!a.items[id] || a.lexicon[id])) return false;
-      if (state.revTemp && ![...creators.map((c) => c.recipe), ...used].some((r) => String(r.minTemp ?? "") === String(state.revTemp))) return false;
+      if (state.revTemp && ![...cr.map((c) => c.recipe), ...us].some((r) => String(r.minTemp ?? "") === String(state.revTemp))) return false;
       if (!q) return true;
-      return [id, it.ja, it.en, it.zh, lex.ja?.word, lex.en?.word, lex.zh?.word, ...creators.map((c) => `${c.recipe.a} ${c.recipe.b} ${c.recipe.note || ""}`)].filter(Boolean).join(" ").toLowerCase().includes(q);
+      return [id, it.ja, it.en, it.zh, lex.ja?.word, lex.en?.word, lex.zh?.word, ...cr.map((c) => `${c.recipe.a} ${c.recipe.b} ${c.recipe.note || ""}`)].filter(Boolean).join(" ").toLowerCase().includes(q);
     });
-
-    body.innerHTML = rows.length ? `<div class="table-scroll"><table><thead><tr><th>要素</th><th>到達</th><th>作</th><th>使</th><th>EN / ZH</th></tr></thead><tbody>${rows.map((id) => {
-      const d = itemDisplay(id, a.items, a.lexicon), lex = a.lexicon[id];
-      const st = a.stepOf.has(id) ? `<span class="pill ok">Step ${a.stepOf.get(id)}</span>` : (a.chemStepOf.has(id) ? `<span class="pill info">化学</span>` : (a.items[id] ? `<span class="pill err">不可</span>` : `<span class="pill indigo">lex</span>`));
+    body.innerHTML = ids.length ? `<div class="table-scroll"><table><thead><tr><th>要素</th><th>到達</th><th>作</th><th>使</th><th>温度枠</th></tr></thead><tbody>${ids.map((id) => {
+      const d = itemDisplay(id, a.items, a.lexicon), it = a.items[id];
+      const st = a.stepOf.has(id) ? `<span class="pill ok">Step ${a.stepOf.get(id)}</span>` : (a.chemStepOf.has(id) ? `<span class="pill info">化学</span>` : (it ? `<span class="pill err">不可</span>` : `<span class="pill indigo">lex</span>`));
+      const tBadge = it?.tempSlot ? `<span class="mb temp">${esc(it.tempSlot)}: ${it.tempSlot === "base" ? fmtTemp(it.tempBonus || 0) : fmtDelta(it.tempBonus || 0)}</span>` : "—";
       return `<tr class="row-click ${state.selected?.kind === "item" && state.selected.id === id ? "selected" : ""}" data-select-item="${esc(id)}">
         <td><strong>${esc(d.emoji)} ${esc(d.ja)}</strong><div class="card-id">#${esc(id)}</div></td>
-        <td>${st}</td>
-        <td>${(a.createdBy.get(id) || []).length + (a.eqById.has(id) ? 1 : 0)}</td>
-        <td>${(a.usedIn.get(id) || []).length + (a.decomposeBySource.get(id) || []).length}</td>
-        <td style="font-size:11px;">EN:${esc(lex?.en?.word || "-")}<br />ZH:${esc(lex?.zh?.word || "-")}</td>
+        <td>${st}</td><td>${(a.createdBy.get(id) || []).length + (a.eqById.has(id) ? 1 : 0)}</td>
+        <td>${(a.usedIn.get(id) || []).length + (a.decomposeBySource.get(id) || []).length}</td><td>${tBadge}</td>
       </tr>`;
     }).join("")}</tbody></table></div>` : `<div class="empty">一致なし</div>`;
   }
 
+  // --- TAB 6: Issues ---
   function renderIssues(a) {
-    document.getElementById("issue-sev-chips").innerHTML = [
+    $("issue-sev-chips").innerHTML = [
       ["all", `すべて (${a.issues.length})`],
       ["error", `エラー (${a.issues.filter((i) => i.sev === "error").length})`],
       ["warn", `警告 (${a.issues.filter((i) => i.sev === "warn").length})`],
       ["info", `情報 (${a.issues.filter((i) => i.sev === "info").length})`]
     ].map(([k, lbl]) => `<button type="button" class="fchip ${state.issueSev === k ? "active" : ""}" data-issue-sev="${k}">${lbl}</button>`).join("");
-
-    const cats = ["all", "到達不能", "ID漏れ", "重複", "lexicon漏れ", "行き止まり"];
-    document.getElementById("issue-cat-chips").innerHTML = cats.map((c) =>
-      `<button type="button" class="fchip ${state.issueCat === c ? "active" : ""}" data-issue-cat="${c}">${c === "all" ? "全カテゴリ" : c} (${c === "all" ? a.issues.length : a.issues.filter((i) => i.cat === c).length})</button>`
-    ).join("");
-
-    const filtered = a.issues.filter((i) =>
-      (state.issueSev === "all" || i.sev === state.issueSev) &&
-      (state.issueCat === "all" || i.cat === state.issueCat)
-    );
-    const lbls = { error: "ERROR", warn: "WARN", info: "INFO" };
+    const cats = ["all", "到達不能", "温度不足", "ID漏れ", "重複", "lexicon漏れ", "行き止まり"];
+    $("issue-cat-chips").innerHTML = cats.map((c) => `<button type="button" class="fchip ${state.issueCat === c ? "active" : ""}" data-issue-cat="${c}">${c === "all" ? "全カテゴリ" : c} (${c === "all" ? a.issues.length : a.issues.filter((i) => i.cat === c).length})</button>`).join("");
+    const filtered = a.issues.filter((i) => (state.issueSev === "all" || i.sev === state.issueSev) && (state.issueCat === "all" || i.cat === state.issueCat));
     const cls = { error: "err", warn: "warn", info: "info" };
-    document.getElementById("issues-body").innerHTML = filtered.length ? filtered.map((it) => `
+    $("issues-body").innerHTML = filtered.length ? filtered.map((it) => `
       <div class="issue-item ${it.sev}" data-orig="${a.issues.indexOf(it)}">
-        <div class="issue-top"><span class="pill ${cls[it.sev]}">${lbls[it.sev]}</span><span class="pill">${esc(it.cat)}</span></div>
+        <div class="issue-top"><span class="pill ${cls[it.sev]}">${it.sev.toUpperCase()}</span><span class="pill">${esc(it.cat)}</span></div>
         <div class="issue-msg">${esc(it.msg)}</div>
         ${it.detail ? `<div class="issue-det">${esc(it.detail)}</div>` : ""}
-      </div>`).join("") : `<div class="empty">指摘なし！クリーンな状態です。</div>`;
+      </div>`).join("") : `<div class="empty">指摘なし！クリーンです。</div>`;
   }
 
-  function linkChip(id, a) {
+  // --- Inspector ---
+  const linkChip = (id, a) => {
     const d = itemDisplay(id, a.items, a.lexicon);
     return `<button type="button" class="item-link ${!d.exists && !d.lexOnly ? "missing" : ""}" data-select-item="${esc(id)}">${esc(d.emoji)} ${esc(d.ja)}</button>`;
-  }
+  };
 
   function renderInspector(a) {
-    const el = document.getElementById("inspector");
+    const el = $("inspector");
     if (!state.selected) {
-      el.innerHTML = `<div class="empty">編集行の「詳細」や、カード・表・警告項目をクリックすると、<br />作り方・使い道（逆引き）・語源チェックを表示します。</div>`;
+      el.innerHTML = `<div class="empty">行の「詳細」やカード・警告をクリックすると、<br />作り方・使い道・温度・語源チェックを表示します。</div>`;
       return;
     }
     if (state.selected.kind === "morph") {
-      const { lang, id } = state.selected;
-      const m = a.rootMaps[lang].get(id);
-      const users = a.morphUsedBy[lang].get(id) || [];
+      const { lang, id } = state.selected, m = a.rootMaps[lang].get(id), users = a.morphUsedBy[lang].get(id) || [];
       el.innerHTML = `<div><span class="pill indigo">${lang.toUpperCase()} パーツ</span><h2 style="margin:6px 0 2px;">${esc(id)}</h2><div class="c-muted" style="font-size:12px;">${esc(m?.meaning || "")}</div></div>
         <div class="insp-sec"><div class="insp-h"><span>使用語彙</span><span>${users.length}</span></div>${users.map((u) => `<div class="rec-line">${linkChip(u.id, a)}</div>`).join("") || `<div class="c-rose">未使用</div>`}</div>`;
       return;
     }
-    const id = state.selected.id;
-    const d = itemDisplay(id, a.items, a.lexicon);
-    const lex = a.lexicon[id];
-    const creators = a.createdBy.get(id) || [];
-    const used = a.usedIn.get(id) || [];
-    const decomps = a.decomposeBySource.get(id) || [];
-    const eq = a.eqById.get(id);
-    const st = a.stepOf.has(id) ? `<span class="pill ok">Step ${a.stepOf.get(id)}</span>` : (a.chemStepOf.has(id) ? `<span class="pill info">化学</span>` : (d.exists ? `<span class="pill err">到達不能</span>` : `<span class="pill err">未登録</span>`));
-
-    const line = (r, tag = "") => `<div class="rec-line">${tag}${linkChip(r.a, a)} ＋ ${linkChip(r.b, a)} → ${linkChip(r.out, a)}${r.byproducts?.length ? `<div style="margin-top:2px; font-size:11px; color:var(--indigo);">副産物: ${r.byproducts.map((bp) => linkChip(bp, a)).join(" ")}</div>` : ""}${r.note ? `<div class="rec-note">${esc(r.note)}</div>` : ""}</div>`;
-
+    const id = state.selected.id, d = itemDisplay(id, a.items, a.lexicon), it = a.items[id], lex = a.lexicon[id];
+    const cr = a.createdBy.get(id) || [], us = a.usedIn.get(id) || [], dc = a.decomposeBySource.get(id) || [], eq = a.eqById.get(id);
+    const st = a.stepOf.has(id) ? `<span class="pill ok">Step ${a.stepOf.get(id)}</span>` : (a.chemStepOf.has(id) ? `<span class="pill info">化学</span>` : (it ? `<span class="pill err">到達不能</span>` : `<span class="pill err">未登録</span>`));
+    const line = (r, tag = "") => `<div class="rec-line">${tag}${linkChip(r.a, a)} ＋ ${linkChip(r.b, a)} → ${linkChip(r.out, a)}${r.minTemp ? ` <span class="mb temp">要${fmtTemp(r.minTemp)}</span>` : ""}${r.byproducts?.length ? `<div style="margin-top:2px; font-size:11px; color:var(--indigo);">副: ${r.byproducts.map((bp) => linkChip(bp, a)).join(" ")}</div>` : ""}${r.note ? `<div class="rec-note">${esc(r.note)}</div>` : ""}</div>`;
     el.innerHTML = `
       <div>
         <div style="display:flex; justify-content:space-between; align-items:center;">${st}<span class="card-id">#${esc(id)}</span></div>
         <h2 style="margin:6px 0 3px; font-size:18px;">${esc(d.emoji)} ${esc(d.ja)}</h2>
-        <div style="font-size:11px; color:var(--muted);">EN: ${esc(d.en || "-")} / ZH: ${esc(d.zh || "-")}</div>
-        <button type="button" class="btn sm" style="margin-top:7px;" data-jump-editor="${esc(id)}">編集タブで「${esc(id)}」を絞込</button>
+        <div class="c-muted" style="font-size:11px;">EN: ${esc(d.en || "-")} / ZH: ${esc(d.zh || "-")}</div>
+        ${it?.tempSlot ? `<div style="margin-top:5px;"><span class="pill orange">${SLOT_META[it.tempSlot]?.icon || "🔥"} ${it.tempSlot}: ${it.tempSlot === "base" ? fmtTemp(it.tempBonus || 0) : fmtDelta(it.tempBonus || 0)}</span></div>` : ""}
+        <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:7px;">
+          ${!it ? `<button type="button" class="btn sm sky" data-reg-el="${esc(id)}">＋ 要素管理で登録</button>` : `<button type="button" class="btn sm" data-jump-el="${esc(id)}">要素を編集</button>`}
+          <button type="button" class="btn sm" data-jump-editor="${esc(id)}">レシピ絞込</button>
+        </div>
       </div>
-      <div class="insp-sec"><div class="insp-h"><span>作り方</span><span>${creators.length + (eq ? 1 : 0)}</span></div>
+      <div class="insp-sec"><div class="insp-h"><span>作り方</span><span>${cr.length + (eq ? 1 : 0)}</span></div>
         ${a.stepOf.get(id) === 0 ? `<div class="rec-line">初期要素</div>` : ""}
-        ${creators.map((c) => line(c.recipe, c.kind === "byproduct" ? `<span class="mb by" style="margin-right:4px;">副</span>` : "")).join("")}
+        ${cr.map((c) => line(c.recipe, c.kind === "byproduct" ? `<span class="mb by" style="margin-right:4px;">副</span>` : "")).join("")}
         ${eq ? `<div class="rec-line">⚗ <strong>${esc(eq.eq || "")}</strong></div>` : ""}
       </div>
-      <div class="insp-sec"><div class="insp-h"><span>使い道・派生</span><span>${used.length + decomps.length}</span></div>
-        ${used.map((r) => line(r)).join("")}
-        ${decomps.map((dc) => `<div class="rec-line">🧪 分解: ${esc(dc.label || dc.out.join(", "))}</div>`).join("")}
-        ${!used.length && !decomps.length ? `<div class="card-id">現在は材料として未使用</div>` : ""}
+      <div class="insp-sec"><div class="insp-h"><span>使い道</span><span>${us.length + dc.length}</span></div>
+        ${us.map((r) => line(r)).join("")}
+        ${dc.map((x) => `<div class="rec-line">🧪 分解: ${esc(x.label || (x.out || []).join(", "))}</div>`).join("")}
+        ${!us.length && !dc.length ? `<div class="card-id">未使用</div>` : ""}
       </div>
       <div class="insp-sec"><div class="insp-h"><span>lexicon</span><span>${lex ? "登録済" : "未登録"}</span></div>
         ${lex ? ["en", "ja", "zh"].map((l) => lex[l] ? `<div class="rec-line"><strong>${l.toUpperCase()}: ${esc(lex[l].word)}</strong><div class="rec-note">${(lex[l].parts || []).join(" + ")}</div></div>` : "").join("") : `<div class="c-amber" style="font-size:11px;">未登録</div>`}
@@ -1736,354 +2199,389 @@
   }
 
   function refreshDerived(a) {
+    renderTempStrip(a);
     renderDiffBar();
     renderStats(a);
+    renderTempTab(a);
     renderSteps(a);
-    buildReverseControls(a);
-    renderReverseResults(a);
+    renderReverse(a);
     renderIssues(a);
     renderInspector(a);
-    buildEditorChips(a);
+    buildElChips(a);
+    buildEdChips(a);
   }
 
-  function refreshAll(rebuildEditor = true) {
+  function refreshAll() {
     state.analysis = analyze();
-    updateDatalist(state.analysis);
     refreshDerived(state.analysis);
-    if (rebuildEditor) renderEditor(state.analysis);
-    else refreshAllRowStatuses(state.analysis);
-
+    renderElements(state.analysis);
+    renderEditor(state.analysis);
     document.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.tab));
-    ["editor", "steps", "reverse", "issues"].forEach((t) => {
-      document.getElementById(`view-${t}`).classList.toggle("hidden", state.tab !== t);
-    });
-    document.getElementById("tab-meta").textContent =
-      state.tab === "editor" ? "変更は自動で検証・一時保存されます"
-      : state.tab === "steps" ? `初期要素: ${state.analysis.initialIds.join(", ")}`
-      : "";
+    ["elements", "editor", "temp", "steps", "reverse", "issues"].forEach((t) => $(`view-${t}`).classList.toggle("hidden", state.tab !== t));
   }
 
-  // --- Loading ---
-  function applyLoadedData(name, json) {
-    if (name === "recipes") {
+  // --- Data Loading ---
+  function applyLoaded(name, json) {
+    if (name === "elements") {
+      if (json && typeof json === "object" && !Array.isArray(json) && json.items && typeof json.items === "object" && !json.items.ja) {
+        state.elementsWrapKey = "items";
+        state.raw.elements = clone(json.items);
+      } else {
+        state.elementsWrapKey = null;
+        state.raw.elements = (json && typeof json === "object" && !Array.isArray(json)) ? clone(json) : {};
+      }
+      state.originElements = clone(state.raw.elements);
+    } else if (name === "recipes") {
       state.recipesIsArrayRoot = Array.isArray(json);
-      const wrapped = state.recipesIsArrayRoot ? { intuitive: clone(json) } : clone(json || {});
-      wrapped.intuitive = ensureUids(wrapped.intuitive);
-      state.raw.recipes = wrapped;
-      state.originRecipes = clone(wrapped);
-      state.originSnap = new Map();
-      wrapped.intuitive.forEach((r) => state.originSnap.set(r._uid, normKey(r)));
-      state.undoStack = [];
-      state.redoStack = [];
-      updateUndoButtons();
+      const wrap = state.recipesIsArrayRoot ? { intuitive: clone(json) } : clone(json || {});
+      wrap.intuitive = ensureUids(wrap.intuitive);
+      state.raw.recipes = wrap;
+      state.originRecipes = clone(wrap);
     } else {
-      state.raw[name] = json;
+      state.raw.roots = json;
     }
+    state.undoStack = [];
+    state.redoStack = [];
+    updateUndoBtns();
     setPill(name, true, `${name}.json ✓`);
   }
 
   async function tryFetchAll() {
     showError("");
-    const errs = [];
-    let ok = 0;
+    const errs = []; let ok = 0;
     await Promise.all(["elements", "recipes", "roots"].map(async (name) => {
       try {
         const res = await fetch(`./data/${name}.json`, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        applyLoadedData(name, await res.json());
+        applyLoaded(name, await res.json());
         ok++;
-      } catch (e) {
-        setPill(name, false, `${name}.json ✗`);
-        errs.push(`data/${name}.json: ${e.message}`);
-      }
+      } catch (e) { setPill(name, false, `${name}.json ✗`); errs.push(`data/${name}.json: ${e.message}`); }
     }));
-    const time = new Date().toLocaleTimeString("ja-JP", { hour12: false });
-    const status = document.getElementById("load-status");
-    if (ok === 3) status.innerHTML = `<code>./data/</code> から 3ファイル読込完了（${time}）`;
-    else if (location.protocol === "file:") status.innerHTML = `<code>file://</code> 直開きのため自動読込をスキップ。3つの JSON をここへドラッグ＆ドロップしてください。`;
-    else { status.innerHTML = `${ok}/3 ファイル読込完了（${time}）`; showError(errs.join("\n")); }
-    refreshAll(true);
-    if (state.raw.recipes) checkPendingDraft();
+    const t = new Date().toLocaleTimeString("ja-JP", { hour12: false });
+    if (ok === 3) $("load-status").innerHTML = `<code>./data/</code> から 3ファイル読込完了（${t}）`;
+    else if (location.protocol === "file:") $("load-status").innerHTML = `<code>file://</code> 直開きのため自動読込をスキップ。3つの JSON をここへドラッグ＆ドロップしてください。`;
+    else { $("load-status").innerHTML = `${ok}/3 ファイル読込完了（${t}）`; showError(errs.join("\n")); }
+    refreshAll();
+    checkDraft();
   }
 
-  async function handleFileList(fileList) {
+  async function handleFiles(fileList) {
     showError("");
-    const errs = [];
-    let loaded = 0;
+    const errs = []; let n = 0;
     for (const file of fileList) {
       try {
         const json = JSON.parse(await file.text());
         const l = file.name.toLowerCase();
-        const key = l.includes("element") ? "elements"
-          : l.includes("recipe") ? "recipes"
-          : l.includes("root") ? "roots"
+        const k = l.includes("element") ? "elements" : l.includes("recipe") ? "recipes" : l.includes("root") ? "roots"
           : (Array.isArray(json) || Array.isArray(json?.intuitive)) ? "recipes"
           : (json?.lexicon || json?.etymRoots) ? "roots" : "elements";
-        applyLoadedData(key, json);
-        loaded++;
-      } catch (e) {
-        errs.push(`${file.name}: ${e.message}`);
-      }
+        applyLoaded(k, json); n++;
+      } catch (e) { errs.push(`${file.name}: ${e.message}`); }
     }
-    document.getElementById("load-status").textContent = `${loaded} ファイルを読込完了`;
+    $("load-status").textContent = `${n} ファイルを読込完了`;
     if (errs.length) showError(errs.join("\n"));
-    refreshAll(true);
-    if (state.raw.recipes) checkPendingDraft();
+    refreshAll();
+    checkDraft();
   }
 
-  // --- Editor Events (No Focus Loss!) ---
-  const edList = document.getElementById("ed-list");
+  function jumpToCreateElement(id) {
+    state.tab = "elements";
+    refreshAll();
+    $("new-el-id").value = id;
+    $("new-el-ja").value = "";
+    validateNewElementForm();
+    $("view-elements").scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(() => $("new-el-ja").focus(), 80);
+  }
 
-  edList.addEventListener("focusin", (e) => {
-    if (e.target.matches("[data-field]")) {
-      e.target.dataset.preSnap = JSON.stringify(getIntuitiveList());
-    }
+  // --- Events: Element Creation & Editing ---
+  ["new-el-id", "new-el-ja", "new-el-slot"].forEach((id) => {
+    $(id).addEventListener("input", validateNewElementForm);
+    $(id).addEventListener("change", validateNewElementForm);
   });
 
-  edList.addEventListener("input", (e) => {
-    const inp = e.target;
-    if (!inp.matches("[data-field]")) return;
-    const rowEl = inp.closest("[data-row-uid]");
-    if (!rowEl) return;
-    const uid = rowEl.dataset.rowUid;
-    const r = getIntuitiveList().find((x) => x._uid === uid);
-    if (!r) return;
+  $("btn-create-el").addEventListener("click", () => {
+    const id = $("new-el-id").value.trim(), ja = $("new-el-ja").value.trim();
+    if (!id || !ID_RE.test(id) || !ja || id in getItems()) return;
+    if (!state.raw.elements) { state.raw.elements = {}; state.originElements = {}; }
+    pushUndo();
+    const obj = { emoji: $("new-el-emoji").value.trim() || "🔹", ja, en: $("new-el-en").value.trim(), zh: $("new-el-zh").value.trim() };
+    const slot = $("new-el-slot").value;
+    if (slot) {
+      obj.tempSlot = slot;
+      const b = $("new-el-bonus").value.trim();
+      if (b !== "" && Number.isFinite(Number(b))) obj.tempBonus = Number(b);
+    }
+    state.raw.elements[id] = obj;
+    ["new-el-id", "new-el-emoji", "new-el-ja", "new-el-en", "new-el-zh", "new-el-bonus"].forEach((x) => { $(x).value = ""; });
+    $("new-el-slot").value = "";
+    validateNewElementForm();
+    saveDraft();
+    refreshAll();
+    showToast(`要素「${ja} (#${id})」を登録しました`, "レシピ編集へ →", () => { state.tab = "editor"; refreshAll(); });
+  });
 
-    const field = inp.dataset.field;
-    if (field === "byproducts") {
-      const arr = parseList(inp.value);
-      if (arr.length) r.byproducts = arr;
-      else delete r.byproducts;
-    } else if (field === "minTemp") {
+  const elList = $("el-list");
+  elList.addEventListener("focusin", (e) => { if (e.target.matches("[data-ef]")) e.target.dataset.preSnap = captureSnap(); });
+  const handleElEdit = (e) => {
+    const inp = e.target; if (!inp.matches("[data-ef]")) return;
+    const row = inp.closest("[data-el-id]"); if (!row) return;
+    const id = row.dataset.elId, it = getItems()[id]; if (!it) return;
+    const f = inp.dataset.ef;
+    if (f === "tempSlot") {
+      if (inp.value) it.tempSlot = inp.value;
+      else { delete it.tempSlot; delete it.tempBonus; }
+    } else if (f === "tempBonus") {
+      const v = inp.value.trim();
+      if (v === "") delete it.tempBonus;
+      else if (Number.isFinite(Number(v))) it.tempBonus = Number(v);
+    } else it[f] = inp.value;
+    state.analysis = analyze();
+    updateElRowInPlace(id, state.analysis);
+    renderTempStrip(state.analysis);
+    renderDiffBar();
+    renderStats(state.analysis);
+    renderTempTab(state.analysis);
+    scheduleDraftSave();
+  };
+  elList.addEventListener("input", handleElEdit);
+  elList.addEventListener("change", (e) => {
+    handleElEdit(e);
+    if (e.target.dataset.preSnap && e.target.dataset.preSnap !== captureSnap()) {
+      pushUndo(e.target.dataset.preSnap);
+      delete e.target.dataset.preSnap;
+      saveDraft();
+      renderEditor(state.analysis);
+      renderSteps(state.analysis);
+      renderReverse(state.analysis);
+      renderIssues(state.analysis);
+    }
+  });
+  elList.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-el-act]"); if (!btn) return;
+    const id = btn.closest("[data-el-id]")?.dataset.elId; if (!id) return;
+    if (btn.dataset.elAct === "detail") { state.selected = { kind: "item", id }; renderInspector(state.analysis); return; }
+    const refs = state.analysis.elRefCount.get(id) || 0;
+    if (refs && !confirm(`"${id}" はレシピ・反応式で ${refs} 箇所参照されています。削除しますか？`)) return;
+    pushUndo();
+    delete state.raw.elements[id];
+    if (state.simToggles) state.simToggles.delete(id);
+    saveDraft();
+    refreshAll();
+  });
+
+  // --- Events: Recipe Editor ---
+  const edList = $("ed-list");
+  edList.addEventListener("change", (e) => {
+    const inp = e.target; if (!inp.matches("[data-field]")) return;
+    const row = inp.closest("[data-row-uid]"); if (!row) return;
+    const r = getIntuitive().find((x) => x._uid === row.dataset.rowUid); if (!r) return;
+    const pre = captureSnap(), f = inp.dataset.field;
+    if (f === "minTemp") {
       const v = inp.value.trim();
       if (v === "") delete r.minTemp;
       else if (Number.isFinite(Number(v))) r.minTemp = Number(v);
-    } else if (field === "note") {
+    } else if (f === "note") {
       if (inp.value.trim() === "") delete r.note;
       else r.note = inp.value;
-    } else {
-      r[field] = inp.value.trim();
-    }
-
+    } else r[f] = inp.value;
+    pushUndo(pre);
+    saveDraft();
     state.analysis = analyze();
-    refreshAllRowStatuses(state.analysis);
+    refreshRecipeRowStatuses(state.analysis);
     refreshDerived(state.analysis);
-    scheduleUndoSave();
   });
 
-  edList.addEventListener("change", (e) => {
-    const inp = e.target;
-    if (!inp.matches("[data-field]")) return;
-    if (inp.dataset.preSnap && inp.dataset.preSnap !== JSON.stringify(getIntuitiveList())) {
-      pushUndoSnapshot(inp.dataset.preSnap);
-      delete inp.dataset.preSnap;
-      saveDraft();
-      updateDatalist(state.analysis);
+  edList.addEventListener("focusin", (e) => {
+    if (e.target.matches('input[data-field]')) e.target.dataset.preSnap = captureSnap();
+  });
+  edList.addEventListener("input", (e) => {
+    const inp = e.target; if (!inp.matches('input[data-field]')) return;
+    const r = getIntuitive().find((x) => x._uid === inp.closest("[data-row-uid]")?.dataset.rowUid); if (!r) return;
+    if (inp.dataset.field === "minTemp") {
+      const v = inp.value.trim();
+      if (v === "") delete r.minTemp;
+      else if (Number.isFinite(Number(v))) r.minTemp = Number(v);
+    } else if (inp.dataset.field === "note") {
+      if (inp.value.trim() === "") delete r.note;
+      else r.note = inp.value;
     }
+    state.analysis = analyze();
+    refreshRecipeRowStatuses(state.analysis);
+    refreshDerived(state.analysis);
+    scheduleDraftSave();
   });
 
   edList.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-act]");
-    if (!btn) return;
-    const rowEl = btn.closest("[data-row-uid]");
-    if (!rowEl) return;
-    const uid = rowEl.dataset.rowUid;
-    const list = getIntuitiveList();
-    const idx = list.findIndex((x) => x._uid === uid);
-    if (idx < 0) return;
-
+    const btn = e.target.closest("[data-act]"); if (!btn) return;
+    const row = btn.closest("[data-row-uid]"); if (!row) return;
+    const list = getIntuitive(), idx = list.findIndex((x) => x._uid === row.dataset.rowUid); if (idx < 0) return;
     const act = btn.dataset.act;
-    if (act === "detail") {
-      state.selected = { kind: "item", id: list[idx].out || list[idx].a };
-      renderInspector(state.analysis);
-      return;
+    if (act === "detail") { state.selected = { kind: "item", id: list[idx].out || list[idx].a }; renderInspector(state.analysis); return; }
+    if (act === "bp-add") {
+      const val = row.querySelector("[data-bp-sel]")?.value;
+      if (!val || !getItems()[val]) return;
+      const cur = Array.isArray(list[idx].byproducts) ? list[idx].byproducts : [];
+      if (cur.includes(val)) return;
+      pushUndo();
+      list[idx].byproducts = [...cur, val];
+      saveDraft(); refreshAll(); return;
     }
-
-    pushUndoSnapshot();
-    if (act === "up" && idx > 0) {
-      [list[idx - 1], list[idx]] = [list[idx], list[idx - 1]];
-    } else if (act === "down" && idx < list.length - 1) {
-      [list[idx], list[idx + 1]] = [list[idx + 1], list[idx]];
-    } else if (act === "dup") {
-      const copy = stripRecipe(list[idx]);
-      copy._uid = `r_${uidSeq++}`;
-      list.splice(idx + 1, 0, copy);
-    } else if (act === "del") {
-      list.splice(idx, 1);
+    if (act === "bp-del") {
+      pushUndo();
+      list[idx].byproducts.splice(Number(btn.dataset.bpIdx), 1);
+      if (!list[idx].byproducts.length) delete list[idx].byproducts;
+      saveDraft(); refreshAll(); return;
     }
-    saveDraft();
-    refreshAll(true);
+    pushUndo();
+    if (act === "up" && idx > 0) [list[idx - 1], list[idx]] = [list[idx], list[idx - 1]];
+    else if (act === "down" && idx < list.length - 1) [list[idx], list[idx + 1]] = [list[idx + 1], list[idx]];
+    else if (act === "dup") { const c = stripRecipe(list[idx]); c._uid = `r_${uidSeq++}`; list.splice(idx + 1, 0, c); }
+    else if (act === "del") list.splice(idx, 1);
+    saveDraft(); refreshAll();
   });
 
-  // --- Global Events ---
+  // --- Events: Global / Tabs / Simulator / Exports ---
+  document.addEventListener("change", (e) => {
+    if (e.target.matches("[data-sim-id]")) {
+      const id = e.target.dataset.simId;
+      const cur = new Set(getActiveSimIds(state.analysis));
+      if (e.target.checked) cur.add(id); else cur.delete(id);
+      state.simToggles = cur;
+      renderTempStrip(state.analysis);
+      renderTempTab(state.analysis);
+    } else if (e.target.id === "sim-cap") {
+      state.masteryCap = Math.max(0, Number(e.target.value) || 0);
+      saveDraft();
+      refreshDerived(state.analysis);
+    }
+  });
+
   document.addEventListener("click", (e) => {
     const tabBtn = e.target.closest("[data-tab]");
-    if (tabBtn) { state.tab = tabBtn.dataset.tab; refreshAll(state.tab === "editor"); return; }
-
-    const jump = e.target.closest("[data-jump-editor]");
-    if (jump) {
-      state.tab = "editor";
-      state.edFilter = "all";
-      state.edSearch = jump.dataset.jumpEditor;
-      document.getElementById("ed-search").value = state.edSearch;
-      refreshAll(true);
-      return;
-    }
-
-    const ef = e.target.closest("[data-ed-filter]");
-    if (ef) { state.edFilter = ef.dataset.edFilter; renderEditor(state.analysis); return; }
-
-    const selItem = e.target.closest("[data-select-item]");
-    if (selItem) {
-      state.selected = { kind: "item", id: selItem.dataset.selectItem };
-      renderSteps(state.analysis);
-      renderReverseResults(state.analysis);
-      renderInspector(state.analysis);
-      return;
-    }
-
-    const selMorph = e.target.closest("[data-select-morph]");
-    if (selMorph) {
-      const idx = selMorph.dataset.selectMorph.indexOf(":");
-      state.selected = { kind: "morph", lang: selMorph.dataset.selectMorph.slice(0, idx), id: selMorph.dataset.selectMorph.slice(idx + 1) };
-      renderInspector(state.analysis);
-      return;
-    }
-
+    if (tabBtn) { state.tab = tabBtn.dataset.tab; refreshAll(); return; }
+    const regEl = e.target.closest("[data-reg-el]");
+    if (regEl) { jumpToCreateElement(regEl.dataset.regEl); return; }
+    const jumpEl = e.target.closest("[data-jump-el]");
+    if (jumpEl) { state.tab = "elements"; state.elFilter = "all"; state.elSearch = jumpEl.dataset.jumpEl; $("el-search").value = state.elSearch; refreshAll(); return; }
+    const jumpEd = e.target.closest("[data-jump-editor]");
+    if (jumpEd) { state.tab = "editor"; state.edFilter = "all"; state.edSearch = jumpEd.dataset.jumpEditor; $("ed-search").value = state.edSearch; refreshAll(); return; }
+    const ef = e.target.closest("[data-el-filter]");
+    if (ef) { state.elFilter = ef.dataset.elFilter; renderElements(state.analysis); return; }
+    const edf = e.target.closest("[data-ed-filter]");
+    if (edf) { state.edFilter = edf.dataset.edFilter; renderEditor(state.analysis); return; }
     const rf = e.target.closest("[data-rev-filter]");
-    if (rf) { state.revFilter = rf.dataset.revFilter; buildReverseControls(state.analysis); renderReverseResults(state.analysis); return; }
-
+    if (rf) { state.revFilter = rf.dataset.revFilter; renderReverse(state.analysis); return; }
     const sev = e.target.closest("[data-issue-sev]");
     if (sev) { state.issueSev = sev.dataset.issueSev; renderIssues(state.analysis); return; }
-
     const cat = e.target.closest("[data-issue-cat]");
     if (cat) { state.issueCat = cat.dataset.issueCat; renderIssues(state.analysis); return; }
-
+    const selItem = e.target.closest("[data-select-item]");
+    if (selItem) { state.selected = { kind: "item", id: selItem.dataset.selectItem }; renderSteps(state.analysis); renderReverse(state.analysis); renderInspector(state.analysis); return; }
+    const selMorph = e.target.closest("[data-select-morph]");
+    if (selMorph) { const i = selMorph.dataset.selectMorph.indexOf(":"); state.selected = { kind: "morph", lang: selMorph.dataset.selectMorph.slice(0, i), id: selMorph.dataset.selectMorph.slice(i + 1) }; renderInspector(state.analysis); return; }
     const issueRow = e.target.closest("[data-orig]");
-    if (issueRow) {
-      const it = state.analysis.issues[Number(issueRow.dataset.orig)];
-      if (it?.target) { state.selected = it.target; renderInspector(state.analysis); }
+    if (issueRow) { const it = state.analysis.issues[Number(issueRow.dataset.orig)]; if (it?.target) { state.selected = it.target; renderInspector(state.analysis); } return; }
+    const preset = e.target.closest("[data-sim-preset]");
+    if (preset) {
+      const p = preset.dataset.simPreset;
+      if (p === "reach") state.simToggles = null;
+      else if (p === "init") state.simToggles = new Set(getInitialIds());
+      else if (p === "all") state.simToggles = new Set(Object.keys(getItems()).filter((id) => getItems()[id].tempSlot));
+      else if (p === "none") state.simToggles = new Set();
+      renderTempStrip(state.analysis); renderTempTab(state.analysis);
     }
   });
 
-  document.getElementById("btn-add-recipe").addEventListener("click", () => {
-    if (!state.raw.recipes) {
-      state.raw.recipes = { intuitive: [] };
-      state.originRecipes = { intuitive: [] };
-    }
-    pushUndoSnapshot();
-    const newUid = `r_${uidSeq++}`;
-    state.raw.recipes.intuitive.push({ _uid: newUid, a: "", b: "", out: "" });
-    state.edFilter = "all";
-    state.edSearch = "";
-    document.getElementById("ed-search").value = "";
-    saveDraft();
-    refreshAll(true);
-    const el = document.querySelector(`.ed-row[data-row-uid="${newUid}"]`);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "center" });
-      el.querySelector('[data-field="a"]')?.focus();
-    }
+  $("btn-add-recipe").addEventListener("click", () => {
+    if (!state.raw.recipes) { state.raw.recipes = { intuitive: [] }; state.originRecipes = { intuitive: [] }; }
+    pushUndo();
+    const uid = `r_${uidSeq++}`;
+    state.raw.recipes.intuitive.push({ _uid: uid, a: "", b: "", out: "" });
+    state.edFilter = "all"; state.edSearch = ""; $("ed-search").value = "";
+    saveDraft(); refreshAll();
+    document.querySelector(`.ed-row[data-row-uid="${uid}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" });
   });
 
-  document.getElementById("btn-undo").addEventListener("click", performUndo);
-  document.getElementById("btn-redo").addEventListener("click", performRedo);
-
-  document.getElementById("btn-reset-origin").addEventListener("click", () => {
-    if (!state.originRecipes) return;
-    if (calcDiffStats().total > 0 && !confirm("編集中の変更をすべて破棄し、読み込んだ元の recipes.json に戻しますか？")) return;
-    pushUndoSnapshot();
-    state.raw.recipes = clone(state.originRecipes);
+  $("btn-undo").addEventListener("click", () => {
+    if (!state.undoStack.length) return;
+    state.redoStack.push(captureSnap());
+    applySnap(state.undoStack.pop());
+  });
+  $("btn-redo").addEventListener("click", () => {
+    if (!state.redoStack.length) return;
+    state.undoStack.push(captureSnap());
+    applySnap(state.redoStack.pop());
+  });
+  $("btn-reset-origin").addEventListener("click", () => {
+    if (!confirm("編集中のすべての変更（要素・レシピ）を破棄し、読み込んだ元データに戻しますか？")) return;
+    pushUndo();
+    state.raw.elements = state.originElements ? clone(state.originElements) : null;
+    state.raw.recipes = state.originRecipes ? clone(state.originRecipes) : null;
+    state.simToggles = null;
     localStorage.removeItem(DRAFT_KEY);
-    refreshAll(true);
+    refreshAll();
   });
 
-  document.getElementById("btn-restore-draft").addEventListener("click", () => {
-    if (!state.pendingDraft || !state.raw.recipes) return;
-    pushUndoSnapshot();
-    state.raw.recipes.intuitive = ensureUids(state.pendingDraft.intuitive);
-    document.getElementById("draft-bar").classList.remove("show");
-    refreshAll(true);
+  $("btn-restore-draft").addEventListener("click", () => {
+    if (!state.pendingDraft) return;
+    pushUndo();
+    if (state.pendingDraft.elements) state.raw.elements = clone(state.pendingDraft.elements);
+    if (Array.isArray(state.pendingDraft.intuitive)) {
+      if (!state.raw.recipes) state.raw.recipes = { intuitive: [] };
+      state.raw.recipes.intuitive = ensureUids(state.pendingDraft.intuitive);
+    }
+    if (typeof state.pendingDraft.masteryCap === "number") state.masteryCap = state.pendingDraft.masteryCap;
+    $("draft-bar").classList.remove("show");
+    refreshAll();
+  });
+  $("btn-discard-draft").addEventListener("click", () => {
+    localStorage.removeItem(DRAFT_KEY); state.pendingDraft = null; $("draft-bar").classList.remove("show");
   });
 
-  document.getElementById("btn-discard-draft").addEventListener("click", () => {
-    localStorage.removeItem(DRAFT_KEY);
-    state.pendingDraft = null;
-    document.getElementById("draft-bar").classList.remove("show");
+  $("btn-preview-el").addEventListener("click", () => openModal("elements.json プレビュー", formatElementsJson()));
+  $("btn-copy-el").addEventListener("click", (e) => copyText(formatElementsJson(), e.currentTarget, "コピー完了 ✓"));
+  $("btn-dl-el").addEventListener("click", () => downloadFile("elements.json", formatElementsJson()));
+  $("btn-preview-rec").addEventListener("click", () => openModal("recipes.json 全体プレビュー", formatRecipesJson(false)));
+  $("btn-copy-int").addEventListener("click", (e) => copyText(formatRecipesJson(true), e.currentTarget, "コピー完了 ✓"));
+  $("btn-copy-rec").addEventListener("click", (e) => copyText(formatRecipesJson(false), e.currentTarget, "全体コピー ✓"));
+  $("btn-dl-rec").addEventListener("click", () => downloadFile("recipes.json", formatRecipesJson(false)));
+
+  $("btn-copy-issues").addEventListener("click", (e) => {
+    const t = state.analysis.issues.length
+      ? state.analysis.issues.map((i) => `[${i.sev.toUpperCase()}][${i.cat}] ${i.msg}${i.detail ? ` — ${i.detail}` : ""}`).join("\n")
+      : "指摘なし（クリーン）";
+    copyText(t, e.currentTarget, "コピー完了 ✓");
   });
 
-  document.getElementById("btn-copy-full").addEventListener("click", (e) => {
-    copyText(formatRecipesJson(false), e.currentTarget, "全体コピー完了 ✓");
-  });
-  document.getElementById("btn-copy-int").addEventListener("click", (e) => {
-    copyText(formatRecipesJson(true), e.currentTarget, "intuitive コピー完了 ✓");
-  });
-  document.getElementById("btn-preview-json").addEventListener("click", () => {
-    openJsonModal("recipes.json 全体プレビュー", formatRecipesJson(false));
-  });
-  document.getElementById("btn-dl-json").addEventListener("click", () => {
-    const blob = new Blob([formatRecipesJson(false) + "\n"], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "recipes.json";
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  });
+  $("btn-modal-copy").addEventListener("click", (e) => copyText($("modal-textarea").value, e.currentTarget, "コピー完了 ✓"));
+  $("btn-modal-close").addEventListener("click", () => $("json-modal").classList.remove("show"));
+  $("json-modal").addEventListener("click", (e) => { if (e.target.id === "json-modal") e.currentTarget.classList.remove("show"); });
 
-  document.getElementById("btn-modal-copy").addEventListener("click", (e) => {
-    copyText(document.getElementById("modal-textarea").value, e.currentTarget, "コピー完了 ✓");
-  });
-  document.getElementById("btn-modal-close").addEventListener("click", () => {
-    document.getElementById("json-modal").classList.remove("show");
-  });
-  document.getElementById("json-modal").addEventListener("click", (e) => {
-    if (e.target.id === "json-modal") e.currentTarget.classList.remove("show");
-  });
-
-  document.getElementById("ed-search").addEventListener("input", (e) => {
-    state.edSearch = e.target.value;
-    renderEditor(state.analysis);
-  });
-  document.getElementById("rev-search").addEventListener("input", (e) => {
-    state.revSearch = e.target.value;
-    renderReverseResults(state.analysis);
-  });
-  document.getElementById("rev-temp").addEventListener("change", (e) => {
-    state.revTemp = e.target.value;
-    renderReverseResults(state.analysis);
-  });
-  document.getElementById("initial-input").addEventListener("input", () => refreshAll(false));
-  document.getElementById("btn-fetch").addEventListener("click", () => {
-    if (calcDiffStats().total > 0 && !confirm("未反映の編集があります。再読み込みして元データを更新しますか？")) return;
+  $("chk-unit-f").addEventListener("change", () => refreshDerived(state.analysis));
+  $("el-search").addEventListener("input", (e) => { state.elSearch = e.target.value; renderElements(state.analysis); });
+  $("ed-search").addEventListener("input", (e) => { state.edSearch = e.target.value; renderEditor(state.analysis); });
+  $("rev-search").addEventListener("input", (e) => { state.revSearch = e.target.value; renderReverse(state.analysis); });
+  $("rev-temp").addEventListener("change", (e) => { state.revTemp = e.target.value; renderReverse(state.analysis); });
+  $("initial-input").addEventListener("input", () => refreshAll());
+  $("btn-fetch").addEventListener("click", () => {
+    if ((calcElDiff().total + calcRecDiff().total) > 0 && !confirm("未反映の変更があります。再読み込みしますか？")) return;
     tryFetchAll();
   });
-  document.getElementById("file-input").addEventListener("change", (e) => {
-    if (e.target.files?.length) handleFileList(e.target.files);
-    e.target.value = "";
-  });
-
-  document.getElementById("btn-copy-issues").addEventListener("click", (e) => {
-    const a = state.analysis;
-    const text = a.issues.length
-      ? a.issues.map((i) => `[${i.sev.toUpperCase()}][${i.cat}] ${i.msg}${i.detail ? ` — ${i.detail}` : ""}`).join("\n")
-      : "指摘なし（問題なし）";
-    copyText(text, e.currentTarget, "コピー完了 ✓");
-  });
+  $("file-input").addEventListener("change", (e) => { if (e.target.files?.length) handleFiles(e.target.files); e.target.value = ""; });
 
   document.addEventListener("keydown", (e) => {
-    if (e.target.matches("input, textarea")) return;
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !e.shiftKey) {
-      e.preventDefault(); performUndo();
-    } else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === "y" || (e.shiftKey && e.key.toLowerCase() === "z"))) {
-      e.preventDefault(); performRedo();
-    }
+    if (e.target.matches("input, textarea, select")) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !e.shiftKey) { e.preventDefault(); $("btn-undo").click(); }
+    else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === "y" || (e.shiftKey && e.key.toLowerCase() === "z"))) { e.preventDefault(); $("btn-redo").click(); }
   });
 
-  const dz = document.getElementById("dropzone");
+  const dz = $("dropzone");
   ["dragenter", "dragover"].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add("dragover"); }));
   ["dragleave", "drop"].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove("dragover"); }));
-  dz.addEventListener("drop", (e) => { if (e.dataTransfer?.files?.length) handleFileList(e.dataTransfer.files); });
+  dz.addEventListener("drop", (e) => { if (e.dataTransfer?.files?.length) handleFiles(e.dataTransfer.files); });
 
+  validateNewElementForm();
   tryFetchAll();
 })();
 </script>
