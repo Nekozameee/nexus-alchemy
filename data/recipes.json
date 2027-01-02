@@ -6,10 +6,8 @@
     {"a":"ore","b":"fire","out":"copper","byproducts":["iron"],"note":"鉱石を高温で熱すると、赤みのある『銅』と硬い『鉄』が精錬できました！"},
     {"a":"water","b":"earth","out":"mud","note":"水と土が混ざり合い『泥』ができました。"},
     {"a":"air","b":"fire","out":"energy","note":"気流と熱が結びつき『エネルギー』が生まれました。"},
-    {"a":"earth","b":"energy","out":"stone","note":"大地に力が加わり『石』が固まりました。"},
     {"a":"stone","b":"fire","out":"metal","note":"石を高温で熱して『金属』を取り出しました。"},
     {"a":"steam","b":"metal","out":"steam_engine","note":"蒸気の力を金属の機関で捉え『蒸気機関』が誕生！"},
-    {"a":"mud","b":"fire","out":"glass","note":"泥や砂を焼き固め、透明な『ガラス』が誕生！"},
     {"a":"glass","b":"metal","out":"lens","note":"ガラスを精密に磨いて『レンズ』が完成！"},
     {"a":"lens","b":"lens","out":"telescope","note":"レンズを組み合わせて『望遠鏡』が完成しました！"},
     {"a":"water","b":"energy","out":"life","note":"水とエネルギーの中で『生命』が芽生えました！"},
@@ -25,7 +23,8 @@
     {"a":"cloud","b":"water","out":"rain","note":"雲が地表にたくさんの雨を降らせました！"},
     {"a":"rain","b":"stone","out":"sand","note":"石が長い時間をかけて、とても細かい粒になりました！"},
     {"a":"sand","b":"rain","out":"clay","note":"何万年もかけて、砂よりも細かな粘土ができあがりました！"},
-    {"a":"clay","b":"stone","out":"furnace","note":"今までよりも高い温度で加熱できる炉が完成しました！"}
+    {"a":"clay","b":"stone","out":"furnace","note":"今までよりも高い温度で加熱できる炉が完成しました！"},
+    {"a":"sand","b":"fire","out":"glass","note":"砂を焼くと、透明なガラスの板ができあがりました！"}
   ],
   "decompose": [
     {
