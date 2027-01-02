@@ -3,6 +3,8 @@
   "water":        { "id": "water",        "emoji": "💧", "ja": "水",               "en": "water",               "zh": "水",              "desc": "すべての生命と化学の出発点。" },
   "earth":        { "id": "earth",        "emoji": "🟫", "ja": "土",               "en": "earth",               "zh": "土",              "desc": "鉱物や砂をふくむ大地。" },
   "air":          { "id": "air",          "emoji": "🌬️", "ja": "空気",             "en": "air",                 "zh": "空气",            "desc": "地球をつつむ気体。" },
+  "atmosphere"    { "id": "atmosphere",   "emoji": "🌫", "ja": "大気",             "en": "atmosphere",          "zh": "大气",            "desc": "空気の総体。" },
+  "wind"          { "id": "wind      ",   "emoji": "🎐", "ja": "風",              "en": "wind",                "zh": "？？",            "desc": "勢いを持った空気。" },
   "steam":        { "id": "steam",        "emoji": "💨", "ja": "水蒸気",           "en": "steam",               "zh": "水蒸气",          "desc": "水が熱せられて気体になった姿。" },
   "hot_water":    { "id": "hot_water",    "emoji": "♨️", "ja": "お湯",             "en": "hot water",           "zh": "热水",            "desc": "火で温められた液体としての水。" },
   "extinguish":   { "id": "extinguish",   "emoji": "🧯", "ja": "消火",             "en": "extinguish",          "zh": "灭火",            "desc": "水によって火の勢いが消える現象。" },
