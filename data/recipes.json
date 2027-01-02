@@ -24,7 +24,8 @@
     {"a":"rain","b":"stone","out":"sand","note":"石が長い時間をかけて、とても細かい粒になりました！"},
     {"a":"sand","b":"rain","out":"clay","note":"何万年もかけて、砂よりも細かな粘土ができあがりました！"},
     {"a":"clay","b":"stone","out":"furnace","note":"今までよりも高い温度で加熱できる炉が完成しました！"},
-    {"a":"sand","b":"fire","out":"glass","note":"砂を焼くと、透明なガラスの板ができあがりました！"}
+    {"a":"sand","b":"fire","out":"glass","note":"砂を焼くと、透明なガラスの板ができあがりました！"},
+    {"a":"mud","b":"fire","out":"terracotta","note":"泥を熱して、陶器の素材でもあるテラコッタが生まれました！"}
   ],
   "decompose": [
     {
