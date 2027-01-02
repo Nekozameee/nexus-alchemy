@@ -37,5 +37,6 @@
   "clay": {"emoji":"🧱","ja":"粘土","en":"clay","zh":""},
   "cloud": {"emoji":"☁️","ja":"雲","en":"cloud","zh":""},
   "rain": {"emoji":"☔️","ja":"雨","en":"rain","zh":""},
-  "furnace": {"emoji":"🌡","ja":"炉","en":"furnace","zh":"","tempSlot":"furnace","tempBonus":600}
+  "furnace": {"emoji":"🌡","ja":"炉","en":"furnace","zh":"","tempSlot":"furnace","tempBonus":600},
+  "terracotta": {"emoji":"🧱","ja":"テラコッタ","en":"terracotta","zh":""}
 }
