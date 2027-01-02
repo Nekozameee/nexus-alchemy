@@ -6,671 +6,257 @@
 <title>Nexus Alchemy — Dev Editor &amp; Temp Simulator</title>
 <style>
   :root {
-    --bg: #070d19;
-    --panel: #0f172a;
-    --panel-2: #111c33;
-    --border: #24324d;
-    --text: #e2e8f0;
-    --muted: #94a3b8;
-    --emerald: #34d399;
-    --emerald-bg: rgba(16, 185, 129, 0.14);
-    --sky: #38bdf8;
-    --sky-bg: rgba(56, 189, 248, 0.14);
-    --amber: #fbbf24;
-    --amber-bg: rgba(251, 191, 36, 0.14);
-    --orange: #fb923c;
-    --orange-bg: rgba(249, 115, 22, 0.14);
-    --rose: #fb7185;
-    --rose-bg: rgba(244, 63, 94, 0.14);
-    --indigo: #a5b4fc;
-    --indigo-bg: rgba(99, 102, 241, 0.16);
+    --bg: #070d19; --panel: #0f172a; --panel-2: #111c33; --border: #24324d;
+    --text: #e2e8f0; --muted: #94a3b8;
+    --emerald: #34d399; --emerald-bg: rgba(16,185,129,.14);
+    --sky: #38bdf8; --sky-bg: rgba(56,189,248,.14);
+    --amber: #fbbf24; --amber-bg: rgba(251,191,36,.14);
+    --orange: #fb923c; --orange-bg: rgba(249,115,22,.14);
+    --rose: #fb7185; --rose-bg: rgba(244,63,94,.14);
+    --indigo: #a5b4fc; --indigo-bg: rgba(99,102,241,.16);
   }
-
   * { box-sizing: border-box; }
   html, body {
-    margin: 0;
-    padding: 0;
-    background: var(--bg);
-    color: var(--text);
+    margin: 0; padding: 0; background: var(--bg); color: var(--text);
     font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
-    font-size: 13px;
-    line-height: 1.5;
+    font-size: 13px; line-height: 1.5;
   }
-
   button, input, select, textarea { font: inherit; color: inherit; }
+  .wrap { max-width: 1560px; margin: 0 auto; padding: 14px; display: flex; flex-direction: column; gap: 11px; }
 
-  .wrap {
-    max-width: 1560px;
-    margin: 0 auto;
-    padding: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 11px;
-  }
-
-  /* Header */
   header {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 11px 14px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
-    justify-content: space-between;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 11px 14px; display: flex; flex-wrap: wrap; gap: 10px;
+    align-items: center; justify-content: space-between;
   }
   .brand { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; }
   .brand h1 { margin: 0; font-size: 16px; color: #f8fafc; }
   .brand span {
-    font-size: 11px;
-    color: var(--emerald);
-    background: var(--emerald-bg);
-    border: 1px solid rgba(52, 211, 153, 0.35);
-    padding: 2px 8px;
-    border-radius: 999px;
-    font-weight: 600;
+    font-size: 11px; color: var(--emerald); background: var(--emerald-bg);
+    border: 1px solid rgba(52,211,153,.35); padding: 2px 8px; border-radius: 999px; font-weight: 600;
   }
   .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-
   .btn {
-    border: 1px solid var(--border);
-    background: var(--panel-2);
-    color: var(--text);
-    padding: 5px 10px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 12px;
-    font-weight: 600;
-    transition: 0.14s ease;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    white-space: nowrap;
+    border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+    padding: 5px 10px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600;
+    transition: .14s ease; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
   }
   .btn:hover:not(:disabled) { border-color: var(--emerald); color: #fff; }
-  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
-  .btn.primary {
-    background: rgba(16, 185, 129, 0.24);
-    border-color: rgba(52, 211, 153, 0.65);
-    color: #d1fae5;
-  }
-  .btn.primary:hover:not(:disabled) { background: rgba(16, 185, 129, 0.38); }
-  .btn.sky {
-    background: rgba(56, 189, 248, 0.16);
-    border-color: rgba(56, 189, 248, 0.5);
-    color: #bae6fd;
-  }
-  .btn.orange {
-    background: var(--orange-bg);
-    border-color: rgba(251, 146, 60, 0.55);
-    color: #fed7aa;
-  }
-  .btn.danger {
-    background: var(--rose-bg);
-    border-color: rgba(244, 63, 94, 0.45);
-    color: #fecdd3;
-  }
-  .btn.active {
-    background: var(--emerald);
-    border-color: var(--emerald);
-    color: #052e16;
-  }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .btn.primary { background: rgba(16,185,129,.24); border-color: rgba(52,211,153,.65); color: #d1fae5; }
+  .btn.primary:hover:not(:disabled) { background: rgba(16,185,129,.38); }
+  .btn.sky { background: rgba(56,189,248,.16); border-color: rgba(56,189,248,.5); color: #bae6fd; }
+  .btn.indigo { background: var(--indigo-bg); border-color: rgba(165,180,252,.5); color: #e0e7ff; }
+  .btn.orange { background: var(--orange-bg); border-color: rgba(251,146,60,.55); color: #fed7aa; }
+  .btn.danger { background: var(--rose-bg); border-color: rgba(244,63,94,.45); color: #fecdd3; }
+  .btn.active { background: var(--emerald); border-color: var(--emerald); color: #052e16; }
   .btn.sm { padding: 3px 8px; font-size: 11px; border-radius: 6px; }
 
   .initial-box {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    background: #0a1222;
-    border: 1px solid var(--border);
-    padding: 3px 8px;
-    border-radius: 8px;
-    font-size: 11px;
-    color: var(--muted);
+    display: flex; align-items: center; gap: 5px; background: #0a1222; border: 1px solid var(--border);
+    padding: 3px 8px; border-radius: 8px; font-size: 11px; color: var(--muted);
   }
   .initial-box input {
-    width: 150px;
-    background: transparent;
-    border: none;
-    outline: none;
-    color: var(--text);
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 11px;
+    width: 150px; background: transparent; border: none; outline: none; color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px;
   }
 
-  /* Bars */
   .dropbar {
-    background: #0b1325;
-    border: 1px dashed var(--border);
-    border-radius: 12px;
-    padding: 7px 13px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-    justify-content: space-between;
-    color: var(--muted);
-    font-size: 12px;
+    background: #0b1325; border: 1px dashed var(--border); border-radius: 12px;
+    padding: 7px 13px; display: flex; flex-wrap: wrap; gap: 8px;
+    align-items: center; justify-content: space-between; color: var(--muted); font-size: 12px;
   }
-  .dropbar.dragover {
-    border-color: var(--emerald);
-    background: rgba(16, 185, 129, 0.08);
-    color: #d1fae5;
-  }
+  .dropbar.dragover { border-color: var(--emerald); background: rgba(16,185,129,.08); color: #d1fae5; }
   .draft-bar {
-    display: none;
-    background: var(--amber-bg);
-    border: 1px solid rgba(251, 191, 36, 0.5);
-    color: #fde68a;
-    border-radius: 10px;
-    padding: 8px 13px;
-    font-size: 12px;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px;
+    display: none; background: var(--amber-bg); border: 1px solid rgba(251,191,36,.5); color: #fde68a;
+    border-radius: 10px; padding: 8px 13px; font-size: 12px;
+    align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
   }
   .draft-bar.show { display: flex; }
-
   .error-banner {
-    display: none;
-    background: var(--rose-bg);
-    border: 1px solid rgba(244, 63, 94, 0.55);
-    color: #fecdd3;
-    border-radius: 10px;
-    padding: 8px 13px;
-    font-size: 12px;
-    white-space: pre-wrap;
+    display: none; background: var(--rose-bg); border: 1px solid rgba(244,63,94,.55); color: #fecdd3;
+    border-radius: 10px; padding: 8px 13px; font-size: 12px; white-space: pre-wrap;
   }
   .error-banner.show { display: block; }
-
   .toast {
-    position: fixed;
-    right: 18px;
-    bottom: 18px;
-    background: #0b2920;
-    border: 1px solid var(--emerald);
-    color: #d1fae5;
-    border-radius: 10px;
-    padding: 9px 14px;
-    font-size: 12px;
-    font-weight: 600;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-    display: none;
-    align-items: center;
-    gap: 10px;
-    z-index: 60;
+    position: fixed; right: 18px; bottom: 18px; background: #0b2920; border: 1px solid var(--emerald);
+    color: #d1fae5; border-radius: 10px; padding: 9px 14px; font-size: 12px; font-weight: 600;
+    box-shadow: 0 10px 30px rgba(0,0,0,.45); display: none; align-items: center; gap: 10px; z-index: 60;
   }
   .toast.show { display: flex; }
 
   .file-pills { display: flex; flex-wrap: wrap; gap: 6px; }
   .pill {
-    font-size: 11px;
-    padding: 2px 8px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: var(--panel);
-    color: var(--muted);
-    white-space: nowrap;
+    font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--panel); color: var(--muted); white-space: nowrap;
   }
-  .pill.ok { border-color: rgba(52, 211, 153, 0.45); background: var(--emerald-bg); color: #a7f3d0; }
-  .pill.err { border-color: rgba(244, 63, 94, 0.5); background: var(--rose-bg); color: #fecdd3; }
-  .pill.warn { border-color: rgba(251, 191, 36, 0.5); background: var(--amber-bg); color: #fde68a; }
-  .pill.info { border-color: rgba(56, 189, 248, 0.45); background: var(--sky-bg); color: #bae6fd; }
-  .pill.orange { border-color: rgba(251, 146, 60, 0.5); background: var(--orange-bg); color: #fed7aa; }
-  .pill.indigo { border-color: rgba(165, 180, 252, 0.45); background: var(--indigo-bg); color: #e0e7ff; }
+  .pill.ok { border-color: rgba(52,211,153,.45); background: var(--emerald-bg); color: #a7f3d0; }
+  .pill.err { border-color: rgba(244,63,94,.5); background: var(--rose-bg); color: #fecdd3; }
+  .pill.warn { border-color: rgba(251,191,36,.5); background: var(--amber-bg); color: #fde68a; }
+  .pill.info { border-color: rgba(56,189,248,.45); background: var(--sky-bg); color: #bae6fd; }
+  .pill.orange { border-color: rgba(251,146,60,.5); background: var(--orange-bg); color: #fed7aa; }
+  .pill.indigo { border-color: rgba(165,180,252,.45); background: var(--indigo-bg); color: #e0e7ff; }
 
-  /* Live Temperature Strip */
   .temp-strip {
-    background: linear-gradient(90deg, rgba(249, 115, 22, 0.12), rgba(251, 191, 36, 0.06), rgba(15, 23, 42, 0.9));
-    border: 1px solid rgba(251, 146, 60, 0.4);
-    border-radius: 12px;
-    padding: 8px 13px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
-    justify-content: space-between;
+    background: linear-gradient(90deg, rgba(249,115,22,.12), rgba(251,191,36,.06), rgba(15,23,42,.9));
+    border: 1px solid rgba(251,146,60,.4); border-radius: 12px; padding: 8px 13px;
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
   }
   .temp-main { display: flex; align-items: baseline; gap: 8px; }
-  .temp-val {
-    font-size: 20px;
-    font-weight: 800;
-    color: var(--orange);
-    font-variant-numeric: tabular-nums;
-  }
+  .temp-val { font-size: 20px; font-weight: 800; color: var(--orange); font-variant-numeric: tabular-nums; }
   .temp-slots-inline { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
 
-  /* Export Bar */
   .export-bar {
-    background: linear-gradient(90deg, rgba(16, 185, 129, 0.08), rgba(56, 189, 248, 0.06));
-    border: 1px solid rgba(52, 211, 153, 0.35);
-    border-radius: 12px;
-    padding: 8px 12px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-    justify-content: space-between;
+    background: linear-gradient(90deg, rgba(16,185,129,.08), rgba(56,189,248,.06));
+    border: 1px solid rgba(52,211,153,.35); border-radius: 12px; padding: 8px 12px;
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
   }
   .export-group {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-    align-items: center;
-    background: rgba(7, 13, 25, 0.45);
-    border: 1px solid rgba(36, 50, 77, 0.8);
-    border-radius: 9px;
-    padding: 4px 7px;
+    display: flex; flex-wrap: wrap; gap: 5px; align-items: center;
+    background: rgba(7,13,25,.45); border: 1px solid rgba(36,50,77,.8); border-radius: 9px; padding: 4px 7px;
   }
   .export-lbl { font-size: 10px; font-weight: 700; color: var(--muted); margin-right: 2px; }
   .diff-badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; }
-  .chk-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 11px;
-    color: var(--muted);
-    cursor: pointer;
-    user-select: none;
-  }
+  .chk-label { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); cursor: pointer; user-select: none; }
 
-  /* Stats */
-  .stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-    gap: 8px;
-  }
-  .stat {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 11px;
-    padding: 8px 11px;
-  }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; }
+  .stat { background: var(--panel); border: 1px solid var(--border); border-radius: 11px; padding: 8px 11px; }
   .stat .label { font-size: 11px; color: var(--muted); }
   .stat .val { font-size: 18px; font-weight: 700; margin-top: 1px; font-variant-numeric: tabular-nums; }
   .stat .sub { font-size: 10px; color: var(--muted); }
-  .c-emerald { color: var(--emerald); }
-  .c-sky { color: var(--sky); }
-  .c-amber { color: var(--amber); }
-  .c-orange { color: var(--orange); }
-  .c-rose { color: var(--rose); }
-  .c-indigo { color: var(--indigo); }
-  .c-muted { color: var(--muted); }
+  .c-emerald { color: var(--emerald); } .c-sky { color: var(--sky); } .c-amber { color: var(--amber); }
+  .c-orange { color: var(--orange); } .c-rose { color: var(--rose); } .c-indigo { color: var(--indigo); } .c-muted { color: var(--muted); }
 
-  /* Tabs & Workspace */
-  .tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-    justify-content: space-between;
-  }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
   .tab-group { display: flex; flex-wrap: wrap; gap: 6px; }
-
-  .workspace {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 330px;
-    gap: 12px;
-    align-items: start;
-  }
-  @media (max-width: 1150px) {
-    .workspace { grid-template-columns: 1fr; }
-  }
-
-  .panel {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 13px;
-    min-width: 0;
-  }
+  .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 12px; align-items: start; }
+  @media (max-width: 1150px) { .workspace { grid-template-columns: 1fr; } }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 13px; min-width: 0; }
   .hidden { display: none !important; }
 
-  /* Inputs & Toolbars */
-  .toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-    margin-bottom: 9px;
-    align-items: center;
-  }
-  .search-input {
-    flex: 1;
-    min-width: 200px;
-    background: #091120;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 6px 10px;
-    outline: none;
-    font-size: 12px;
-  }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 9px; align-items: center; }
+  .search-input { flex: 1; min-width: 200px; background: #091120; border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; outline: none; font-size: 12px; }
   .search-input:focus { border-color: var(--emerald); }
-
   .chip-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
-  .fchip {
-    font-size: 11px;
-    padding: 3px 9px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: #0a1222;
-    color: var(--muted);
-    cursor: pointer;
-    font-weight: 600;
-  }
-  .fchip.active {
-    background: var(--emerald-bg);
-    border-color: var(--emerald);
-    color: #d1fae5;
-  }
+  .fchip { font-size: 11px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); background: #0a1222; color: var(--muted); cursor: pointer; font-weight: 600; }
+  .fchip.active { background: var(--emerald-bg); border-color: var(--emerald); color: #d1fae5; }
 
   .ed-in {
-    background: #070d19;
-    border: 1px solid #2b3f66;
-    border-radius: 7px;
-    padding: 5px 8px;
-    font-size: 12px;
-    outline: none;
-    width: 100%;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    background: #070d19; border: 1px solid #2b3f66; border-radius: 7px; padding: 5px 8px;
+    font-size: 12px; outline: none; width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   }
   .ed-in.prose { font-family: inherit; }
   .ed-in:focus { border-color: var(--emerald); }
-  .ed-in.bad { border-color: var(--rose); background: rgba(244, 63, 94, 0.08); }
-  .ed-in:disabled { opacity: 0.45; cursor: not-allowed; }
+  .ed-in.bad { border-color: var(--rose); background: rgba(244,63,94,.08); }
+  .ed-in:disabled { opacity: .45; cursor: not-allowed; }
 
-  /* Element Create Card */
   .create-card {
-    background: linear-gradient(180deg, rgba(16, 185, 129, 0.07), #0a1222);
-    border: 1px solid rgba(52, 211, 153, 0.42);
-    border-radius: 12px;
-    padding: 12px;
-    margin-bottom: 12px;
+    background: linear-gradient(180deg, rgba(16,185,129,.07), #0a1222);
+    border: 1px solid rgba(52,211,153,.42); border-radius: 12px; padding: 12px; margin-bottom: 12px;
   }
-  .create-title {
-    font-size: 13px;
-    font-weight: 700;
-    color: #a7f3d0;
-    margin-bottom: 8px;
-    display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
+  .create-title { font-size: 13px; font-weight: 700; color: #a7f3d0; margin-bottom: 8px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
   .create-grid {
-    display: grid;
-    grid-template-columns: minmax(130px, 1.2fr) 68px minmax(110px, 1fr) minmax(110px, 1fr) minmax(100px, 0.9fr) minmax(140px, 1.1fr) 92px;
-    gap: 7px;
-    align-items: end;
+    display: grid; gap: 7px; align-items: end;
+    grid-template-columns: minmax(130px,1.2fr) 68px minmax(110px,1fr) minmax(110px,1fr) minmax(100px,.9fr) minmax(140px,1.1fr) 92px;
   }
-  @media (max-width: 1200px) {
-    .create-grid { grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); }
-  }
-  .field label {
-    display: block;
-    font-size: 10px;
-    color: var(--muted);
-    margin-bottom: 2px;
-  }
-  .create-foot {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: 8px;
-  }
+  @media (max-width: 1200px) { .create-grid { grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); } }
+  .field label { display: block; font-size: 10px; color: var(--muted); margin-bottom: 2px; }
+  .create-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-top: 8px; }
 
-  /* Element Rows */
   .el-list, .ed-list { display: flex; flex-direction: column; gap: 7px; }
   .el-row, .ed-row {
-    background: #0a1222;
-    border: 1px solid var(--border);
-    border-left: 4px solid var(--border);
-    border-radius: 10px;
-    padding: 8px 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+    background: #0a1222; border: 1px solid var(--border); border-left: 4px solid var(--border);
+    border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px;
   }
-  .el-row.is-new, .ed-row.is-new { border-left-color: var(--emerald); background: rgba(16, 185, 129, 0.05); }
-  .el-row.is-mod, .ed-row.is-mod { border-left-color: var(--amber); background: rgba(251, 191, 36, 0.04); }
-  .el-row.has-err, .ed-row.has-err { border-color: rgba(244, 63, 94, 0.55); border-left-color: var(--rose); }
-
+  .el-row.is-new, .ed-row.is-new { border-left-color: var(--emerald); background: rgba(16,185,129,.05); }
+  .el-row.is-mod, .ed-row.is-mod { border-left-color: var(--amber); background: rgba(251,191,36,.04); }
+  .el-row.has-err, .ed-row.has-err { border-color: rgba(244,63,94,.55); border-left-color: var(--rose); }
   .el-grid {
-    display: grid;
-    grid-template-columns: minmax(115px, 1.05fr) 54px minmax(95px, 0.9fr) minmax(95px, 0.9fr) minmax(85px, 0.8fr) minmax(130px, 1.1fr) 82px auto;
-    gap: 6px;
-    align-items: center;
+    display: grid; gap: 6px; align-items: center;
+    grid-template-columns: minmax(115px,1.05fr) 54px minmax(95px,.9fr) minmax(95px,.9fr) minmax(85px,.8fr) minmax(130px,1.1fr) 82px auto;
   }
-  @media (max-width: 1180px) {
-    .el-grid { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
-  }
-  .el-id-cell {
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-    min-width: 0;
-  }
-  .el-id-name {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 12px;
-    font-weight: 700;
-    color: #f8fafc;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
+  @media (max-width: 1180px) { .el-grid { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); } }
+  .el-id-cell { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .el-id-name { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 700; color: #f8fafc; overflow: hidden; text-overflow: ellipsis; }
 
-  /* Recipe Editor Rows */
-  .ed-main {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    align-items: center;
-  }
-  .ed-idx {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 11px;
-    color: var(--muted);
-    min-width: 28px;
-  }
-  .ed-slot {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    flex: 1;
-    min-width: 135px;
-    max-width: 215px;
-  }
+  .ed-main { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .ed-idx { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: var(--muted); min-width: 28px; }
+  .ed-slot { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 135px; max-width: 215px; }
   .ed-op { font-weight: 700; color: var(--muted); padding: 0 2px; }
   .ed-actions { display: flex; gap: 4px; margin-left: auto; }
-  .ed-sub {
-    display: grid;
-    grid-template-columns: minmax(210px, 1.3fr) 115px minmax(180px, 1.5fr);
-    gap: 8px;
-    align-items: start;
-  }
+  .ed-sub { display: grid; grid-template-columns: minmax(210px,1.3fr) 115px minmax(180px,1.5fr); gap: 8px; align-items: start; }
   @media (max-width: 860px) { .ed-sub { grid-template-columns: 1fr; } }
 
   .bp-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
   .bp-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    background: var(--indigo-bg);
-    border: 1px solid rgba(165, 180, 252, 0.45);
-    color: #e0e7ff;
-    border-radius: 6px;
-    padding: 1px 6px;
-    font-size: 11px;
+    display: inline-flex; align-items: center; gap: 4px; background: var(--indigo-bg);
+    border: 1px solid rgba(165,180,252,.45); color: #e0e7ff; border-radius: 6px; padding: 1px 6px; font-size: 11px;
   }
-  .bp-chip.miss {
-    background: var(--rose-bg);
-    border-color: rgba(244, 63, 94, 0.5);
-    color: #fecdd3;
-  }
-  .bp-chip button {
-    background: none;
-    border: none;
-    padding: 0;
-    cursor: pointer;
-    color: inherit;
-    font-weight: 700;
-    line-height: 1;
-  }
+  .bp-chip.miss { background: var(--rose-bg); border-color: rgba(244,63,94,.5); color: #fecdd3; }
+  .bp-chip button { background: none; border: none; padding: 0; cursor: pointer; color: inherit; font-weight: 700; line-height: 1; }
   .bp-adder { display: flex; gap: 4px; }
+  .ed-status { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; padding-top: 2px; }
 
-  .ed-status {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-    align-items: center;
-    padding-top: 2px;
-  }
+  /* Roots & Lexicon Editor */
+  .rt-subtabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+  .rt-create-grid-m { display: grid; grid-template-columns: minmax(120px,.9fr) minmax(160px,1.4fr) minmax(180px,1.4fr) auto; gap: 7px; align-items: end; }
+  .rt-create-grid-l { display: grid; grid-template-columns: minmax(145px,1.1fr) minmax(120px,.9fr) 115px 76px 56px minmax(95px,.8fr) minmax(95px,.8fr) minmax(95px,.8fr); gap: 7px; align-items: end; }
+  .morph-grid { display: grid; grid-template-columns: minmax(95px,.7fr) minmax(150px,1.2fr) minmax(160px,1.3fr) auto; gap: 6px; align-items: center; }
+  .morph-grid.no-unlock { grid-template-columns: minmax(80px,.6fr) minmax(180px,1.6fr) auto; }
+  .lex-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .lex-meta { display: grid; grid-template-columns: minmax(200px,1.2fr) minmax(200px,1.3fr); gap: 8px; }
+  .lex-langs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .lex-lang-box { background: #08101f; border: 1px solid var(--border); border-radius: 9px; padding: 7px 8px; display: flex; flex-direction: column; gap: 5px; }
+  .lex-lang-box.empty-lang { justify-content: center; align-items: center; border-style: dashed; min-height: 76px; }
+  .lex-lang-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 700; }
+  @media (max-width: 1200px) { .rt-create-grid-m, .rt-create-grid-l { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); } }
+  @media (max-width: 1050px) { .lex-meta, .lex-langs { grid-template-columns: 1fr; } }
+  @media (max-width: 900px) { .morph-grid, .morph-grid.no-unlock { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); } }
 
   /* Temp Simulator */
-  .slot-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-    gap: 9px;
-    margin-bottom: 12px;
-  }
-  .slot-card {
-    background: #0a1222;
-    border: 1px solid var(--border);
-    border-radius: 11px;
-    padding: 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .slot-card.active-slot { border-color: rgba(251, 146, 60, 0.5); }
+  .slot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 9px; margin-bottom: 12px; }
+  .slot-card { background: #0a1222; border: 1px solid var(--border); border-radius: 11px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .slot-card.active-slot { border-color: rgba(251,146,60,.5); }
   .slot-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-weight: 700; }
-  .slot-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    padding: 4px 6px;
-    border-radius: 7px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    font-size: 11px;
-  }
-  .slot-item.winner {
-    border-color: rgba(251, 146, 60, 0.6);
-    background: rgba(249, 115, 22, 0.12);
-  }
-  .slot-item.off { opacity: 0.48; }
+  .slot-item { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 6px; border-radius: 7px; background: var(--panel); border: 1px solid var(--border); font-size: 11px; }
+  .slot-item.winner { border-color: rgba(251,146,60,.6); background: rgba(249,115,22,.12); }
+  .slot-item.off { opacity: .48; }
+  .meter-wrap { background: #08101f; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; }
+  .meter-bar { height: 14px; border-radius: 999px; background: #17233b; overflow: hidden; margin: 7px 0; }
+  .meter-fill { height: 100%; background: linear-gradient(90deg, #ef4444 0%, #f97316 32%, #fbbf24 62%, #fef08a 82%, #7dd3fc 100%); transition: width .25s ease; }
 
-  .meter-wrap {
-    background: #08101f;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px 12px;
-    margin-bottom: 12px;
-  }
-  .meter-bar {
-    height: 14px;
-    border-radius: 999px;
-    background: #17233b;
-    overflow: hidden;
-    position: relative;
-    margin: 7px 0;
-  }
-  .meter-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #ef4444 0%, #f97316 32%, #fbbf24 62%, #fef08a 82%, #7dd3fc 100%);
-    transition: width 0.25s ease;
-  }
-
-  /* Step Bands */
-  .step-band {
-    border: 1px solid var(--border);
-    border-radius: 11px;
-    background: #0a1222;
-    padding: 9px 11px;
-    margin-bottom: 9px;
-  }
-  .step-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 7px;
-  }
+  /* Steps */
+  .step-band { border: 1px solid var(--border); border-radius: 11px; background: #0a1222; padding: 9px 11px; margin-bottom: 9px; }
+  .step-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 7px; }
   .step-title { font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-  .step-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
-    gap: 7px;
-  }
-  .card {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    padding: 7px 9px;
-    cursor: pointer;
-    text-align: left;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
+  .step-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 7px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 9px; padding: 7px 9px; cursor: pointer; text-align: left; width: 100%; display: flex; flex-direction: column; gap: 3px; }
   .card:hover { border-color: var(--emerald); }
-  .card.selected { border-color: var(--emerald); box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.28); background: #102033; }
-  .card.unreach { border-color: rgba(244, 63, 94, 0.5); background: rgba(244, 63, 94, 0.06); }
-  .card.chem { border-color: rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.05); }
+  .card.selected { border-color: var(--emerald); box-shadow: 0 0 0 2px rgba(52,211,153,.28); background: #102033; }
+  .card.unreach { border-color: rgba(244,63,94,.5); background: rgba(244,63,94,.06); }
+  .card.chem { border-color: rgba(56,189,248,.45); background: rgba(56,189,248,.05); }
   .card-top { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
   .card-name { font-weight: 700; font-size: 12px; color: #f8fafc; display: flex; align-items: center; gap: 4px; }
   .card-id { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; color: var(--muted); }
   .card-formula { font-size: 11px; color: #cbd5e1; }
   .mini-badges { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 2px; }
-  .mb {
-    font-size: 9px;
-    padding: 1px 5px;
-    border-radius: 5px;
-    border: 1px solid var(--border);
-    color: var(--muted);
-    background: #0a1222;
-    font-weight: 600;
-  }
-  .mb.en { color: #a7f3d0; border-color: rgba(52, 211, 153, 0.35); }
-  .mb.ja { color: #fde68a; border-color: rgba(251, 191, 36, 0.35); }
-  .mb.zh { color: #bae6fd; border-color: rgba(56, 189, 248, 0.35); }
-  .mb.by { color: #e0e7ff; border-color: rgba(165, 180, 252, 0.35); }
-  .mb.dead { color: #fecdd3; border-color: rgba(244, 63, 94, 0.35); }
-  .mb.temp { color: #fed7aa; border-color: rgba(251, 146, 60, 0.5); background: rgba(249, 115, 22, 0.1); }
+  .mb { font-size: 9px; padding: 1px 5px; border-radius: 5px; border: 1px solid var(--border); color: var(--muted); background: #0a1222; font-weight: 600; }
+  .mb.en { color: #a7f3d0; border-color: rgba(52,211,153,.35); }
+  .mb.ja { color: #fde68a; border-color: rgba(251,191,36,.35); }
+  .mb.zh { color: #bae6fd; border-color: rgba(56,189,248,.35); }
+  .mb.by { color: #e0e7ff; border-color: rgba(165,180,252,.35); }
+  .mb.dead { color: #fecdd3; border-color: rgba(244,63,94,.35); }
+  .mb.temp { color: #fed7aa; border-color: rgba(251,146,60,.5); background: rgba(249,115,22,.1); }
 
-  /* Tables & Issues */
   table { width: 100%; border-collapse: collapse; font-size: 12px; }
-  th {
-    text-align: left;
-    font-size: 11px;
-    color: var(--muted);
-    padding: 6px 8px;
-    border-bottom: 1px solid var(--border);
-    position: sticky;
-    top: 0;
-    background: var(--panel);
-  }
-  td { padding: 6px 8px; border-bottom: 1px solid rgba(36, 50, 77, 0.55); vertical-align: top; }
+  th { text-align: left; font-size: 11px; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--panel); }
+  td { padding: 6px 8px; border-bottom: 1px solid rgba(36,50,77,.55); vertical-align: top; }
   tr.row-click { cursor: pointer; }
-  tr.row-click:hover { background: rgba(52, 211, 153, 0.06); }
-  tr.row-click.selected { background: rgba(52, 211, 153, 0.14); }
+  tr.row-click:hover { background: rgba(52,211,153,.06); }
+  tr.row-click.selected { background: rgba(52,211,153,.14); }
   .table-scroll { max-height: 580px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; }
 
-  .issue-item {
-    border: 1px solid var(--border);
-    border-left-width: 4px;
-    border-radius: 9px;
-    padding: 8px 10px;
-    margin-bottom: 7px;
-    background: #0a1222;
-    cursor: pointer;
-  }
+  .issue-item { border: 1px solid var(--border); border-left-width: 4px; border-radius: 9px; padding: 8px 10px; margin-bottom: 7px; background: #0a1222; cursor: pointer; }
   .issue-item.error { border-left-color: var(--rose); }
   .issue-item.warn { border-left-color: var(--amber); }
   .issue-item.info { border-left-color: var(--sky); }
@@ -678,87 +264,22 @@
   .issue-msg { font-size: 12px; color: #f1f5f9; }
   .issue-det { font-size: 11px; color: var(--muted); }
 
-  /* Inspector */
-  .inspector {
-    position: sticky;
-    top: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
-    max-height: calc(100vh - 24px);
-    overflow-y: auto;
-  }
-  .insp-sec { border-top: 1px solid rgba(36, 50, 77, 0.7); padding-top: 8px; }
+  .inspector { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 9px; max-height: calc(100vh - 24px); overflow-y: auto; }
+  .insp-sec { border-top: 1px solid rgba(36,50,77,.7); padding-top: 8px; }
   .insp-h { font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 5px; display: flex; justify-content: space-between; }
-  .rec-line {
-    background: #091120;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 6px 8px;
-    margin-bottom: 5px;
-    font-size: 12px;
-  }
+  .rec-line { background: #091120; border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; margin-bottom: 5px; font-size: 12px; }
   .rec-note { font-size: 11px; color: var(--muted); margin-top: 2px; }
-  .item-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    background: #13203a;
-    border: 1px solid #2b3f66;
-    border-radius: 6px;
-    padding: 1px 6px;
-    font-size: 11px;
-    cursor: pointer;
-    color: #f1f5f9;
-    margin: 1px 0;
-  }
+  .item-link { display: inline-flex; align-items: center; gap: 3px; background: #13203a; border: 1px solid #2b3f66; border-radius: 6px; padding: 1px 6px; font-size: 11px; cursor: pointer; color: #f1f5f9; margin: 1px 0; }
   .item-link:hover { border-color: var(--emerald); color: #a7f3d0; }
   .item-link.missing { border-color: var(--rose); color: #fecdd3; background: var(--rose-bg); }
 
-  /* Modal */
-  .modal-bg {
-    position: fixed;
-    inset: 0;
-    background: rgba(2, 6, 23, 0.78);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 18px;
-    z-index: 50;
-  }
+  .modal-bg { position: fixed; inset: 0; background: rgba(2,6,23,.78); display: none; align-items: center; justify-content: center; padding: 18px; z-index: 50; }
   .modal-bg.show { display: flex; }
-  .modal {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    width: min(940px, 100%);
-    max-height: 86vh;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 14px;
-  }
-  .modal textarea {
-    flex: 1;
-    min-height: 360px;
-    background: #060b16;
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    padding: 10px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 12px;
-    line-height: 1.45;
-    resize: vertical;
-  }
+  .modal { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; width: min(940px, 100%); max-height: 86vh; display: flex; flex-direction: column; gap: 10px; padding: 14px; }
+  .modal textarea { flex: 1; min-height: 360px; background: #060b16; border: 1px solid var(--border); border-radius: 9px; padding: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.45; resize: vertical; }
 
   .empty { color: var(--muted); text-align: center; padding: 24px 12px; font-size: 12px; }
-  code {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    background: #091120;
-    padding: 1px 5px;
-    border-radius: 5px;
-    font-size: 11px;
-  }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #091120; padding: 1px 5px; border-radius: 5px; font-size: 11px; }
   .sep-line { font-size: 11px; color: var(--muted); margin: 2px 0 6px; }
 </style>
 </head>
@@ -766,7 +287,7 @@
 <div class="wrap">
   <header>
     <div class="brand">
-      <h1>Nexus Alchemy — 要素・レシピ・温度エディタ</h1>
+      <h1>Nexus Alchemy — 要素・レシピ・温度・語源エディタ</h1>
       <span>dev.html (1ファイル完結)</span>
     </div>
     <div class="controls">
@@ -775,8 +296,7 @@
         <input id="initial-input" type="text" value="fire, water, earth, air" />
       </label>
       <label class="chk-label" title="温度表示を °F に切り替えます（内部計算・JSONは常に °C）">
-        <input id="chk-unit-f" type="checkbox" />
-        °F表示
+        <input id="chk-unit-f" type="checkbox" /> °F表示
       </label>
       <button id="btn-fetch" class="btn" type="button">再読み込み</button>
       <label class="btn" style="margin:0;">
@@ -804,19 +324,13 @@
   </div>
 
   <div id="error-banner" class="error-banner"></div>
-
-  <!-- Live Temperature Strip -->
   <div id="temp-strip" class="temp-strip"></div>
 
-  <!-- Export Bar -->
   <div class="export-bar">
-    <div class="diff-badges" id="diff-badges">
-      <span class="pill">読込待機中</span>
-    </div>
+    <div class="diff-badges" id="diff-badges"><span class="pill">読込待機中</span></div>
     <div class="controls">
-      <label class="chk-label" title="各要素・各レシピを1行に整形して出力します">
-        <input id="chk-compact" type="checkbox" checked />
-        1行1件整形
+      <label class="chk-label" title="各要素・各レシピ・各語彙を1行に整形して出力します">
+        <input id="chk-compact" type="checkbox" checked /> 1行1件整形
       </label>
       <div class="export-group">
         <span class="export-lbl">elements.json</span>
@@ -831,6 +345,12 @@
         <button id="btn-copy-rec" class="btn sm primary" type="button">全体コピー</button>
         <button id="btn-dl-rec" class="btn sm" type="button">DL</button>
       </div>
+      <div class="export-group">
+        <span class="export-lbl">roots.json</span>
+        <button id="btn-preview-rt" class="btn sm" type="button">プレビュー</button>
+        <button id="btn-copy-rt" class="btn sm indigo" type="button">コピー</button>
+        <button id="btn-dl-rt" class="btn sm" type="button">DL</button>
+      </div>
     </div>
   </div>
 
@@ -841,6 +361,7 @@
       <button class="btn active" data-tab="elements" type="button">要素管理 <span id="tab-el-badge" class="pill" style="margin-left:2px;">0</span></button>
       <button class="btn" data-tab="editor" type="button">レシピ編集 <span id="tab-ed-badge" class="pill" style="margin-left:2px;">0</span></button>
       <button class="btn" data-tab="temp" type="button">温度バランス <span id="tab-temp-badge" class="pill orange" style="margin-left:2px;">0°C</span></button>
+      <button class="btn" data-tab="roots" type="button">語源・辞書 <span id="tab-roots-badge" class="pill indigo" style="margin-left:2px;">0</span></button>
       <button class="btn" data-tab="steps" type="button">到達ステップ</button>
       <button class="btn" data-tab="reverse" type="button">逆引き・要素一覧</button>
       <button class="btn" data-tab="issues" type="button">整合性チェック <span id="tab-issue-badge" class="pill" style="margin-left:2px;">0</span></button>
@@ -854,7 +375,6 @@
 
   <div class="workspace">
     <main>
-      <!-- TAB: Elements Manager -->
       <section id="view-elements" class="panel">
         <div class="create-card">
           <div class="create-title">
@@ -862,26 +382,11 @@
             <span style="font-size:11px; color:var(--muted); font-weight:400;">IDは英小文字・数字・アンダースコア（例: <code>charcoal</code>）</span>
           </div>
           <div class="create-grid">
-            <div class="field">
-              <label>要素ID *（必須）</label>
-              <input id="new-el-id" class="ed-in" type="text" placeholder="例: charcoal" autocomplete="off" />
-            </div>
-            <div class="field">
-              <label>絵文字</label>
-              <input id="new-el-emoji" class="ed-in prose" type="text" placeholder="🪵" />
-            </div>
-            <div class="field">
-              <label>日本語名 ja *（必須）</label>
-              <input id="new-el-ja" class="ed-in prose" type="text" placeholder="例: 木炭" />
-            </div>
-            <div class="field">
-              <label>英語名 en</label>
-              <input id="new-el-en" class="ed-in prose" type="text" placeholder="Charcoal" />
-            </div>
-            <div class="field">
-              <label>中国語名 zh</label>
-              <input id="new-el-zh" class="ed-in prose" type="text" placeholder="木炭" />
-            </div>
+            <div class="field"><label>要素ID *（必須）</label><input id="new-el-id" class="ed-in" type="text" placeholder="例: charcoal" autocomplete="off" /></div>
+            <div class="field"><label>絵文字</label><input id="new-el-emoji" class="ed-in prose" type="text" placeholder="🪵" /></div>
+            <div class="field"><label>日本語名 ja *（必須）</label><input id="new-el-ja" class="ed-in prose" type="text" placeholder="例: 木炭" /></div>
+            <div class="field"><label>英語名 en</label><input id="new-el-en" class="ed-in prose" type="text" placeholder="Charcoal" /></div>
+            <div class="field"><label>中国語名 zh</label><input id="new-el-zh" class="ed-in prose" type="text" placeholder="木炭" /></div>
             <div class="field">
               <label>温度枠 (tempSlot)</label>
               <select id="new-el-slot" class="ed-in prose">
@@ -893,25 +398,18 @@
                 <option value="mastery">mastery — 知見・熟練（全加算）</option>
               </select>
             </div>
-            <div class="field">
-              <label>加算温度 °C</label>
-              <input id="new-el-bonus" class="ed-in" type="number" step="1" min="0" placeholder="例: 200" disabled />
-            </div>
+            <div class="field"><label>加算温度 °C</label><input id="new-el-bonus" class="ed-in" type="number" step="1" min="0" placeholder="例: 200" disabled /></div>
           </div>
           <div class="create-foot">
             <span id="new-el-hint" style="font-size:11px; color:var(--muted);">要素IDと日本語名を入力すると登録できます。</span>
             <button id="btn-create-el" class="btn primary" type="button" disabled>要素を登録する</button>
           </div>
         </div>
-
-        <div class="toolbar">
-          <input id="el-search" class="search-input" type="text" placeholder="ID・日英中・tempSlot で絞り込み..." />
-        </div>
+        <div class="toolbar"><input id="el-search" class="search-input" type="text" placeholder="ID・日英中・tempSlot で絞り込み..." /></div>
         <div id="el-chips" class="chip-row"></div>
         <div id="el-list" class="el-list"></div>
       </section>
 
-      <!-- TAB: Recipe Editor -->
       <section id="view-editor" class="panel hidden">
         <div class="sep-line">組み合わせ欄（<code>a / b / out / 副産物</code>）は <strong><code>elements.json</code> に登録済みの要素だけ</strong> を選べます。新要素を使いたいときは先に「要素管理」で登録してください。</div>
         <div class="toolbar">
@@ -922,25 +420,27 @@
         <div id="ed-list" class="ed-list"></div>
       </section>
 
-      <!-- TAB: Temperature Simulator -->
       <section id="view-temp" class="panel hidden"></section>
 
-      <!-- TAB: Reach Steps -->
+      <section id="view-roots" class="panel hidden">
+        <div id="rt-subtabs" class="rt-subtabs"></div>
+        <div id="rt-create-box" class="create-card" style="border-color:rgba(165,180,252,.45); background:linear-gradient(180deg, rgba(99,102,241,.08), #0a1222);"></div>
+        <div class="toolbar"><input id="rt-search" class="search-input" type="text" placeholder="ID・単語・意味・パーツ・メモ で絞り込み..." /></div>
+        <div id="rt-chips" class="chip-row"></div>
+        <div id="rt-list" class="el-list"></div>
+      </section>
+
       <section id="view-steps" class="panel hidden"></section>
 
-      <!-- TAB: Reverse Lookup -->
       <section id="view-reverse" class="panel hidden">
         <div class="toolbar">
           <input id="rev-search" class="search-input" type="text" placeholder="ID・日英中・レシピメモ・語源/漢字パーツ・温度 で検索..." />
-          <select id="rev-temp" class="btn" style="padding:6px 8px;">
-            <option value="">必要温度: すべて</option>
-          </select>
+          <select id="rev-temp" class="btn" style="padding:6px 8px;"><option value="">必要温度: すべて</option></select>
         </div>
         <div id="rev-chips" class="chip-row"></div>
         <div id="rev-body"></div>
       </section>
 
-      <!-- TAB: Issues -->
       <section id="view-issues" class="panel hidden">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
           <div class="chip-row" id="issue-sev-chips" style="margin:0;"></div>
@@ -957,7 +457,6 @@
   </div>
 </div>
 
-<!-- JSON Preview Modal -->
 <div id="json-modal" class="modal-bg">
   <div class="modal">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
@@ -988,8 +487,12 @@
     air:     { label: "空気・酸素", mode: "max", icon: "💨", desc: "ふいご・純酸素" },
     mastery: { label: "火の知見", mode: "sum", icon: "✨", desc: "マッチ・ランプ等（全加算・上限あり）" }
   };
-
-  // Historical smelting / reaction targets for balancing comparison
+  const MORPH_META = {
+    en: { key: "etymRoots", label: "英語語根 (etymRoots)", lang: "en", hasUnlock: true, phId: "例: hydro-", phMean: "例: 水" },
+    ja: { key: "jaMorphemes", label: "日本語 (jaMorphemes)", lang: "ja", hasUnlock: false, phId: "例: 水", phMean: "例: みず" },
+    zh: { key: "zhMorphemes", label: "中国語 (zhMorphemes)", lang: "zh", hasUnlock: false, phId: "例: 水", phMean: "例: 水" }
+  };
+  const LEX_TYPES = ["concept", "blueprint", "discipline"];
   const METAL_TARGETS = [
     { name: "水銀 (Hg)", temp: 550, note: "辰砂を焙焼＋冷却凝縮" },
     { name: "鉛 (Pb)", temp: 900, note: "融点327°C／還元に空気・炭素" },
@@ -1005,58 +508,54 @@
     { name: "タングステン (W)", temp: 3422, note: "水素還元＋焼結（最高融点帯）" }
   ];
 
-  let uidSeq = 1;
-  let draftTimer = null;
-  let toastTimer = null;
+  let uidSeq = 1, draftTimer = null, toastTimer = null;
 
   const state = {
     raw: { elements: null, recipes: null, roots: null },
     elementsWrapKey: null,
     originElements: null,
     originRecipes: null,
+    originRoots: null,
     recipesIsArrayRoot: false,
     pendingDraft: null,
     undoStack: [],
     redoStack: [],
     tab: "elements",
+    rootsSub: "lexicon",
     selected: null,
-    elSearch: "",
-    elFilter: "all",
-    edSearch: "",
-    edFilter: "all",
-    revSearch: "",
-    revFilter: "all",
-    revTemp: "",
-    issueSev: "all",
-    issueCat: "all",
+    elSearch: "", elFilter: "all",
+    edSearch: "", edFilter: "all",
+    rtSearch: "", rtFilter: "all",
+    revSearch: "", revFilter: "all", revTemp: "",
+    issueSev: "all", issueCat: "all",
     masteryCap: 50,
-    simToggles: null,   // Set<id> or null (= auto follow reachable)
+    simToggles: null,
     analysis: null
   };
 
   // --- Utilities ---
   const $ = (id) => document.getElementById(id);
   const clone = (v) => JSON.parse(JSON.stringify(v));
-  const esc = (v) => String(v ?? "")
-    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   const pairKey = (a, b) => [String(a), String(b)].sort().join("||");
   const morphKey = (parts) => [...parts].map(String).sort().join("|");
   const normSub = (s) => String(s || "").replace(/[₀₁₂₃₄₅₆₇₈₉]/g, (c) => "₀₁₂₃₄₅₆₇₈₉".indexOf(c));
   const getItems = () => (state.raw.elements && typeof state.raw.elements === "object") ? state.raw.elements : {};
   const getIntuitive = () => Array.isArray(state.raw.recipes?.intuitive) ? state.raw.recipes.intuitive : [];
   const getInitialIds = () => $("initial-input").value.split(",").map((s) => s.trim()).filter(Boolean);
-
   const isUnitF = () => $("chk-unit-f").checked;
-  const fmtTemp = (c) => {
-    const n = Number(c) || 0;
-    return isUnitF() ? `${Math.round(n * 9 / 5 + 32).toLocaleString()}°F` : `${Math.round(n).toLocaleString()}°C`;
-  };
-  const fmtDelta = (c) => {
-    const n = Number(c) || 0;
-    const sign = n >= 0 ? "+" : "";
-    return isUnitF() ? `${sign}${Math.round(n * 9 / 5).toLocaleString()}°F` : `${sign}${Math.round(n).toLocaleString()}°C`;
-  };
+  const fmtTemp = (c) => { const n = Number(c) || 0; return isUnitF() ? `${Math.round(n * 9 / 5 + 32).toLocaleString()}°F` : `${Math.round(n).toLocaleString()}°C`; };
+  const fmtDelta = (c) => { const n = Number(c) || 0; const s = n >= 0 ? "+" : ""; return isUnitF() ? `${s}${Math.round(n * 9 / 5).toLocaleString()}°F` : `${s}${Math.round(n).toLocaleString()}°C`; };
+
+  function ensureRootsObj() {
+    if (!state.raw.roots || typeof state.raw.roots !== "object") {
+      state.raw.roots = { etymRoots: [], jaMorphemes: [], zhMorphemes: [], lexicon: {} };
+    }
+    ["etymRoots", "jaMorphemes", "zhMorphemes"].forEach((k) => { if (!Array.isArray(state.raw.roots[k])) state.raw.roots[k] = []; });
+    if (!state.raw.roots.lexicon || typeof state.raw.roots.lexicon !== "object" || Array.isArray(state.raw.roots.lexicon)) state.raw.roots.lexicon = {};
+    if (!state.originRoots) state.originRoots = { etymRoots: [], jaMorphemes: [], zhMorphemes: [], lexicon: {} };
+    return state.raw.roots;
+  }
 
   function stripElement(el) {
     const out = {};
@@ -1067,10 +566,7 @@
       const b = Number(el.tempBonus);
       if (Number.isFinite(b) && b !== 0) out.tempBonus = b;
     }
-    Object.keys(el).forEach((k) => {
-      if (["emoji", "ja", "en", "zh", "tempSlot", "tempBonus"].includes(k)) return;
-      out[k] = el[k];
-    });
+    Object.keys(el).forEach((k) => { if (!["emoji", "ja", "en", "zh", "tempSlot", "tempBonus"].includes(k)) out[k] = el[k]; });
     return out;
   }
 
@@ -1083,13 +579,45 @@
       const bps = r.byproducts.map((x) => String(x).trim()).filter(Boolean);
       if (bps.length) out.byproducts = bps;
     }
-    if (r.minTemp !== undefined && r.minTemp !== null && r.minTemp !== "" && Number.isFinite(Number(r.minTemp))) {
-      out.minTemp = Number(r.minTemp);
-    }
+    if (r.minTemp !== undefined && r.minTemp !== null && r.minTemp !== "" && Number.isFinite(Number(r.minTemp))) out.minTemp = Number(r.minTemp);
     if (r.note !== undefined && r.note !== null && String(r.note).trim() !== "") out.note = String(r.note);
-    Object.keys(r).forEach((k) => {
-      if (["_uid", "a", "b", "out", "byproducts", "minTemp", "note"].includes(k)) return;
-      out[k] = r[k];
+    Object.keys(r).forEach((k) => { if (!["_uid", "a", "b", "out", "byproducts", "minTemp", "note"].includes(k)) out[k] = r[k]; });
+    return out;
+  }
+
+  function stripMorph(m, lang) {
+    const out = {};
+    if (!m || typeof m !== "object") return out;
+    out.id = String(m.id ?? "");
+    out.lang = m.lang || lang;
+    out.meaning = String(m.meaning ?? "");
+    if (m.unlockLabel !== undefined && String(m.unlockLabel).trim() !== "") out.unlockLabel = String(m.unlockLabel);
+    Object.keys(m).forEach((k) => { if (!["id", "lang", "meaning", "unlockLabel"].includes(k)) out[k] = m[k]; });
+    return out;
+  }
+
+  function stripLexEntry(e) {
+    const out = {};
+    if (!e || typeof e !== "object") return out;
+    if (e.type !== undefined) out.type = String(e.type);
+    if (e.disciplineId !== undefined && String(e.disciplineId).trim() !== "") out.disciplineId = String(e.disciplineId).trim();
+    if (e.targetItem !== undefined && String(e.targetItem).trim() !== "") out.targetItem = String(e.targetItem).trim();
+    if (e.emoji !== undefined && String(e.emoji).trim() !== "") out.emoji = String(e.emoji).trim();
+    if (e.kpBonus !== undefined && e.kpBonus !== "" && Number.isFinite(Number(e.kpBonus))) out.kpBonus = Number(e.kpBonus);
+    if (Array.isArray(e.relatedRoots) && e.relatedRoots.length) out.relatedRoots = e.relatedRoots.map(String).filter(Boolean);
+    if (e.desc !== undefined && String(e.desc).trim() !== "") out.desc = String(e.desc);
+    if (e.history !== undefined && String(e.history).trim() !== "") out.history = String(e.history);
+    ["en", "ja", "zh"].forEach((lang) => {
+      const obj = e[lang];
+      if (obj && typeof obj === "object") {
+        const lo = { word: String(obj.word || ""), parts: Array.isArray(obj.parts) ? obj.parts.map(String).filter(Boolean) : [] };
+        if (obj.note !== undefined && String(obj.note).trim() !== "") lo.note = String(obj.note);
+        Object.keys(obj).forEach((k) => { if (!["word", "parts", "note"].includes(k)) lo[k] = obj[k]; });
+        out[lang] = lo;
+      }
+    });
+    Object.keys(e).forEach((k) => {
+      if (!["type", "disciplineId", "targetItem", "emoji", "kpBonus", "relatedRoots", "desc", "history", "en", "ja", "zh"].includes(k)) out[k] = e[k];
     });
     return out;
   }
@@ -1100,51 +628,26 @@
     return c;
   });
 
-  function showError(msg) {
-    const el = $("error-banner");
-    el.classList.toggle("show", !!msg);
-    el.textContent = msg || "";
-  }
-
-  function setPill(name, ok, label) {
-    const el = $(`pill-${name}`);
-    el.className = `pill ${ok ? "ok" : "err"}`;
-    el.textContent = label;
-  }
-
+  function showError(msg) { const el = $("error-banner"); el.classList.toggle("show", !!msg); el.textContent = msg || ""; }
+  function setPill(name, ok, label) { const el = $(`pill-${name}`); el.className = `pill ${ok ? "ok" : "err"}`; el.textContent = label; }
   function showToast(msg, actionLabel = "", onAction = null) {
     clearTimeout(toastTimer);
     $("toast-msg").textContent = msg;
     const btn = $("toast-action");
     if (actionLabel && onAction) {
-      btn.textContent = actionLabel;
-      btn.classList.remove("hidden");
+      btn.textContent = actionLabel; btn.classList.remove("hidden");
       btn.onclick = () => { $("toast").classList.remove("show"); onAction(); };
-    } else {
-      btn.classList.add("hidden");
-      btn.onclick = null;
-    }
+    } else { btn.classList.add("hidden"); btn.onclick = null; }
     $("toast").classList.add("show");
     toastTimer = setTimeout(() => $("toast").classList.remove("show"), 3600);
   }
-
-  function flashBtn(btn, msg) {
-    const orig = btn.textContent;
-    btn.textContent = msg;
-    setTimeout(() => { btn.textContent = orig; }, 1300);
-  }
+  function flashBtn(btn, msg) { const orig = btn.textContent; btn.textContent = msg; setTimeout(() => { btn.textContent = orig; }, 1300); }
 
   function itemDisplay(id, items, lexicon) {
     if (!id) return { id: "", emoji: "·", ja: "（未選択）", en: "", zh: "", exists: false };
     const it = items[id], lex = lexicon[id];
-    if (it) return {
-      id, emoji: it.emoji || "🔹", ja: it.ja || lex?.ja?.word || id,
-      en: it.en || lex?.en?.word || "", zh: it.zh || lex?.zh?.word || "", exists: true
-    };
-    if (lex) return {
-      id, emoji: lex.emoji || "📘", ja: lex.ja?.word || id,
-      en: lex.en?.word || "", zh: lex.zh?.word || "", exists: false, lexOnly: true
-    };
+    if (it) return { id, emoji: it.emoji || "🔹", ja: it.ja || lex?.ja?.word || id, en: it.en || lex?.en?.word || "", zh: it.zh || lex?.zh?.word || "", exists: true };
+    if (lex) return { id, emoji: lex.emoji || "📘", ja: lex.ja?.word || id, en: lex.en?.word || "", zh: lex.zh?.word || "", exists: false, lexOnly: true };
     return { id, emoji: "❓", ja: id, en: "", zh: "", exists: false };
   }
 
@@ -1154,68 +657,43 @@
     Object.keys(tokenLabels || {}).forEach((k) => { if (k.toLowerCase() === stripped) out.add(k); });
     if (eq.eq) {
       const sp = String(eq.eq).split(/→|->/);
-      if (sp.length >= 2) {
-        normSub(sp[sp.length - 1]).split("+").forEach((p) => {
-          const clean = p.trim().replace(/^\d+/, "").trim();
-          if (clean) out.add(clean);
-        });
-      }
+      if (sp.length >= 2) normSub(sp[sp.length - 1]).split("+").forEach((p) => { const clean = p.trim().replace(/^\d+/, "").trim(); if (clean) out.add(clean); });
     }
     return [...out];
   }
 
   // --- Temperature Engine ---
   function calcTempStatus(unlockedIds, items, cap = state.masteryCap) {
-    const best = {};
-    const masteryItems = [];
+    const best = {}, masteryItems = [];
     const ids = unlockedIds instanceof Set ? unlockedIds : new Set(unlockedIds || []);
     ids.forEach((id) => {
       const el = items[id];
       if (!el?.tempSlot || !SLOT_KEYS.includes(el.tempSlot)) return;
       const val = Number(el.tempBonus) || 0;
       if (!val) return;
-      if (el.tempSlot === "mastery") {
-        masteryItems.push({ id, val });
-      } else if (!best[el.tempSlot] || val > best[el.tempSlot].val) {
-        best[el.tempSlot] = { id, val };
-      }
+      if (el.tempSlot === "mastery") masteryItems.push({ id, val });
+      else if (!best[el.tempSlot] || val > best[el.tempSlot].val) best[el.tempSlot] = { id, val };
     });
     const rawMastery = masteryItems.reduce((s, x) => s + x.val, 0);
     const cappedMastery = Math.min(rawMastery, Math.max(0, Number(cap) || 0));
     const slotSum = ["base", "furnace", "fuel", "air"].reduce((s, k) => s + (best[k]?.val || 0), 0);
-    return {
-      maxTemp: slotSum + cappedMastery,
-      slotSum,
-      best,
-      masteryItems,
-      rawMastery,
-      cappedMastery
-    };
+    return { maxTemp: slotSum + cappedMastery, slotSum, best, masteryItems, rawMastery, cappedMastery };
   }
+  const getActiveSimIds = (a) => state.simToggles || new Set([...a.stepOf.keys()].filter((id) => a.items[id]?.tempSlot));
 
-  function getActiveSimIds(a) {
-    if (state.simToggles) return state.simToggles;
-    return new Set([...a.stepOf.keys()].filter((id) => a.items[id]?.tempSlot));
-  }
-
-  // --- Export & Download ---
+  // --- Format / Export / Download ---
   function formatElementsJson() {
-    const items = getItems();
-    const compact = $("chk-compact").checked;
-    const cleaned = {};
+    const items = getItems(), compact = $("chk-compact").checked, cleaned = {};
     Object.keys(items).forEach((id) => { cleaned[id] = stripElement(items[id]); });
     const wrap = state.elementsWrapKey ? { [state.elementsWrapKey]: cleaned } : cleaned;
     if (!compact) return JSON.stringify(wrap, null, 2);
     const entries = Object.keys(cleaned).map((k) => `${state.elementsWrapKey ? "    " : "  "}${JSON.stringify(k)}: ${JSON.stringify(cleaned[k])}`);
-    if (state.elementsWrapKey) {
-      return `{\n  ${JSON.stringify(state.elementsWrapKey)}: {\n${entries.join(",\n")}\n  }\n}`;
-    }
+    if (state.elementsWrapKey) return `{\n  ${JSON.stringify(state.elementsWrapKey)}: {\n${entries.join(",\n")}\n  }\n}`;
     return entries.length ? `{\n${entries.join(",\n")}\n}` : "{}";
   }
 
   function formatRecipesJson(onlyIntuitive = false) {
-    const compact = $("chk-compact").checked;
-    const intArr = getIntuitive().map(stripRecipe);
+    const compact = $("chk-compact").checked, intArr = getIntuitive().map(stripRecipe);
     if (onlyIntuitive || state.recipesIsArrayRoot) {
       if (!compact) return JSON.stringify(intArr, null, 2);
       return intArr.length ? `[\n${intArr.map((r) => "  " + JSON.stringify(r)).join(",\n")}\n]` : "[]";
@@ -1223,48 +701,55 @@
     const base = state.raw.recipes ? clone(state.raw.recipes) : {};
     base.intuitive = intArr;
     if (!compact) return JSON.stringify(base, null, 2);
-    const keys = Object.keys(base);
-    const lines = ["{"];
+    const keys = Object.keys(base), lines = ["{"];
     keys.forEach((k, i) => {
       const comma = i < keys.length - 1 ? "," : "";
       if (k === "intuitive" && Array.isArray(base[k])) {
         if (!base[k].length) lines.push(`  "intuitive": []${comma}`);
-        else {
-          lines.push(`  "intuitive": [`);
-          base[k].forEach((r, j) => lines.push(`    ${JSON.stringify(r)}${j < base[k].length - 1 ? "," : ""}`));
-          lines.push(`  ]${comma}`);
-        }
-      } else {
-        const val = JSON.stringify(base[k], null, 2).replace(/\n/g, "\n  ");
-        lines.push(`  ${JSON.stringify(k)}: ${val}${comma}`);
-      }
+        else { lines.push(`  "intuitive": [`); base[k].forEach((r, j) => lines.push(`    ${JSON.stringify(r)}${j < base[k].length - 1 ? "," : ""}`)); lines.push(`  ]${comma}`); }
+      } else lines.push(`  ${JSON.stringify(k)}: ${JSON.stringify(base[k], null, 2).replace(/\n/g, "\n  ")}${comma}`);
+    });
+    lines.push("}");
+    return lines.join("\n");
+  }
+
+  function formatRootsJson() {
+    const r = state.raw.roots ? clone(state.raw.roots) : { etymRoots: [], jaMorphemes: [], zhMorphemes: [], lexicon: {} };
+    const compact = $("chk-compact").checked;
+    ["en", "ja", "zh"].forEach((lang) => { const k = MORPH_META[lang].key; if (Array.isArray(r[k])) r[k] = r[k].map((m) => stripMorph(m, lang)); });
+    if (r.lexicon && typeof r.lexicon === "object" && !Array.isArray(r.lexicon)) {
+      const lex = {}; Object.keys(r.lexicon).forEach((id) => { lex[id] = stripLexEntry(r.lexicon[id]); }); r.lexicon = lex;
+    }
+    if (!compact) return JSON.stringify(r, null, 2);
+    const keys = Object.keys(r), lines = ["{"];
+    keys.forEach((k, i) => {
+      const comma = i < keys.length - 1 ? "," : "";
+      if (["etymRoots", "jaMorphemes", "zhMorphemes"].includes(k) && Array.isArray(r[k])) {
+        if (!r[k].length) lines.push(`  ${JSON.stringify(k)}: []${comma}`);
+        else { lines.push(`  ${JSON.stringify(k)}: [`); r[k].forEach((m, j) => lines.push(`    ${JSON.stringify(m)}${j < r[k].length - 1 ? "," : ""}`)); lines.push(`  ]${comma}`); }
+      } else if (k === "lexicon" && r[k] && typeof r[k] === "object" && !Array.isArray(r[k])) {
+        const lk = Object.keys(r[k]);
+        if (!lk.length) lines.push(`  "lexicon": {}${comma}`);
+        else { lines.push(`  "lexicon": {`); lk.forEach((id, j) => lines.push(`    ${JSON.stringify(id)}: ${JSON.stringify(r[k][id])}${j < lk.length - 1 ? "," : ""}`)); lines.push(`  }${comma}`); }
+      } else lines.push(`  ${JSON.stringify(k)}: ${JSON.stringify(r[k], null, 2).replace(/\n/g, "\n  ")}${comma}`);
     });
     lines.push("}");
     return lines.join("\n");
   }
 
   async function copyText(text, btn, okLabel = "コピー完了 ✓") {
-    try {
-      await navigator.clipboard.writeText(text);
-      if (btn) flashBtn(btn, okLabel);
-    } catch {
-      openModal("コピー用テキスト（手動で全選択・コピー）", text);
-    }
+    try { await navigator.clipboard.writeText(text); if (btn) flashBtn(btn, okLabel); }
+    catch { openModal("コピー用テキスト（手動で全選択・コピー）", text); }
   }
-
   function downloadFile(filename, text) {
-    const blob = new Blob([text + "\n"], { type: "application/json" });
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = filename;
-    a.click();
+    a.href = URL.createObjectURL(new Blob([text + "\n"], { type: "application/json" }));
+    a.download = filename; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
-
   function openModal(title, text) {
     $("modal-title").textContent = title;
-    const ta = $("modal-textarea");
-    ta.value = text;
+    const ta = $("modal-textarea"); ta.value = text;
     $("json-modal").classList.add("show");
     setTimeout(() => { ta.focus(); ta.select(); }, 30);
   }
@@ -1280,28 +765,23 @@
     Object.keys(org).forEach((id) => { if (!(id in cur)) deleted++; });
     return { added, modified, deleted, total: added + modified + deleted };
   }
-
   function getElDiffKind(id) {
     const org = state.originElements;
     if (!org || !(id in org)) return "new";
     return JSON.stringify(stripElement(getItems()[id])) !== JSON.stringify(stripElement(org[id])) ? "mod" : "same";
   }
-
   function calcRecDiff() {
     const cur = getIntuitive(), orgArr = Array.isArray(state.originRecipes?.intuitive) ? state.originRecipes.intuitive : [];
     const orgMap = new Map(orgArr.map((r) => [r._uid, JSON.stringify(stripRecipe(r))]));
-    let added = 0, modified = 0;
-    const seen = new Set();
+    let added = 0, modified = 0, deleted = 0; const seen = new Set();
     cur.forEach((r) => {
       seen.add(r._uid);
       if (!orgMap.has(r._uid)) added++;
       else if (JSON.stringify(stripRecipe(r)) !== orgMap.get(r._uid)) modified++;
     });
-    let deleted = 0;
     orgMap.forEach((_, uid) => { if (!seen.has(uid)) deleted++; });
     return { added, modified, deleted, total: added + modified + deleted };
   }
-
   function getRecDiffKind(r) {
     const orgArr = state.originRecipes?.intuitive;
     if (!Array.isArray(orgArr)) return "same";
@@ -1309,13 +789,45 @@
     if (!found) return "new";
     return JSON.stringify(stripRecipe(r)) !== JSON.stringify(stripRecipe(found)) ? "mod" : "same";
   }
+  function calcRootsDiff() {
+    const cur = state.raw.roots || {}, org = state.originRoots || {};
+    let added = 0, modified = 0, deleted = 0;
+    ["en", "ja", "zh"].forEach((lang) => {
+      const k = MORPH_META[lang].key;
+      const cArr = Array.isArray(cur[k]) ? cur[k] : [];
+      const oMap = new Map((Array.isArray(org[k]) ? org[k] : []).map((m) => [m.id, JSON.stringify(stripMorph(m, lang))]));
+      const seen = new Set();
+      cArr.forEach((m) => {
+        seen.add(m.id);
+        if (!oMap.has(m.id)) added++;
+        else if (JSON.stringify(stripMorph(m, lang)) !== oMap.get(m.id)) modified++;
+      });
+      oMap.forEach((_, id) => { if (!seen.has(id)) deleted++; });
+    });
+    const cLex = (cur.lexicon && typeof cur.lexicon === "object") ? cur.lexicon : {};
+    const oLex = (org.lexicon && typeof org.lexicon === "object") ? org.lexicon : {};
+    Object.keys(cLex).forEach((id) => {
+      if (!(id in oLex)) added++;
+      else if (JSON.stringify(stripLexEntry(cLex[id])) !== JSON.stringify(stripLexEntry(oLex[id]))) modified++;
+    });
+    Object.keys(oLex).forEach((id) => { if (!(id in cLex)) deleted++; });
+    return { added, modified, deleted, total: added + modified + deleted };
+  }
+  function getMorphDiffKind(lang, id) {
+    const k = MORPH_META[lang].key;
+    const org = (Array.isArray(state.originRoots?.[k]) ? state.originRoots[k] : []).find((m) => m.id === id);
+    const cur = (state.raw.roots?.[k] || []).find((m) => m.id === id);
+    if (!org) return "new";
+    return JSON.stringify(stripMorph(cur, lang)) !== JSON.stringify(stripMorph(org, lang)) ? "mod" : "same";
+  }
+  function getLexDiffKind(id) {
+    const oLex = state.originRoots?.lexicon || {};
+    if (!(id in oLex)) return "new";
+    return JSON.stringify(stripLexEntry(state.raw.roots?.lexicon?.[id])) !== JSON.stringify(stripLexEntry(oLex[id])) ? "mod" : "same";
+  }
 
-  const captureSnap = () => JSON.stringify({
-    elements: state.raw.elements,
-    intuitive: getIntuitive(),
-    masteryCap: state.masteryCap
-  });
-
+  const captureSnap = () => JSON.stringify({ elements: state.raw.elements, intuitive: getIntuitive(), roots: state.raw.roots, masteryCap: state.masteryCap });
+  function updateUndoBtns() { $("btn-undo").disabled = state.undoStack.length === 0; $("btn-redo").disabled = state.redoStack.length === 0; }
   function pushUndo(snapStr) {
     const cur = snapStr ?? captureSnap();
     if (state.undoStack.length && state.undoStack[state.undoStack.length - 1] === cur) return;
@@ -1324,64 +836,45 @@
     state.redoStack = [];
     updateUndoBtns();
   }
-
-  function updateUndoBtns() {
-    $("btn-undo").disabled = state.undoStack.length === 0;
-    $("btn-redo").disabled = state.redoStack.length === 0;
-  }
-
   function applySnap(str) {
     const s = JSON.parse(str);
     state.raw.elements = s.elements;
     if (!state.raw.recipes) state.raw.recipes = { intuitive: [] };
     state.raw.recipes.intuitive = ensureUids(s.intuitive);
+    if ("roots" in s) state.raw.roots = s.roots;
     if (typeof s.masteryCap === "number") state.masteryCap = s.masteryCap;
-    updateUndoBtns();
-    saveDraft();
-    refreshAll();
+    updateUndoBtns(); saveDraft(); refreshAll();
   }
-
   function saveDraft() {
-    if (!state.raw.elements && !state.raw.recipes) return;
-    const total = calcElDiff().total + calcRecDiff().total;
-    if (total === 0) { localStorage.removeItem(DRAFT_KEY); return; }
+    if (!state.raw.elements && !state.raw.recipes && !state.raw.roots) return;
+    if (calcElDiff().total + calcRecDiff().total + calcRootsDiff().total === 0) { localStorage.removeItem(DRAFT_KEY); return; }
     try {
       localStorage.setItem(DRAFT_KEY, JSON.stringify({
-        savedAt: new Date().toISOString(),
-        elements: state.raw.elements,
-        intuitive: getIntuitive(),
-        masteryCap: state.masteryCap
+        savedAt: new Date().toISOString(), elements: state.raw.elements,
+        intuitive: getIntuitive(), roots: state.raw.roots, masteryCap: state.masteryCap
       }));
-    } catch { /* ignore quota */ }
+    } catch { /* ignore */ }
   }
-
-  function scheduleDraftSave() {
-    clearTimeout(draftTimer);
-    draftTimer = setTimeout(saveDraft, 250);
-  }
-
+  function scheduleDraftSave() { clearTimeout(draftTimer); draftTimer = setTimeout(saveDraft, 250); }
   function checkDraft() {
     try {
-      const raw = localStorage.getItem(DRAFT_KEY);
-      if (!raw) return;
+      const raw = localStorage.getItem(DRAFT_KEY); if (!raw) return;
       const p = JSON.parse(raw);
-      if (p && (p.elements || Array.isArray(p.intuitive))) {
+      if (p && (p.elements || Array.isArray(p.intuitive) || p.roots)) {
         state.pendingDraft = p;
         const when = p.savedAt ? new Date(p.savedAt).toLocaleString("ja-JP") : "";
         const ec = p.elements ? Object.keys(p.elements).length : 0;
         const rc = Array.isArray(p.intuitive) ? p.intuitive.length : 0;
-        $("draft-msg").textContent = `未保存の編集案（要素 ${ec}件 / レシピ ${rc}件${when ? `・${when}` : ""}）があります。`;
+        const lc = p.roots?.lexicon ? Object.keys(p.roots.lexicon).length : 0;
+        $("draft-msg").textContent = `未保存の編集案（要素 ${ec}件 / レシピ ${rc}件 / 辞書 ${lc}件${when ? `・${when}` : ""}）があります。`;
         $("draft-bar").classList.add("show");
       }
     } catch { /* ignore */ }
   }
 
-  // --- Core Analysis (with Temperature-Aware Step Reachability) ---
+  // --- Core Analysis ---
   function analyze() {
-    const items = getItems();
-    const recipes = state.raw.recipes || {};
-    const roots = state.raw.roots || {};
-
+    const items = getItems(), recipes = state.raw.recipes || {}, roots = state.raw.roots || {};
     const intuitive = Array.isArray(recipes.intuitive) ? recipes.intuitive : [];
     const decompose = Array.isArray(recipes.decompose) ? recipes.decompose : [];
     const chemEquations = Array.isArray(recipes.chemEquations) ? recipes.chemEquations : [];
@@ -1389,42 +882,29 @@
     const etymRoots = Array.isArray(roots.etymRoots) ? roots.etymRoots : [];
     const jaMorphemes = Array.isArray(roots.jaMorphemes) ? roots.jaMorphemes : [];
     const zhMorphemes = Array.isArray(roots.zhMorphemes) ? roots.zhMorphemes : [];
-    const lexicon = roots.lexicon && typeof roots.lexicon === "object" ? roots.lexicon : {};
+    const lexicon = roots.lexicon && typeof roots.lexicon === "object" && !Array.isArray(roots.lexicon) ? roots.lexicon : {};
 
     const rootMaps = { en: new Map(), ja: new Map(), zh: new Map() };
     const rootDupes = { en: [], ja: [], zh: [] };
     [["en", etymRoots], ["ja", jaMorphemes], ["zh", zhMorphemes]].forEach(([lang, arr]) => {
-      arr.forEach((m) => {
-        if (!m?.id) return;
-        if (rootMaps[lang].has(m.id)) rootDupes[lang].push(m.id);
-        rootMaps[lang].set(m.id, m);
-      });
+      arr.forEach((m) => { if (!m?.id) return; if (rootMaps[lang].has(m.id)) rootDupes[lang].push(m.id); rootMaps[lang].set(m.id, m); });
     });
 
     const pushMap = (map, k, v) => { if (!map.has(k)) map.set(k, []); map.get(k).push(v); };
     const initialIds = getInitialIds();
-    const stepOf = new Map();
-    const createdBy = new Map();
-    const usedIn = new Map();
-    const byproductOf = new Map();
-    const rfStepMap = new Map();
-    const tempAtStep = [];
+    const stepOf = new Map(), createdBy = new Map(), usedIn = new Map(), byproductOf = new Map(), rfStepMap = new Map(), tempAtStep = [];
 
     intuitive.forEach((r, idx) => {
       const ref = { idx, ...r };
       if (r.out) pushMap(createdBy, r.out, { kind: "out", recipe: ref });
       (Array.isArray(r.byproducts) ? r.byproducts : []).forEach((bp) => {
-        if (!bp) return;
-        pushMap(createdBy, bp, { kind: "byproduct", recipe: ref });
-        pushMap(byproductOf, bp, ref);
+        if (!bp) return; pushMap(createdBy, bp, { kind: "byproduct", recipe: ref }); pushMap(byproductOf, bp, ref);
       });
       if (r.a) pushMap(usedIn, r.a, ref);
       if (r.b && r.b !== r.a) pushMap(usedIn, r.b, ref);
     });
 
     initialIds.forEach((id) => stepOf.set(id, 0));
-
-    // Step-by-step expansion considering temperature gained at previous steps
     for (let step = 1; step <= 100; step++) {
       const tNow = calcTempStatus(stepOf.keys(), items);
       tempAtStep.push({ step: step - 1, ...tNow });
@@ -1434,9 +914,7 @@
         const need = (r.minTemp !== undefined && r.minTemp !== null && r.minTemp !== "") ? Number(r.minTemp) : 0;
         if (tNow.maxTemp < need) return;
         if (!rfStepMap.has(r._uid)) rfStepMap.set(r._uid, step);
-        [r.out, ...(Array.isArray(r.byproducts) ? r.byproducts : [])].filter(Boolean).forEach((t) => {
-          if (!stepOf.has(t)) unlockedThisStep.add(t);
-        });
+        [r.out, ...(Array.isArray(r.byproducts) ? r.byproducts : [])].filter(Boolean).forEach((t) => { if (!stepOf.has(t)) unlockedThisStep.add(t); });
       });
       if (unlockedThisStep.size === 0) break;
       unlockedThisStep.forEach((t) => stepOf.set(t, step));
@@ -1445,44 +923,31 @@
     const reachTemp = calcTempStatus(stepOf.keys(), items);
     const allItemsTemp = calcTempStatus(Object.keys(items), items);
 
-    // Row diagnostics
-    const rowFlags = new Map();
-    const seenPairs = new Map();
+    const rowFlags = new Map(), seenPairs = new Map();
     intuitive.forEach((r, idx) => {
       let dup = false;
       if (r.a && r.b) {
         const pk = pairKey(r.a, r.b);
         if (seenPairs.has(pk)) {
           dup = true;
-          seenPairs.get(pk).forEach((uid) => {
-            const pf = rowFlags.get(uid);
-            if (pf) { pf.dup = true; pf.hasErr = true; }
-          });
+          seenPairs.get(pk).forEach((uid) => { const pf = rowFlags.get(uid); if (pf) { pf.dup = true; pf.hasErr = true; } });
           seenPairs.get(pk).push(r._uid);
         } else seenPairs.set(pk, [r._uid]);
       }
       const missing = [];
-      [r.a, r.b, r.out, ...(Array.isArray(r.byproducts) ? r.byproducts : [])].forEach((id) => {
-        if (id && !items[id] && !missing.includes(id)) missing.push(id);
-      });
+      [r.a, r.b, r.out, ...(Array.isArray(r.byproducts) ? r.byproducts : [])].forEach((id) => { if (id && !items[id] && !missing.includes(id)) missing.push(id); });
       const blank = !r.a || !r.b || !r.out;
       const matMissing = !!(r.a && r.b && (!stepOf.has(r.a) || !stepOf.has(r.b)));
       const needTemp = (r.minTemp !== undefined && r.minTemp !== null && r.minTemp !== "") ? Number(r.minTemp) : 0;
       const tempBlocked = !!(r.a && r.b && !matMissing && needTemp > reachTemp.maxTemp);
-      const step = rfStepMap.get(r._uid) ?? null;
       rowFlags.set(r._uid, {
-        idx, step, dup, missing, blank,
-        unreachable: matMissing,
-        tempBlocked, needTemp, haveTemp: reachTemp.maxTemp,
+        idx, step: rfStepMap.get(r._uid) ?? null, dup, missing, blank,
+        unreachable: matMissing, tempBlocked, needTemp, haveTemp: reachTemp.maxTemp,
         hasErr: dup || missing.length > 0 || blank || matMissing || tempBlocked
       });
     });
 
-    // Chemical reachability
-    const reachedTokens = new Set();
-    const chemStepOf = new Map();
-    const decomposeBySource = new Map();
-    const eqById = new Map();
+    const reachedTokens = new Set(), chemStepOf = new Map(), decomposeBySource = new Map(), eqById = new Map();
     decompose.forEach((d, idx) => {
       pushMap(decomposeBySource, d.source, { idx, ...d });
       if (stepOf.has(d.source)) (Array.isArray(d.out) ? d.out : []).forEach((t) => reachedTokens.add(t));
@@ -1494,14 +959,11 @@
       chemEquations.forEach((eq) => {
         if (reachedTokens.has(eq.a) && reachedTokens.has(eq.b)) {
           if (eq.id && !chemStepOf.has(eq.id)) { chemStepOf.set(eq.id, cGuard); cChanged = true; }
-          inferChemTokens(eq, chemTokenLabels).forEach((t) => {
-            if (!reachedTokens.has(t)) { reachedTokens.add(t); cChanged = true; }
-          });
+          inferChemTokens(eq, chemTokenLabels).forEach((t) => { if (!reachedTokens.has(t)) { reachedTokens.add(t); cChanged = true; } });
         }
       });
     }
 
-    // Lexicon usage
     const morphUsedBy = { en: new Map(), ja: new Map(), zh: new Map() };
     const morphKeyMap = { en: new Map(), ja: new Map(), zh: new Map() };
     Object.entries(lexicon).forEach(([id, entry]) => {
@@ -1514,28 +976,15 @@
       });
     });
 
-    const tempLevels = [...new Set(
-      intuitive.map((r) => r.minTemp).filter((v) => v !== undefined && v !== null && v !== "")
-    )].sort((a, b) => Number(a) - Number(b));
-
-    // Element usage count
-    const elRefCount = new Map();
-    const bump = (id) => { if (id) elRefCount.set(id, (elRefCount.get(id) || 0) + 1); };
-    intuitive.forEach((r) => {
-      bump(r.a); bump(r.b); bump(r.out);
-      (Array.isArray(r.byproducts) ? r.byproducts : []).forEach(bump);
-    });
+    const tempLevels = [...new Set(intuitive.map((r) => r.minTemp).filter((v) => v !== undefined && v !== null && v !== ""))].sort((a, b) => Number(a) - Number(b));
+    const elRefCount = new Map(), bump = (id) => { if (id) elRefCount.set(id, (elRefCount.get(id) || 0) + 1); };
+    intuitive.forEach((r) => { bump(r.a); bump(r.b); bump(r.out); (Array.isArray(r.byproducts) ? r.byproducts : []).forEach(bump); });
     decompose.forEach((d) => bump(d.source));
     chemEquations.forEach((eq) => bump(eq.id));
 
-    // Issues
-    const issues = [];
-    const addIssue = (sev, cat, msg, detail = "", target = null) => issues.push({ sev, cat, msg, detail, target });
-    const allItemIds = Object.keys(items);
-    const maxStep = stepOf.size ? Math.max(...stepOf.values()) : 0;
-    const deadEnds = new Set();
-    const unreachableIds = [];
-    const chemOnlyIds = [];
+    const issues = [], addIssue = (sev, cat, msg, detail = "", target = null) => issues.push({ sev, cat, msg, detail, target });
+    const allItemIds = Object.keys(items), maxStep = stepOf.size ? Math.max(...stepOf.values()) : 0;
+    const deadEnds = new Set(), unreachableIds = [], chemOnlyIds = [];
 
     allItemIds.forEach((id) => {
       if (!usedIn.has(id) && !decomposeBySource.has(id)) deadEnds.add(id);
@@ -1556,32 +1005,24 @@
         const miss = [!stepOf.has(r.a) ? r.a : null, !stepOf.has(r.b) ? r.b : null].filter(Boolean);
         addIssue("error", "到達不能", `レシピ #${idx + 1} (${r.a} + ${r.b} → ${r.out}) の材料に到達できません`, `未到達: ${miss.join(", ")}`, { kind: "item", id: r.out });
       }
-      if (rf.tempBlocked) {
-        addIssue("error", "温度不足", `レシピ #${idx + 1} (${r.a} + ${r.b} → ${r.out}) は温度不足で実行不能`, `必要 ${fmtTemp(rf.needTemp)} / 到達可能最大 ${fmtTemp(rf.haveTemp)}`, { kind: "item", id: r.out });
-      }
+      if (rf.tempBlocked) addIssue("error", "温度不足", `レシピ #${idx + 1} (${r.a} + ${r.b} → ${r.out}) は温度不足で実行不能`, `必要 ${fmtTemp(rf.needTemp)} / 到達可能最大 ${fmtTemp(rf.haveTemp)}`, { kind: "item", id: r.out });
       [r.a, r.b, r.out, ...(Array.isArray(r.byproducts) ? r.byproducts : [])].forEach((refId) => {
-        if (refId && !items[refId]) {
-          addIssue("error", "ID漏れ", `レシピ #${idx + 1} の "${refId}" が elements.json に未登録`, "「要素管理」で手動登録してください。", { kind: "item", id: refId });
-        }
+        if (refId && !items[refId]) addIssue("error", "ID漏れ", `レシピ #${idx + 1} の "${refId}" が elements.json に未登録`, "「要素管理」で手動登録してください。", { kind: "item", id: refId });
       });
       if (r.a && r.b) {
         const pk = pairKey(r.a, r.b);
-        if (seenInt.has(pk)) {
-          const prev = seenInt.get(pk);
-          addIssue("error", "重複", `入力ペア重複: ${r.a} + ${r.b}`, `#${prev.idx + 1} (→${prev.out}) と #${idx + 1} (→${r.out})`, { kind: "item", id: r.out });
-        } else seenInt.set(pk, { idx, out: r.out });
+        if (seenInt.has(pk)) { const prev = seenInt.get(pk); addIssue("error", "重複", `入力ペア重複: ${r.a} + ${r.b}`, `#${prev.idx + 1} (→${prev.out}) と #${idx + 1} (→${r.out})`, { kind: "item", id: r.out }); }
+        else seenInt.set(pk, { idx, out: r.out });
       }
     });
 
     decompose.forEach((d, idx) => {
       if (!items[d.source]) addIssue("error", "ID漏れ", `decompose #${idx + 1} の "${d.source}" が elements.json に未登録`, "", { kind: "item", id: d.source });
-      (Array.isArray(d.out) ? d.out : []).forEach((t) => {
-        if (!(t in chemTokenLabels)) addIssue("warn", "ID漏れ", `decompose トークン "${t}" が chemTokenLabels に未登録`, `元: ${d.source}`);
-      });
+      (Array.isArray(d.out) ? d.out : []).forEach((t) => { if (!(t in chemTokenLabels)) addIssue("warn", "ID漏れ", `decompose トークン "${t}" が chemTokenLabels に未登録`, `元: ${d.source}`); });
     });
 
     const seenChemPairs = new Map(), seenChemIds = new Set();
-    chemEquations.forEach((eq, idx) => {
+    chemEquations.forEach((eq) => {
       if (eq.id) {
         if (seenChemIds.has(eq.id)) addIssue("error", "重複", `chemEquations ID "${eq.id}" 重複`, eq.eq || "", { kind: "item", id: eq.id });
         seenChemIds.add(eq.id);
@@ -1593,13 +1034,22 @@
     });
 
     if (state.raw.roots && roots.lexicon) {
-      allItemIds.forEach((id) => {
-        if (!lexicon[id]) addIssue("warn", "lexicon漏れ", `要素 "${id}" (${items[id].ja || id}) が lexicon に未登録`, "", { kind: "item", id });
-      });
+      allItemIds.forEach((id) => { if (!lexicon[id]) addIssue("warn", "lexicon漏れ", `要素 "${id}" (${items[id].ja || id}) が lexicon に未登録`, "", { kind: "item", id }); });
       ["en", "ja", "zh"].forEach((lang) => {
         rootDupes[lang].forEach((id) => addIssue("error", "重複", `${lang.toUpperCase()} パーツ "${id}" 重複`, "", { kind: "morph", lang, id }));
         morphKeyMap[lang].forEach((ids, mk) => {
           if (ids.length > 1) addIssue("warn", "重複", `逆錬成衝突 (${lang.toUpperCase()}): [${mk.replace(/\|/g, " + ")}]`, `対象: ${ids.join(", ")}`, { kind: "item", id: ids[0] });
+        });
+      });
+      Object.entries(lexicon).forEach(([id, entry]) => {
+        if (!entry || typeof entry !== "object") return;
+        (Array.isArray(entry.relatedRoots) ? entry.relatedRoots : []).forEach((rt) => {
+          if (!rootMaps.en.has(rt)) addIssue("error", "ID漏れ", `lexicon "${id}" の relatedRoots "${rt}" が etymRoots に未登録`, "", { kind: "item", id });
+        });
+        ["en", "ja", "zh"].forEach((lang) => {
+          (Array.isArray(entry[lang]?.parts) ? entry[lang].parts : []).forEach((p) => {
+            if (!rootMaps[lang].has(p)) addIssue("error", "ID漏れ", `lexicon "${id}" の ${lang.toUpperCase()} パーツ "${p}" が未登録`, "", { kind: "item", id });
+          });
         });
       });
     }
@@ -1609,7 +1059,7 @@
 
     return {
       items, intuitive, decompose, chemEquations, chemTokenLabels,
-      etymRoots, jaMorphemes, zhMorphemes, lexicon, rootMaps,
+      etymRoots, jaMorphemes, zhMorphemes, lexicon, rootMaps, morphKeyMap,
       initialIds, stepOf, maxStep, createdBy, usedIn, byproductOf,
       chemStepOf, decomposeBySource, eqById, morphUsedBy, deadEnds,
       unreachableIds, chemOnlyIds, tempLevels, rowFlags, issues,
@@ -1617,18 +1067,16 @@
     };
   }
 
-  // --- Shared Select Builder (Registered elements ONLY) ---
   function buildElOptions(currentVal, a, allowEmpty = true, emptyLabel = "-- 選択 --") {
     const ids = Object.keys(a.items).sort((x, y) => (a.items[x].ja || x).localeCompare(a.items[y].ja || y, "ja"));
     let html = allowEmpty ? `<option value="" ${!currentVal ? "selected" : ""}>${esc(emptyLabel)}</option>` : "";
-    if (currentVal && !a.items[currentVal]) {
-      html += `<option value="${esc(currentVal)}" selected>⚠ ${esc(currentVal)} (未登録)</option>`;
-    }
-    ids.forEach((id) => {
-      const it = a.items[id];
-      html += `<option value="${esc(id)}" ${currentVal === id ? "selected" : ""}>${esc(it.emoji || "🔹")} ${esc(it.ja || id)} (#${esc(id)})</option>`;
-    });
+    if (currentVal && !a.items[currentVal]) html += `<option value="${esc(currentVal)}" selected>⚠ ${esc(currentVal)} (未登録)</option>`;
+    ids.forEach((id) => { const it = a.items[id]; html += `<option value="${esc(id)}" ${currentVal === id ? "selected" : ""}>${esc(it.emoji || "🔹")} ${esc(it.ja || id)} (#${esc(id)})</option>`; });
     return html;
+  }
+  function buildMorphOptions(lang, a, emptyLabel = "-- パーツ選択 --") {
+    const map = a.rootMaps[lang];
+    return `<option value="">${esc(emptyLabel)}</option>` + [...map.keys()].map((id) => `<option value="${esc(id)}">${esc(id)}（${esc(map.get(id)?.meaning || "")}）</option>`).join("");
   }
 
   // --- Header Strips & Stats ---
@@ -1636,15 +1084,10 @@
     const sim = calcTempStatus(getActiveSimIds(a), a.items);
     const pills = SLOT_KEYS.map((k) => {
       const meta = SLOT_META[k];
-      if (k === "mastery") {
-        return sim.masteryItems.length
-          ? `<span class="pill orange">${meta.icon} 知見 ${fmtDelta(sim.cappedMastery)}${sim.rawMastery > state.masteryCap ? " (上限)" : ""}</span>`
-          : `<span class="pill">${meta.icon} 知見 +0</span>`;
-      }
+      if (k === "mastery") return sim.masteryItems.length ? `<span class="pill orange">${meta.icon} 知見 ${fmtDelta(sim.cappedMastery)}${sim.rawMastery > state.masteryCap ? " (上限)" : ""}</span>` : `<span class="pill">${meta.icon} 知見 +0</span>`;
       const b = sim.best[k];
       if (!b) return `<span class="pill">${meta.icon} ${meta.label}: —</span>`;
-      const d = itemDisplay(b.id, a.items, a.lexicon);
-      return `<span class="pill orange">${meta.icon} ${esc(d.ja)} ${k === "base" ? fmtTemp(b.val) : fmtDelta(b.val)}</span>`;
+      return `<span class="pill orange">${meta.icon} ${esc(itemDisplay(b.id, a.items, a.lexicon).ja)} ${k === "base" ? fmtTemp(b.val) : fmtDelta(b.val)}</span>`;
     }).join("");
     $("temp-strip").innerHTML = `
       <div class="temp-main">
@@ -1652,61 +1095,53 @@
         <span class="temp-val">${fmtTemp(sim.maxTemp)}</span>
         <span class="c-muted" style="font-size:11px;">(到達可能最大: ${fmtTemp(a.reachTemp.maxTemp)} / 全要素最大: ${fmtTemp(a.allItemsTemp.maxTemp)})</span>
       </div>
-      <div class="temp-slots-inline">
-        ${pills}
-        <button type="button" class="btn sm orange" data-tab="temp">温度調整 →</button>
-      </div>`;
+      <div class="temp-slots-inline">${pills}<button type="button" class="btn sm orange" data-tab="temp">温度調整 →</button></div>`;
     $("tab-temp-badge").textContent = fmtTemp(sim.maxTemp);
   }
 
   function renderDiffBar() {
-    const elD = calcElDiff(), recD = calcRecDiff();
+    const elD = calcElDiff(), recD = calcRecDiff(), rtD = calcRootsDiff();
     const parts = [];
     if (elD.total) parts.push(`<span class="pill info">elements: +${elD.added} / 変${elD.modified} / -${elD.deleted}</span>`);
     if (recD.total) parts.push(`<span class="pill warn">recipes: +${recD.added} / 変${recD.modified} / -${recD.deleted}</span>`);
+    if (rtD.total) parts.push(`<span class="pill indigo">roots: +${rtD.added} / 変${rtD.modified} / -${rtD.deleted}</span>`);
+    const lc = Object.keys(state.raw.roots?.lexicon || {}).length;
     $("diff-badges").innerHTML = parts.length
       ? `<span class="pill warn">未反映の変更</span> ${parts.join(" ")}`
-      : `<span class="pill ok">変更なし（要素 ${Object.keys(getItems()).length} / レシピ ${getIntuitive().length}）</span>`;
-
+      : `<span class="pill ok">変更なし（要素 ${Object.keys(getItems()).length} / レシピ ${getIntuitive().length} / 辞書 ${lc}）</span>`;
     $("tab-el-badge").textContent = elD.total ? `+${elD.total}` : String(Object.keys(getItems()).length);
     $("tab-el-badge").className = `pill ${elD.total ? "info" : ""}`;
     $("tab-ed-badge").textContent = recD.total ? `+${recD.total}` : String(getIntuitive().length);
     $("tab-ed-badge").className = `pill ${recD.total ? "warn" : ""}`;
+    $("tab-roots-badge").textContent = rtD.total ? `+${rtD.total}` : String(lc);
+    $("tab-roots-badge").className = `pill ${rtD.total ? "warn" : "indigo"}`;
   }
 
   function renderStats(a) {
-    const total = Object.keys(a.items).length;
-    const intReach = [...a.stepOf.keys()].filter((id) => a.items[id]).length;
-    const errC = a.issues.filter((i) => i.sev === "error").length;
-    const warnC = a.issues.filter((i) => i.sev === "warn").length;
+    const total = Object.keys(a.items).length, intReach = [...a.stepOf.keys()].filter((id) => a.items[id]).length;
+    const errC = a.issues.filter((i) => i.sev === "error").length, warnC = a.issues.filter((i) => i.sev === "warn").length;
     const tempBlk = a.issues.filter((i) => i.cat === "温度不足").length;
     $("stats-row").innerHTML = `
       <div class="stat"><div class="label">登録要素 (elements)</div><div class="val">${total}</div><div class="sub">到達 ${intReach} / 化学のみ ${a.chemOnlyIds.length}</div></div>
       <div class="stat"><div class="label">直感レシピ / 最大段数</div><div class="val c-emerald">${a.intuitive.length}</div><div class="sub">Step 0 〜 Step ${a.maxStep}</div></div>
       <div class="stat"><div class="label">到達可能 上限温度</div><div class="val c-orange">${fmtTemp(a.reachTemp.maxTemp)}</div><div class="sub">全要素ON時 ${fmtTemp(a.allItemsTemp.maxTemp)}</div></div>
-      <div class="stat"><div class="label">辞書 (lexicon)</div><div class="val c-indigo">${Object.keys(a.lexicon).length}</div><div class="sub">化学式 ${a.chemEquations.length}件</div></div>
+      <div class="stat"><div class="label">辞書 (lexicon)</div><div class="val c-indigo">${Object.keys(a.lexicon).length}</div><div class="sub">EN ${a.etymRoots.length} / JA ${a.jaMorphemes.length} / ZH ${a.zhMorphemes.length}</div></div>
       <div class="stat"><div class="label">エラー / 警告</div><div class="val ${errC ? "c-rose" : (warnC ? "c-amber" : "c-emerald")}">${errC} / ${warnC}</div><div class="sub">到達不能 ${a.unreachableIds.length}・温度不足 ${tempBlk}</div></div>`;
-    const b = $("tab-issue-badge");
-    b.textContent = String(errC + warnC);
-    b.className = `pill ${errC ? "err" : (warnC ? "warn" : "ok")}`;
+    const b = $("tab-issue-badge"); b.textContent = String(errC + warnC); b.className = `pill ${errC ? "err" : (warnC ? "warn" : "ok")}`;
   }
 
   // --- TAB 1: Elements Manager ---
   function validateNewElementForm() {
-    const id = $("new-el-id").value.trim();
-    const ja = $("new-el-ja").value.trim();
-    const slot = $("new-el-slot").value;
+    const id = $("new-el-id").value.trim(), ja = $("new-el-ja").value.trim(), slot = $("new-el-slot").value;
     $("new-el-bonus").disabled = !slot;
-    const items = getItems();
-    const hint = $("new-el-hint");
+    const items = getItems(), hint = $("new-el-hint");
     let msg = "", bad = false;
     if (!id) msg = "要素ID（例: charcoal）と日本語名を入力してください。";
     else if (!ID_RE.test(id)) { msg = "IDは英小文字・数字・アンダースコア（a-z, 0-9, _）のみ使えます。"; bad = true; }
     else if (id in items) { msg = `ID "${id}" はすでに登録済みです。`; bad = true; }
     else if (!ja) msg = "日本語名（ja）を入力してください。";
     else msg = `✓ "${id}"（${ja}）を登録できます。`;
-    hint.textContent = msg;
-    hint.style.color = bad ? "var(--rose)" : (id && ja ? "var(--emerald)" : "var(--muted)");
+    hint.textContent = msg; hint.style.color = bad ? "var(--rose)" : (id && ja ? "var(--emerald)" : "var(--muted)");
     $("new-el-id").classList.toggle("bad", !!id && (!ID_RE.test(id) || id in items));
     $("btn-create-el").disabled = bad || !id || !ja;
   }
@@ -1720,14 +1155,11 @@
       ["unused", `レシピ未使用 (${ids.filter((id) => !a.elRefCount.get(id)).length})`],
       ["nolex", `lexicon未登録 (${ids.filter((id) => !a.lexicon[id]).length})`]
     ];
-    $("el-chips").innerHTML = chips.map(([k, lbl]) =>
-      `<button type="button" class="fchip ${state.elFilter === k ? "active" : ""}" data-el-filter="${k}">${lbl}</button>`
-    ).join("");
+    $("el-chips").innerHTML = chips.map(([k, lbl]) => `<button type="button" class="fchip ${state.elFilter === k ? "active" : ""}" data-el-filter="${k}">${lbl}</button>`).join("");
   }
 
   function elRowStatusHtml(id, a) {
-    const it = a.items[id], diff = getElDiffKind(id), refs = a.elRefCount.get(id) || 0;
-    const pills = [];
+    const it = a.items[id], diff = getElDiffKind(id), refs = a.elRefCount.get(id) || 0, pills = [];
     if (diff === "new") pills.push(`<span class="pill ok">新規</span>`);
     if (diff === "mod") pills.push(`<span class="pill warn">変更</span>`);
     if (a.stepOf.has(id)) pills.push(`<span class="pill info">Step ${a.stepOf.get(id)}</span>`);
@@ -1740,12 +1172,8 @@
 
   function renderElements(a) {
     buildElChips(a);
-    const listEl = $("el-list");
-    const ids = Object.keys(a.items);
-    if (!ids.length) {
-      listEl.innerHTML = `<div class="empty">まだ要素が登録されていません。JSONを読み込むか、上のフォームから最初の要素を手動登録してください。</div>`;
-      return;
-    }
+    const listEl = $("el-list"), ids = Object.keys(a.items);
+    if (!ids.length) { listEl.innerHTML = `<div class="empty">まだ要素が登録されていません。JSONを読み込むか、上のフォームから最初の要素を手動登録してください。</div>`; return; }
     const q = state.elSearch.trim().toLowerCase();
     const filtered = ids.filter((id) => {
       const it = a.items[id];
@@ -1753,24 +1181,20 @@
       if (state.elFilter === "temp" && !it.tempSlot) return false;
       if (state.elFilter === "unused" && a.elRefCount.get(id)) return false;
       if (state.elFilter === "nolex" && a.lexicon[id]) return false;
-      if (!q) return true;
-      return [id, it.ja, it.en, it.zh, it.tempSlot].filter(Boolean).join(" ").toLowerCase().includes(q);
+      return !q || [id, it.ja, it.en, it.zh, it.tempSlot].filter(Boolean).join(" ").toLowerCase().includes(q);
     });
     if (!filtered.length) { listEl.innerHTML = `<div class="empty">条件に一致する要素はありません。</div>`; return; }
-
     listEl.innerHTML = filtered.map((id) => {
       const it = a.items[id], diff = getElDiffKind(id);
-      const slotOpts = `<option value="">なし</option>` + SLOT_KEYS.map((k) =>
-        `<option value="${k}" ${it.tempSlot === k ? "selected" : ""}>${k} (${SLOT_META[k].label})</option>`
-      ).join("");
+      const slotOpts = `<option value="">なし</option>` + SLOT_KEYS.map((k) => `<option value="${k}" ${it.tempSlot === k ? "selected" : ""}>${k} (${SLOT_META[k].label})</option>`).join("");
       return `
         <div class="el-row ${diff === "new" ? "is-new" : (diff === "mod" ? "is-mod" : "")}" data-el-id="${esc(id)}">
           <div class="el-grid">
             <div class="el-id-cell"><div class="el-id-name">#${esc(id)}</div></div>
             <input class="ed-in prose" data-ef="emoji" value="${esc(it.emoji || "")}" placeholder="🔹" title="絵文字" />
-            <input class="ed-in prose" data-ef="ja" value="${esc(it.ja || "")}" placeholder="日本語名" title="ja" />
-            <input class="ed-in prose" data-ef="en" value="${esc(it.en || "")}" placeholder="English" title="en" />
-            <input class="ed-in prose" data-ef="zh" value="${esc(it.zh || "")}" placeholder="中文" title="zh" />
+            <input class="ed-in prose" data-ef="ja" value="${esc(it.ja || "")}" placeholder="日本語名" />
+            <input class="ed-in prose" data-ef="en" value="${esc(it.en || "")}" placeholder="English" />
+            <input class="ed-in prose" data-ef="zh" value="${esc(it.zh || "")}" placeholder="中文" />
             <select class="ed-in prose" data-ef="tempSlot" title="温度スロット">${slotOpts}</select>
             <input class="ed-in" type="number" step="1" data-ef="tempBonus" value="${it.tempBonus !== undefined ? esc(it.tempBonus) : ""}" placeholder="°C" ${it.tempSlot ? "" : "disabled"} />
             <div style="display:flex; gap:4px; justify-content:flex-end;">
@@ -1787,21 +1211,15 @@
     const row = document.querySelector(`.el-row[data-el-id="${CSS.escape(id)}"]`);
     if (!row || !a.items[id]) return;
     const diff = getElDiffKind(id);
-    row.classList.toggle("is-new", diff === "new");
-    row.classList.toggle("is-mod", diff === "mod");
-    const st = row.querySelector("[data-el-status]");
-    if (st) st.innerHTML = elRowStatusHtml(id, a);
+    row.classList.toggle("is-new", diff === "new"); row.classList.toggle("is-mod", diff === "mod");
+    const st = row.querySelector("[data-el-status]"); if (st) st.innerHTML = elRowStatusHtml(id, a);
     const bonusEl = row.querySelector('[data-ef="tempBonus"]');
-    if (bonusEl) {
-      bonusEl.disabled = !a.items[id].tempSlot;
-      if (!a.items[id].tempSlot) bonusEl.value = "";
-    }
+    if (bonusEl) { bonusEl.disabled = !a.items[id].tempSlot; if (!a.items[id].tempSlot) bonusEl.value = ""; }
   }
 
-  // --- TAB 2: Recipe Editor (Registered-only dropdowns) ---
+  // --- TAB 2: Recipe Editor ---
   function rowStatusHtml(r, a) {
-    const rf = a.rowFlags.get(r._uid);
-    if (!rf) return "";
+    const rf = a.rowFlags.get(r._uid); if (!rf) return "";
     const diff = getRecDiffKind(r), pills = [];
     if (diff === "new") pills.push(`<span class="pill ok">新規</span>`);
     if (diff === "mod") pills.push(`<span class="pill warn">変更</span>`);
@@ -1817,15 +1235,12 @@
     });
     return pills.join("");
   }
-
   function buildBpChipsHtml(r, a) {
-    const bps = Array.isArray(r.byproducts) ? r.byproducts : [];
-    return bps.map((bp, i) => {
+    return (Array.isArray(r.byproducts) ? r.byproducts : []).map((bp, i) => {
       const d = itemDisplay(bp, a.items, a.lexicon);
       return `<span class="bp-chip ${d.exists ? "" : "miss"}">${esc(d.emoji)} ${esc(d.ja)}${d.exists ? "" : " (未登録)"} <button type="button" data-act="bp-del" data-bp-idx="${i}" title="削除">×</button></span>`;
     }).join("");
   }
-
   function buildEdChips(a) {
     const list = getIntuitive();
     const chips = [
@@ -1835,19 +1250,12 @@
       ["temp", `必要温度あり (${list.filter((r) => r.minTemp !== undefined && r.minTemp !== "").length})`],
       ["bp", `副産物あり (${list.filter((r) => r.byproducts?.length).length})`]
     ];
-    $("ed-chips").innerHTML = chips.map(([k, lbl]) =>
-      `<button type="button" class="fchip ${state.edFilter === k ? "active" : ""}" data-ed-filter="${k}">${lbl}</button>`
-    ).join("");
+    $("ed-chips").innerHTML = chips.map(([k, lbl]) => `<button type="button" class="fchip ${state.edFilter === k ? "active" : ""}" data-ed-filter="${k}">${lbl}</button>`).join("");
   }
-
   function renderEditor(a) {
     buildEdChips(a);
-    const listEl = $("ed-list");
-    const list = getIntuitive();
-    if (!state.raw.recipes) {
-      listEl.innerHTML = `<div class="empty">recipes.json が読み込まれていません。ドロップするか「＋ レシピ追加」から始められます。</div>`;
-      return;
-    }
+    const listEl = $("ed-list"), list = getIntuitive();
+    if (!state.raw.recipes) { listEl.innerHTML = `<div class="empty">recipes.json が読み込まれていません。ドロップするか「＋ レシピ追加」から始められます。</div>`; return; }
     const q = state.edSearch.trim().toLowerCase();
     const filtered = list.map((r, idx) => ({ r, idx })).filter(({ r }) => {
       const rf = a.rowFlags.get(r._uid);
@@ -1856,32 +1264,20 @@
       if (state.edFilter === "temp" && (r.minTemp === undefined || r.minTemp === "")) return false;
       if (state.edFilter === "bp" && !r.byproducts?.length) return false;
       if (!q) return true;
-      const hay = [r.a, r.b, r.out, ...(r.byproducts || [])].flatMap((id) => {
-        const d = itemDisplay(id, a.items, a.lexicon);
-        return [id, d.ja, d.en, d.zh];
-      }).concat([r.note || "", r.minTemp !== undefined ? String(r.minTemp) : ""]).join(" ").toLowerCase();
-      return hay.includes(q);
+      return [r.a, r.b, r.out, ...(r.byproducts || [])].flatMap((id) => { const d = itemDisplay(id, a.items, a.lexicon); return [id, d.ja, d.en, d.zh]; }).concat([r.note || "", r.minTemp !== undefined ? String(r.minTemp) : ""]).join(" ").toLowerCase().includes(q);
     });
     if (!filtered.length) { listEl.innerHTML = `<div class="empty">条件に一致するレシピはありません。</div>`; return; }
-
     listEl.innerHTML = filtered.map(({ r, idx }) => {
       const diff = getRecDiffKind(r), rf = a.rowFlags.get(r._uid);
-      const badA = !r.a || !a.items[r.a], badB = !r.b || !a.items[r.b], badOut = !r.out || !a.items[r.out];
       return `
         <div class="ed-row ${diff === "new" ? "is-new" : (diff === "mod" ? "is-mod" : "")} ${rf?.hasErr ? "has-err" : ""}" data-row-uid="${esc(r._uid)}">
           <div class="ed-main">
             <span class="ed-idx">#${idx + 1}</span>
-            <div class="ed-slot">
-              <select class="ed-in prose ${badA ? "bad" : ""}" data-field="a">${buildElOptions(r.a, a, true, "-- 材料a --")}</select>
-            </div>
+            <div class="ed-slot"><select class="ed-in prose ${!r.a || !a.items[r.a] ? "bad" : ""}" data-field="a">${buildElOptions(r.a, a, true, "-- 材料a --")}</select></div>
             <span class="ed-op">＋</span>
-            <div class="ed-slot">
-              <select class="ed-in prose ${badB ? "bad" : ""}" data-field="b">${buildElOptions(r.b, a, true, "-- 材料b --")}</select>
-            </div>
+            <div class="ed-slot"><select class="ed-in prose ${!r.b || !a.items[r.b] ? "bad" : ""}" data-field="b">${buildElOptions(r.b, a, true, "-- 材料b --")}</select></div>
             <span class="ed-op">→</span>
-            <div class="ed-slot">
-              <select class="ed-in prose ${badOut ? "bad" : ""}" data-field="out">${buildElOptions(r.out, a, true, "-- 結果out --")}</select>
-            </div>
+            <div class="ed-slot"><select class="ed-in prose ${!r.out || !a.items[r.out] ? "bad" : ""}" data-field="out">${buildElOptions(r.out, a, true, "-- 結果out --")}</select></div>
             <div class="ed-actions">
               <button type="button" class="btn sm" data-act="detail">詳細</button>
               <button type="button" class="btn sm" data-act="up" ${idx === 0 ? "disabled" : ""}>↑</button>
@@ -1894,115 +1290,51 @@
             <div class="field">
               <label>副産物（登録済み要素から追加）</label>
               <div class="bp-chips" data-bp-list>${buildBpChipsHtml(r, a)}</div>
-              <div class="bp-adder">
-                <select class="ed-in prose" data-bp-sel>${buildElOptions("", a, true, "-- 追加する副産物 --")}</select>
-                <button type="button" class="btn sm sky" data-act="bp-add">＋追加</button>
-              </div>
+              <div class="bp-adder"><select class="ed-in prose" data-bp-sel>${buildElOptions("", a, true, "-- 追加する副産物 --")}</select><button type="button" class="btn sm sky" data-act="bp-add">＋追加</button></div>
             </div>
-            <div class="field">
-              <label>必要温度 minTemp (°C)</label>
-              <input class="ed-in" type="number" step="10" min="0" data-field="minTemp" value="${r.minTemp !== undefined ? esc(r.minTemp) : ""}" placeholder="不要" />
-            </div>
-            <div class="field">
-              <label>発見メモ (note)</label>
-              <input class="ed-in prose" data-field="note" value="${esc(r.note || "")}" placeholder="発見時のメッセージ..." />
-            </div>
+            <div class="field"><label>必要温度 minTemp (°C)</label><input class="ed-in" type="number" step="10" min="0" data-field="minTemp" value="${r.minTemp !== undefined ? esc(r.minTemp) : ""}" placeholder="不要" /></div>
+            <div class="field"><label>発見メモ (note)</label><input class="ed-in prose" data-field="note" value="${esc(r.note || "")}" placeholder="発見時のメッセージ..." /></div>
           </div>
           <div class="ed-status" data-row-status>${rowStatusHtml(r, a)}</div>
         </div>`;
     }).join("");
   }
-
   function refreshRecipeRowStatuses(a) {
     document.querySelectorAll(".ed-row[data-row-uid]").forEach((row) => {
-      const uid = row.dataset.rowUid;
-      const r = getIntuitive().find((x) => x._uid === uid);
-      if (!r) return;
+      const uid = row.dataset.rowUid, r = getIntuitive().find((x) => x._uid === uid); if (!r) return;
       const rf = a.rowFlags.get(uid), diff = getRecDiffKind(r);
-      row.classList.toggle("is-new", diff === "new");
-      row.classList.toggle("is-mod", diff === "mod");
-      row.classList.toggle("has-err", !!rf?.hasErr);
-      ["a", "b", "out"].forEach((k) => {
-        const s = row.querySelector(`[data-field="${k}"]`);
-        if (s) s.classList.toggle("bad", !r[k] || !a.items[r[k]]);
-      });
-      const st = row.querySelector("[data-row-status]");
-      if (st) st.innerHTML = rowStatusHtml(r, a);
+      row.classList.toggle("is-new", diff === "new"); row.classList.toggle("is-mod", diff === "mod"); row.classList.toggle("has-err", !!rf?.hasErr);
+      ["a", "b", "out"].forEach((k) => { const s = row.querySelector(`[data-field="${k}"]`); if (s) s.classList.toggle("bad", !r[k] || !a.items[r[k]]); });
+      const st = row.querySelector("[data-row-status]"); if (st) st.innerHTML = rowStatusHtml(r, a);
     });
   }
 
   // --- TAB 3: Temperature Simulator ---
   function renderTempTab(a) {
-    const activeIds = getActiveSimIds(a);
-    const sim = calcTempStatus(activeIds, a.items);
-    const scaleMax = Math.max(3600, a.allItemsTemp.maxTemp, sim.maxTemp);
-    const pct = Math.min(100, (sim.maxTemp / scaleMax) * 100);
-
+    const activeIds = getActiveSimIds(a), sim = calcTempStatus(activeIds, a.items);
+    const scaleMax = Math.max(3600, a.allItemsTemp.maxTemp, sim.maxTemp), pct = Math.min(100, (sim.maxTemp / scaleMax) * 100);
     const slotCards = SLOT_KEYS.map((k) => {
       const meta = SLOT_META[k];
-      const candidates = Object.keys(a.items).filter((id) => a.items[id].tempSlot === k)
-        .sort((x, y) => (Number(a.items[y].tempBonus) || 0) - (Number(a.items[x].tempBonus) || 0));
+      const candidates = Object.keys(a.items).filter((id) => a.items[id].tempSlot === k).sort((x, y) => (Number(a.items[y].tempBonus) || 0) - (Number(a.items[x].tempBonus) || 0));
       const itemsHtml = candidates.length ? candidates.map((id) => {
-        const it = a.items[id], val = Number(it.tempBonus) || 0;
-        const on = activeIds.has(id);
-        const isWin = on && (k === "mastery" || sim.best[k]?.id === id);
-        return `
-          <label class="slot-item ${isWin ? "winner" : ""} ${on ? "" : "off"}" style="cursor:pointer;">
-            <span style="display:flex; align-items:center; gap:5px;">
-              <input type="checkbox" data-sim-id="${esc(id)}" ${on ? "checked" : ""} />
-              <span>${esc(it.emoji || "🔹")} ${esc(it.ja || id)}</span>
-            </span>
-            <strong style="color:${isWin ? "var(--orange)" : "var(--muted)"};">${k === "base" ? fmtTemp(val) : fmtDelta(val)}</strong>
-          </label>`;
+        const it = a.items[id], val = Number(it.tempBonus) || 0, on = activeIds.has(id), isWin = on && (k === "mastery" || sim.best[k]?.id === id);
+        return `<label class="slot-item ${isWin ? "winner" : ""} ${on ? "" : "off"}" style="cursor:pointer;"><span style="display:flex; align-items:center; gap:5px;"><input type="checkbox" data-sim-id="${esc(id)}" ${on ? "checked" : ""} /><span>${esc(it.emoji || "🔹")} ${esc(it.ja || id)}</span></span><strong style="color:${isWin ? "var(--orange)" : "var(--muted)"};">${k === "base" ? fmtTemp(val) : fmtDelta(val)}</strong></label>`;
       }).join("") : `<div class="c-muted" style="font-size:11px;">該当要素なし（「要素管理」で tempSlot="${k}" を設定）</div>`;
-
       const headRight = k === "mastery"
         ? `<span class="pill orange">${fmtDelta(sim.cappedMastery)}${sim.rawMastery > state.masteryCap ? ` / 上限${fmtDelta(state.masteryCap)}` : ""}</span>`
         : `<span class="pill ${sim.best[k] ? "orange" : ""}">${sim.best[k] ? (k === "base" ? fmtTemp(sim.best[k].val) : fmtDelta(sim.best[k].val)) : "0"}</span>`;
-
-      return `
-        <div class="slot-card ${sim.best[k] || (k === "mastery" && sim.cappedMastery > 0) ? "active-slot" : ""}">
-          <div class="slot-head"><span>${meta.icon} ${meta.label} <span class="card-id">(${k})</span></span>${headRight}</div>
-          <div class="c-muted" style="font-size:10px;">${meta.desc}（${meta.mode === "max" ? "最大1つ採用" : "全加算・上限あり"}）</div>
-          ${itemsHtml}
-        </div>`;
+      return `<div class="slot-card ${sim.best[k] || (k === "mastery" && sim.cappedMastery > 0) ? "active-slot" : ""}"><div class="slot-head"><span>${meta.icon} ${meta.label} <span class="card-id">(${k})</span></span>${headRight}</div><div class="c-muted" style="font-size:10px;">${meta.desc}（${meta.mode === "max" ? "最大1つ採用" : "全加算・上限あり"}）</div>${itemsHtml}</div>`;
     }).join("");
-
-    const targetRows = METAL_TARGETS.map((m) => {
-      const okSim = sim.maxTemp >= m.temp;
-      const okAll = a.allItemsTemp.maxTemp >= m.temp;
-      return `
-        <tr>
-          <td><strong>${esc(m.name)}</strong></td>
-          <td style="font-variant-numeric:tabular-nums;">${fmtTemp(m.temp)}</td>
-          <td>${okSim ? `<span class="pill ok">✓ 到達</span>` : `<span class="pill err">あと ${fmtDelta(m.temp - sim.maxTemp)}</span>`}</td>
-          <td>${okAll ? `<span class="pill info">全ON可</span>` : `<span class="pill warn">要素不足</span>`}</td>
-          <td class="c-muted" style="font-size:11px;">${esc(m.note)}</td>
-        </tr>`;
-    }).join("");
-
+    const targetRows = METAL_TARGETS.map((m) => `<tr><td><strong>${esc(m.name)}</strong></td><td style="font-variant-numeric:tabular-nums;">${fmtTemp(m.temp)}</td><td>${sim.maxTemp >= m.temp ? `<span class="pill ok">✓ 到達</span>` : `<span class="pill err">あと ${fmtDelta(m.temp - sim.maxTemp)}</span>`}</td><td>${a.allItemsTemp.maxTemp >= m.temp ? `<span class="pill info">全ON可</span>` : `<span class="pill warn">要素不足</span>`}</td><td class="c-muted" style="font-size:11px;">${esc(m.note)}</td></tr>`).join("");
     const minTempRecs = a.intuitive.filter((r) => r.minTemp !== undefined && r.minTemp !== "");
     const recRows = minTempRecs.length ? minTempRecs.map((r) => {
-      const need = Number(r.minTemp);
-      const ok = sim.maxTemp >= need;
-      const d = itemDisplay(r.out, a.items, a.lexicon);
-      return `
-        <tr class="row-click" data-select-item="${esc(r.out)}">
-          <td><strong>${esc(d.emoji)} ${esc(d.ja)}</strong><div class="card-id">${esc(r.a)} + ${esc(r.b)}</div></td>
-          <td>${fmtTemp(need)}</td>
-          <td>${ok ? `<span class="pill ok">✓ 実行可</span>` : `<span class="pill err">あと ${fmtDelta(need - sim.maxTemp)}</span>`}</td>
-          <td>${a.stepOf.has(r.out) ? `<span class="pill info">Step ${a.stepOf.get(r.out)}</span>` : `<span class="pill err">未到達</span>`}</td>
-        </tr>`;
+      const need = Number(r.minTemp), d = itemDisplay(r.out, a.items, a.lexicon);
+      return `<tr class="row-click" data-select-item="${esc(r.out)}"><td><strong>${esc(d.emoji)} ${esc(d.ja)}</strong><div class="card-id">${esc(r.a)} + ${esc(r.b)}</div></td><td>${fmtTemp(need)}</td><td>${sim.maxTemp >= need ? `<span class="pill ok">✓ 実行可</span>` : `<span class="pill err">あと ${fmtDelta(need - sim.maxTemp)}</span>`}</td><td>${a.stepOf.has(r.out) ? `<span class="pill info">Step ${a.stepOf.get(r.out)}</span>` : `<span class="pill err">未到達</span>`}</td></tr>`;
     }).join("") : `<tr><td colspan="4" class="empty">minTemp が設定されたレシピはまだありません。</td></tr>`;
-
     $("view-temp").innerHTML = `
       <div class="meter-wrap">
         <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; align-items:center;">
-          <div>
-            <span class="c-muted" style="font-size:11px;">シミュレーション上限温度（3枠最大値 ＋ 知見枠）</span><br />
-            <span class="temp-val" style="font-size:26px;">${fmtTemp(sim.maxTemp)}</span>
-            <span class="c-muted" style="font-size:11px; margin-left:6px;">枠合計 ${fmtTemp(sim.slotSum)} ＋ 知見 ${fmtDelta(sim.cappedMastery)}</span>
-          </div>
+          <div><span class="c-muted" style="font-size:11px;">シミュレーション上限温度（3枠最大値 ＋ 知見枠）</span><br /><span class="temp-val" style="font-size:26px;">${fmtTemp(sim.maxTemp)}</span><span class="c-muted" style="font-size:11px; margin-left:6px;">枠合計 ${fmtTemp(sim.slotSum)} ＋ 知見 ${fmtDelta(sim.cappedMastery)}</span></div>
           <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
             <label class="initial-box"><span>知見上限 °C:</span><input id="sim-cap" type="number" min="0" step="5" value="${esc(state.masteryCap)}" style="width:60px;" /></label>
             <button type="button" class="btn sm sky" data-sim-preset="reach">到達可に合わせる</button>
@@ -2012,28 +1344,215 @@
           </div>
         </div>
         <div class="meter-bar"><div class="meter-fill" style="width:${pct.toFixed(1)}%;"></div></div>
-        <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--muted);">
-          <span>${fmtTemp(0)}</span><span>${fmtTemp(scaleMax * 0.25)}</span><span>${fmtTemp(scaleMax * 0.5)}</span><span>${fmtTemp(scaleMax * 0.75)}</span><span>${fmtTemp(scaleMax)}</span>
-        </div>
+        <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--muted);"><span>${fmtTemp(0)}</span><span>${fmtTemp(scaleMax * .25)}</span><span>${fmtTemp(scaleMax * .5)}</span><span>${fmtTemp(scaleMax * .75)}</span><span>${fmtTemp(scaleMax)}</span></div>
       </div>
-
       <div class="slot-grid">${slotCards}</div>
-
       <h3 style="margin:10px 0 6px; font-size:13px;">主な金属・ガラスの精錬温度ターゲット</h3>
-      <div class="table-scroll" style="margin-bottom:12px;">
-        <table><thead><tr><th>対象</th><th>目安温度</th><th>現在の試算</th><th>全要素ON</th><th>温度以外に必要な条件・備考</th></tr></thead><tbody>${targetRows}</tbody></table>
-      </div>
-
+      <div class="table-scroll" style="margin-bottom:12px;"><table><thead><tr><th>対象</th><th>目安温度</th><th>現在の試算</th><th>全要素ON</th><th>温度以外に必要な条件・備考</th></tr></thead><tbody>${targetRows}</tbody></table></div>
       <h3 style="margin:10px 0 6px; font-size:13px;">minTemp 設定済みレシピの判定 (${minTempRecs.length}件)</h3>
-      <div class="table-scroll">
-        <table><thead><tr><th>生成物 / 材料</th><th>必要温度</th><th>現在の試算</th><th>全体到達</th></tr></thead><tbody>${recRows}</tbody></table>
-      </div>`;
+      <div class="table-scroll"><table><thead><tr><th>生成物 / 材料</th><th>必要温度</th><th>現在の試算</th><th>全体到達</th></tr></thead><tbody>${recRows}</tbody></table></div>`;
   }
 
-  // --- TAB 4: Reach Steps ---
+  // --- TAB 4: Roots & Lexicon Manager ---
+  function lexHasMissingPart(entry, a) {
+    if (!entry) return false;
+    if ((entry.relatedRoots || []).some((rt) => !a.rootMaps.en.has(rt))) return true;
+    return ["en", "ja", "zh"].some((l) => (entry[l]?.parts || []).some((p) => !a.rootMaps[l].has(p)));
+  }
+  function renderRootsSubtabs(a) {
+    const defs = [
+      ["lexicon", `語彙辞書 lexicon (${Object.keys(a.lexicon).length})`],
+      ["en", `英語語根 etymRoots (${a.etymRoots.length})`],
+      ["ja", `日本語 jaMorphemes (${a.jaMorphemes.length})`],
+      ["zh", `中国語 zhMorphemes (${a.zhMorphemes.length})`]
+    ];
+    $("rt-subtabs").innerHTML = defs.map(([k, lbl]) => `<button type="button" class="btn sm ${state.rootsSub === k ? "active" : ""}" data-rt-sub="${k}">${lbl}</button>`).join("");
+  }
+  function renderRootsCreateBox(a) {
+    const box = $("rt-create-box"), sub = state.rootsSub;
+    if (sub !== "lexicon") {
+      const meta = MORPH_META[sub];
+      box.innerHTML = `
+        <div class="create-title" style="color:#e0e7ff;"><span>＋ ${meta.label} を事前登録（登録後に lexicon のパーツ選択肢に出ます）</span><span style="font-size:11px; color:var(--muted); font-weight:400;">ハイフンや漢字もそのまま ID として登録できます</span></div>
+        <div class="rt-create-grid-m">
+          <div class="field"><label>パーツID *（必須）</label><input id="new-morph-id" class="ed-in" type="text" placeholder="${meta.phId}" autocomplete="off" /></div>
+          <div class="field"><label>意味 meaning *（必須）</label><input id="new-morph-meaning" class="ed-in prose" type="text" placeholder="${meta.phMean}" /></div>
+          ${meta.hasUnlock ? `<div class="field"><label>解放説明 unlockLabel（任意）</label><input id="new-morph-unlock" class="ed-in prose" type="text" placeholder="例: hydrogen（水素）を分解" /></div>` : `<div></div>`}
+          <button id="btn-create-morph" class="btn primary" type="button" disabled>パーツ登録</button>
+        </div>
+        <div class="create-foot"><span id="new-morph-hint" style="font-size:11px; color:var(--muted);">ID と意味を入力すると登録できます。</span></div>`;
+      return;
+    }
+    const unregEls = Object.keys(a.items).filter((id) => !a.lexicon[id]);
+    const unregChem = a.chemEquations.map((eq) => eq.id).filter((id) => id && !a.lexicon[id] && !a.items[id]);
+    const pickOpts = `<option value="">（自由入力 ID）</option>`
+      + (unregEls.length ? `<optgroup label="elements.json 未登録">${unregEls.map((id) => `<option value="${esc(id)}">${esc(a.items[id].emoji || "🔹")} ${esc(a.items[id].ja || id)} (#${esc(id)})</option>`).join("")}</optgroup>` : "")
+      + (unregChem.length ? `<optgroup label="chemEquations 未登録">${unregChem.map((id) => `<option value="${esc(id)}">⚗ ${esc(id)}</option>`).join("")}</optgroup>` : "");
+    box.innerHTML = `
+      <div class="create-title" style="color:#e0e7ff;"><span>＋ lexicon に新しい語彙を登録</span><span style="font-size:11px; color:var(--muted); font-weight:400;">登録後に各言語の <code>parts</code> や <code>relatedRoots</code> を事前登録パーツから選べます</span></div>
+      <div class="rt-create-grid-l">
+        <div class="field"><label>未登録IDから選ぶ</label><select id="new-lex-pick" class="ed-in prose">${pickOpts}</select></div>
+        <div class="field"><label>ID *（必須）</label><input id="new-lex-id" class="ed-in" type="text" placeholder="例: furnace" autocomplete="off" /></div>
+        <div class="field"><label>type</label><select id="new-lex-type" class="ed-in prose">${LEX_TYPES.map((t) => `<option value="${t}">${t}</option>`).join("")}</select></div>
+        <div class="field"><label>kpBonus</label><input id="new-lex-kp" class="ed-in" type="number" step="0.1" min="0" value="0.3" /></div>
+        <div class="field"><label>絵文字</label><input id="new-lex-emoji" class="ed-in prose" type="text" placeholder="任意" /></div>
+        <div class="field"><label>EN word</label><input id="new-lex-en" class="ed-in prose" type="text" placeholder="furnace" /></div>
+        <div class="field"><label>JA word</label><input id="new-lex-ja" class="ed-in prose" type="text" placeholder="炉" /></div>
+        <div class="field"><label>ZH word</label><input id="new-lex-zh" class="ed-in prose" type="text" placeholder="炉" /></div>
+      </div>
+      <div class="create-foot">
+        <input id="new-lex-desc" class="ed-in prose" type="text" placeholder="desc（説明文・任意）" style="flex:1; min-width:220px;" />
+        <span id="new-lex-hint" style="font-size:11px; color:var(--muted);">ID を入力すると登録できます。</span>
+        <button id="btn-create-lex" class="btn primary" type="button" disabled>lexicon に登録</button>
+      </div>`;
+  }
+  function validateNewMorphForm() {
+    const idEl = $("new-morph-id"), mEl = $("new-morph-meaning"), btn = $("btn-create-morph"), hint = $("new-morph-hint");
+    if (!idEl || !btn || !hint) return;
+    const id = idEl.value.trim(), meaning = mEl.value.trim();
+    const exists = (state.raw.roots?.[MORPH_META[state.rootsSub].key] || []).some((m) => m.id === id);
+    let msg = "", bad = false;
+    if (!id) msg = "ID と意味を入力してください。";
+    else if (exists) { msg = `ID "${id}" はすでに登録済みです。`; bad = true; }
+    else if (!meaning) msg = "意味（meaning）を入力してください。";
+    else msg = `✓ "${id}"（${meaning}）を登録できます。`;
+    hint.textContent = msg; hint.style.color = bad ? "var(--rose)" : (id && meaning ? "var(--emerald)" : "var(--muted)");
+    idEl.classList.toggle("bad", bad); btn.disabled = bad || !id || !meaning;
+  }
+  function validateNewLexForm() {
+    const idEl = $("new-lex-id"), btn = $("btn-create-lex"), hint = $("new-lex-hint");
+    if (!idEl || !btn || !hint) return;
+    const id = idEl.value.trim(), lex = state.raw.roots?.lexicon || {};
+    let msg = "", bad = false;
+    if (!id) msg = "ID を入力するかプルダウンから選んでください。";
+    else if (/\s/.test(id)) { msg = "ID に空白は使えません。"; bad = true; }
+    else if (id in lex) { msg = `ID "${id}" はすでに lexicon に登録済みです。`; bad = true; }
+    else msg = `✓ "${id}" を登録できます。`;
+    hint.textContent = msg; hint.style.color = bad ? "var(--rose)" : (id ? "var(--emerald)" : "var(--muted)");
+    idEl.classList.toggle("bad", bad); btn.disabled = bad || !id;
+  }
+  function buildRtChips(a) {
+    const sub = state.rootsSub;
+    const chips = sub !== "lexicon" ? (() => {
+      const arr = a[MORPH_META[sub].key];
+      return [["all", `すべて (${arr.length})`], ["changed", `追加・変更 (${arr.filter((m) => getMorphDiffKind(sub, m.id) !== "same").length})`], ["unused", `未使用 (${arr.filter((m) => !(a.morphUsedBy[sub].get(m.id) || []).length).length})`]];
+    })() : (() => {
+      const ids = Object.keys(a.lexicon);
+      return [["all", `すべて (${ids.length})`], ["changed", `追加・変更 (${ids.filter((id) => getLexDiffKind(id) !== "same").length})`], ["concept", `concept (${ids.filter((id) => a.lexicon[id].type === "concept").length})`], ["other", `discipline / blueprint (${ids.filter((id) => a.lexicon[id].type !== "concept").length})`], ["miss", `未登録パーツあり (${ids.filter((id) => lexHasMissingPart(a.lexicon[id], a)).length})`]];
+    })();
+    $("rt-chips").innerHTML = chips.map(([k, lbl]) => `<button type="button" class="fchip ${state.rtFilter === k ? "active" : ""}" data-rt-filter="${k}">${lbl}</button>`).join("");
+  }
+  function morphRowStatusHtml(lang, id, a) {
+    const diff = getMorphDiffKind(lang, id), users = a.morphUsedBy[lang].get(id) || [], pills = [];
+    if (diff === "new") pills.push(`<span class="pill ok">新規</span>`);
+    if (diff === "mod") pills.push(`<span class="pill warn">変更</span>`);
+    pills.push(users.length ? `<span class="pill info">参照 ${users.length}件</span>` : `<span class="pill warn">未使用</span>`);
+    return pills.join("");
+  }
+  function lexRowStatusHtml(id, a) {
+    const e = a.lexicon[id], diff = getLexDiffKind(id), pills = [];
+    if (diff === "new") pills.push(`<span class="pill ok">新規</span>`);
+    if (diff === "mod") pills.push(`<span class="pill warn">変更</span>`);
+    if (a.items[id]) pills.push(`<span class="pill ok">elements 連動</span>`);
+    else if (a.eqById.has(id)) pills.push(`<span class="pill info">chemEquations</span>`);
+    else pills.push(`<span class="pill indigo">${esc(e?.type || "lexiconのみ")}</span>`);
+    (e?.relatedRoots || []).forEach((rt) => { if (!a.rootMaps.en.has(rt)) pills.push(`<button type="button" class="btn sm sky" data-reg-morph="en:${esc(rt)}">＋ EN "${esc(rt)}" を登録</button>`); });
+    ["en", "ja", "zh"].forEach((lang) => {
+      const parts = e?.[lang]?.parts || [];
+      parts.forEach((p) => { if (!a.rootMaps[lang].has(p)) pills.push(`<button type="button" class="btn sm sky" data-reg-morph="${lang}:${esc(p)}">＋ ${lang.toUpperCase()} "${esc(p)}" を登録</button>`); });
+      if (parts.length >= 2) {
+        const hit = a.morphKeyMap?.[lang]?.get(morphKey(parts)) || [];
+        if (hit.length > 1) pills.push(`<span class="pill warn">逆錬成衝突(${lang.toUpperCase()}): ${esc(hit.filter((x) => x !== id).join(", "))}</span>`);
+      }
+    });
+    return pills.join("");
+  }
+  function renderRootsList(a) {
+    buildRtChips(a);
+    const listEl = $("rt-list"), sub = state.rootsSub, q = state.rtSearch.trim().toLowerCase();
+    if (sub !== "lexicon") {
+      const meta = MORPH_META[sub];
+      const filtered = a[meta.key].filter((m) => {
+        if (state.rtFilter === "changed" && getMorphDiffKind(sub, m.id) === "same") return false;
+        if (state.rtFilter === "unused" && (a.morphUsedBy[sub].get(m.id) || []).length) return false;
+        return !q || [m.id, m.meaning, m.unlockLabel].filter(Boolean).join(" ").toLowerCase().includes(q);
+      });
+      if (!filtered.length) { listEl.innerHTML = `<div class="empty">該当するパーツはありません。</div>`; return; }
+      listEl.innerHTML = filtered.map((m) => {
+        const diff = getMorphDiffKind(sub, m.id);
+        return `
+          <div class="el-row ${diff === "new" ? "is-new" : (diff === "mod" ? "is-mod" : "")}" data-morph-id="${esc(m.id)}">
+            <div class="morph-grid ${meta.hasUnlock ? "" : "no-unlock"}">
+              <div class="el-id-name">${esc(m.id)}</div>
+              <input class="ed-in prose" data-mf="meaning" value="${esc(m.meaning || "")}" placeholder="意味" />
+              ${meta.hasUnlock ? `<input class="ed-in prose" data-mf="unlockLabel" value="${esc(m.unlockLabel || "")}" placeholder="解放説明（任意）" />` : ""}
+              <div style="display:flex; gap:4px; justify-content:flex-end;"><button type="button" class="btn sm" data-rt-act="morph-detail">詳細</button><button type="button" class="btn sm danger" data-rt-act="morph-del">削除</button></div>
+            </div>
+            <div class="ed-status" data-morph-status>${morphRowStatusHtml(sub, m.id, a)}</div>
+          </div>`;
+      }).join("");
+      return;
+    }
+    const ids = Object.keys(a.lexicon);
+    if (!ids.length) { listEl.innerHTML = `<div class="empty">まだ lexicon が登録されていません。JSON を読み込むか上のフォームから登録してください。</div>`; return; }
+    const filtered = ids.filter((id) => {
+      const e = a.lexicon[id];
+      if (state.rtFilter === "changed" && getLexDiffKind(id) === "same") return false;
+      if (state.rtFilter === "concept" && e.type !== "concept") return false;
+      if (state.rtFilter === "other" && e.type === "concept") return false;
+      if (state.rtFilter === "miss" && !lexHasMissingPart(e, a)) return false;
+      return !q || [id, e.type, e.desc, e.history, e.targetItem, e.disciplineId, ...(e.relatedRoots || []), e.en?.word, ...(e.en?.parts || []), e.en?.note, e.ja?.word, ...(e.ja?.parts || []), e.ja?.note, e.zh?.word, ...(e.zh?.parts || []), e.zh?.note].filter(Boolean).join(" ").toLowerCase().includes(q);
+    });
+    if (!filtered.length) { listEl.innerHTML = `<div class="empty">条件に一致する lexicon 項目はありません。</div>`; return; }
+    listEl.innerHTML = filtered.map((id) => {
+      const e = a.lexicon[id], diff = getLexDiffKind(id), hasErr = lexHasMissingPart(e, a);
+      const tOpts = [...new Set([...LEX_TYPES, e.type].filter(Boolean))].map((t) => `<option value="${esc(t)}" ${e.type === t ? "selected" : ""}>${esc(t)}</option>`).join("");
+      const relChips = (e.relatedRoots || []).map((rt, i) => `<span class="bp-chip ${a.rootMaps.en.has(rt) ? "" : "miss"}">${esc(rt)} <button type="button" data-rt-act="rel-del" data-idx="${i}">×</button></span>`).join("");
+      const langBoxes = ["en", "ja", "zh"].map((lang) => {
+        const lObj = e[lang];
+        if (!lObj) return `<div class="lex-lang-box empty-lang"><button type="button" class="btn sm" data-rt-act="lang-add" data-lang="${lang}">＋ ${lang.toUpperCase()} を追加</button></div>`;
+        const pChips = (lObj.parts || []).map((p, i) => `<span class="bp-chip ${a.rootMaps[lang].has(p) ? "" : "miss"}">${esc(p)} <button type="button" data-rt-act="part-del" data-lang="${lang}" data-idx="${i}">×</button></span>`).join("");
+        return `
+          <div class="lex-lang-box">
+            <div class="lex-lang-head"><span class="pill ${lang === "en" ? "ok" : (lang === "ja" ? "warn" : "info")}">${lang.toUpperCase()}</span><button type="button" class="btn sm danger" style="padding:1px 6px;" data-rt-act="lang-del" data-lang="${lang}" title="この言語欄を削除">×</button></div>
+            <input class="ed-in prose" data-lf="word" data-lang="${lang}" value="${esc(lObj.word || "")}" placeholder="${lang.toUpperCase()} 単語" />
+            <div class="bp-chips" style="margin:0;">${pChips}</div>
+            <div class="bp-adder"><select class="ed-in prose" data-lex-part-sel="${lang}">${buildMorphOptions(lang, a)}</select><button type="button" class="btn sm sky" data-rt-act="part-add" data-lang="${lang}">＋</button></div>
+            <input class="ed-in prose" data-lf="note" data-lang="${lang}" value="${esc(lObj.note || "")}" placeholder="note（任意）" />
+          </div>`;
+      }).join("");
+      const extraTarget = e.type === "blueprint"
+        ? `<input class="ed-in" style="width:120px;" data-lf="targetItem" value="${esc(e.targetItem || "")}" placeholder="targetItem" title="targetItem" />`
+        : e.type === "discipline" ? `<input class="ed-in" style="width:120px;" data-lf="disciplineId" value="${esc(e.disciplineId || "")}" placeholder="disciplineId" title="disciplineId" />` : "";
+      return `
+        <div class="el-row ${diff === "new" ? "is-new" : (diff === "mod" ? "is-mod" : "")} ${hasErr ? "has-err" : ""}" data-lex-id="${esc(id)}">
+          <div class="lex-head">
+            <span class="el-id-name" style="min-width:110px;">${e.emoji ? esc(e.emoji) + " " : ""}#${esc(id)}</span>
+            <input class="ed-in prose" style="width:48px;" data-lf="emoji" value="${esc(e.emoji || "")}" placeholder="🔹" title="emoji（任意）" />
+            <select class="ed-in prose" style="width:118px;" data-lf="type">${tOpts}</select>
+            ${extraTarget}
+            <label class="initial-box" style="padding:2px 6px;"><span>kp:</span><input type="number" step="0.1" min="0" style="width:52px;" data-lf="kpBonus" value="${e.kpBonus !== undefined ? esc(e.kpBonus) : ""}" /></label>
+            <div style="display:flex; gap:4px; margin-left:auto;"><button type="button" class="btn sm" data-rt-act="lex-detail">詳細</button><button type="button" class="btn sm danger" data-rt-act="lex-del">削除</button></div>
+          </div>
+          <div class="lex-meta">
+            <div class="field"><label>desc（概要）</label><input class="ed-in prose" data-lf="desc" value="${esc(e.desc || "")}" placeholder="簡潔な説明..." /></div>
+            <div class="field"><label>history（言語比較・由来・任意）</label><input class="ed-in prose" data-lf="history" value="${esc(e.history || "")}" placeholder="欧米・日・中の命名比較など..." /></div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+            <span style="font-size:10px; color:var(--muted); font-weight:700;">relatedRoots (EN):</span>
+            <div class="bp-chips" style="margin:0;">${relChips}</div>
+            <div class="bp-adder" style="width:210px;"><select class="ed-in prose" data-lex-rel-sel>${buildMorphOptions("en", a, "-- 関連語根 --")}</select><button type="button" class="btn sm sky" data-rt-act="rel-add">＋</button></div>
+          </div>
+          <div class="lex-langs">${langBoxes}</div>
+          <div class="ed-status" data-lex-status>${lexRowStatusHtml(id, a)}</div>
+        </div>`;
+    }).join("");
+  }
+  function renderRootsTab(a) { renderRootsSubtabs(a); renderRootsCreateBox(a); renderRootsList(a); }
+
+  // --- TAB 5: Reach Steps ---
   function makeCardHtml(id, a, cls = "") {
-    const d = itemDisplay(id, a.items, a.lexicon);
-    const isSel = state.selected?.kind === "item" && state.selected.id === id;
+    const d = itemDisplay(id, a.items, a.lexicon), isSel = state.selected?.kind === "item" && state.selected.id === id;
     const creators = a.createdBy.get(id) || [], eq = a.eqById.get(id), lex = a.lexicon[id];
     const formula = a.stepOf.get(id) === 0 ? "初期要素"
       : creators.length ? `${creators[0].kind === "byproduct" ? "[副] " : ""}${creators[0].recipe.a} + ${creators[0].recipe.b}${creators.length > 1 ? ` 他+${creators.length - 1}` : ""}`
@@ -2053,44 +1572,25 @@
         </div>
       </button>`;
   }
-
   function renderSteps(a) {
     const el = $("view-steps");
     if (!Object.keys(a.items).length && !a.intuitive.length) { el.innerHTML = `<div class="empty">データがありません。</div>`; return; }
-    const buckets = new Map();
-    a.stepOf.forEach((step, id) => { if (!buckets.has(step)) buckets.set(step, []); buckets.get(step).push(id); });
+    const buckets = new Map(); a.stepOf.forEach((step, id) => { if (!buckets.has(step)) buckets.set(step, []); buckets.get(step).push(id); });
     let html = "";
     [...buckets.keys()].sort((x, y) => x - y).forEach((step) => {
-      const ids = buckets.get(step);
-      const tInfo = a.tempAtStep[step];
-      html += `
-        <div class="step-band">
-          <div class="step-head">
-            <div class="step-title"><span class="pill ${step === 0 ? "info" : "ok"}">Step ${step}</span><span>${step === 0 ? "初期要素" : `${step}手目で到達`}</span>${tInfo ? `<span class="pill orange">この時点の上限温度: ${fmtTemp(tInfo.maxTemp)}</span>` : ""}</div>
-            <span class="c-muted" style="font-size:11px;">${ids.length} 件</span>
-          </div>
-          <div class="step-grid">${ids.map((id) => makeCardHtml(id, a)).join("")}</div>
-        </div>`;
+      const ids = buckets.get(step), tInfo = a.tempAtStep[step];
+      html += `<div class="step-band"><div class="step-head"><div class="step-title"><span class="pill ${step === 0 ? "info" : "ok"}">Step ${step}</span><span>${step === 0 ? "初期要素" : `${step}手目で到達`}</span>${tInfo ? `<span class="pill orange">この時点の上限温度: ${fmtTemp(tInfo.maxTemp)}</span>` : ""}</div><span class="c-muted" style="font-size:11px;">${ids.length} 件</span></div><div class="step-grid">${ids.map((id) => makeCardHtml(id, a)).join("")}</div></div>`;
     });
-    if (a.chemOnlyIds.length) {
-      html += `<div class="step-band" style="border-color:rgba(56,189,248,0.4);"><div class="step-head"><div class="step-title"><span class="pill info">化学ラボ</span><span>分解・反応式で到達</span></div><span>${a.chemOnlyIds.length} 件</span></div><div class="step-grid">${a.chemOnlyIds.map((id) => makeCardHtml(id, a, "chem")).join("")}</div></div>`;
-    }
-    if (a.unreachableIds.length) {
-      html += `<div class="step-band" style="border-color:rgba(244,63,94,0.5);"><div class="step-head"><div class="step-title"><span class="pill err">到達不能</span><span>材料または必要温度が不足</span></div><span class="c-rose">${a.unreachableIds.length} 件</span></div><div class="step-grid">${a.unreachableIds.map((id) => makeCardHtml(id, a, "unreach")).join("")}</div></div>`;
-    }
+    if (a.chemOnlyIds.length) html += `<div class="step-band" style="border-color:rgba(56,189,248,.4);"><div class="step-head"><div class="step-title"><span class="pill info">化学ラボ</span><span>分解・反応式で到達</span></div><span>${a.chemOnlyIds.length} 件</span></div><div class="step-grid">${a.chemOnlyIds.map((id) => makeCardHtml(id, a, "chem")).join("")}</div></div>`;
+    if (a.unreachableIds.length) html += `<div class="step-band" style="border-color:rgba(244,63,94,.5);"><div class="step-head"><div class="step-title"><span class="pill err">到達不能</span><span>材料または必要温度が不足</span></div><span class="c-rose">${a.unreachableIds.length} 件</span></div><div class="step-grid">${a.unreachableIds.map((id) => makeCardHtml(id, a, "unreach")).join("")}</div></div>`;
     el.innerHTML = html;
   }
 
-  // --- TAB 5: Reverse Lookup ---
-  function buildRevControls(a) {
-    $("rev-temp").innerHTML = `<option value="">必要温度: すべて</option>` +
-      a.tempLevels.map((t) => `<option value="${esc(t)}" ${String(state.revTemp) === String(t) ? "selected" : ""}>要 ${fmtTemp(t)}</option>`).join("");
+  // --- TAB 6: Reverse Lookup ---
+  function renderReverse(a) {
+    $("rev-temp").innerHTML = `<option value="">必要温度: すべて</option>` + a.tempLevels.map((t) => `<option value="${esc(t)}" ${String(state.revTemp) === String(t) ? "selected" : ""}>要 ${fmtTemp(t)}</option>`).join("");
     const chips = [["all", "すべて"], ["dead", "行き止まり"], ["multi", "複数ルート"], ["byproduct", "副産物"], ["unreach", "到達不能"], ["nolex", "lexicon未登録"], ["morph", "語源・漢字"]];
     $("rev-chips").innerHTML = chips.map(([k, lbl]) => `<button type="button" class="fchip ${state.revFilter === k ? "active" : ""}" data-rev-filter="${k}">${lbl}</button>`).join("");
-  }
-
-  function renderReverse(a) {
-    buildRevControls(a);
     const body = $("rev-body"), q = state.revSearch.trim().toLowerCase();
     if (state.revFilter === "morph") {
       const rows = [];
@@ -2098,56 +1598,35 @@
         const users = a.morphUsedBy[lang].get(id) || [];
         if (!q || id.toLowerCase().includes(q) || (m.meaning || "").toLowerCase().includes(q)) rows.push({ lang, id, meaning: m.meaning || "", users });
       }));
-      body.innerHTML = rows.length ? `<div class="table-scroll"><table><thead><tr><th>言語</th><th>パーツ</th><th>意味</th><th>使用語彙</th></tr></thead><tbody>${rows.map((r) => `
-        <tr class="row-click" data-select-morph="${esc(r.lang)}:${esc(r.id)}">
-          <td><span class="pill ${r.lang === "en" ? "ok" : (r.lang === "ja" ? "warn" : "info")}">${r.lang.toUpperCase()}</span></td>
-          <td><strong>${esc(r.id)}</strong></td><td>${esc(r.meaning)}</td>
-          <td>${r.users.map((u) => `<span class="mb">${esc(u.id)}</span>`).join(" ") || `<span class="c-rose">未使用</span>`}</td>
-        </tr>`).join("")}</tbody></table></div>` : `<div class="empty">該当なし</div>`;
+      body.innerHTML = rows.length ? `<div class="table-scroll"><table><thead><tr><th>言語</th><th>パーツ</th><th>意味</th><th>使用語彙</th></tr></thead><tbody>${rows.map((r) => `<tr class="row-click" data-select-morph="${esc(r.lang)}:${esc(r.id)}"><td><span class="pill ${r.lang === "en" ? "ok" : (r.lang === "ja" ? "warn" : "info")}">${r.lang.toUpperCase()}</span></td><td><strong>${esc(r.id)}</strong></td><td>${esc(r.meaning)}</td><td>${r.users.map((u) => `<span class="mb">${esc(u.id)}</span>`).join(" ") || `<span class="c-rose">未使用</span>`}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">該当なし</div>`;
       return;
     }
     const ids = [...new Set([...Object.keys(a.items), ...Object.keys(a.lexicon)])].filter((id) => {
-      const it = a.items[id] || {}, lex = a.lexicon[id] || {};
-      const cr = a.createdBy.get(id) || [], us = a.usedIn.get(id) || [];
+      const it = a.items[id] || {}, lex = a.lexicon[id] || {}, cr = a.createdBy.get(id) || [], us = a.usedIn.get(id) || [];
       if (state.revFilter === "dead" && (!a.items[id] || !a.deadEnds.has(id))) return false;
       if (state.revFilter === "multi" && cr.length < 2) return false;
       if (state.revFilter === "byproduct" && !a.byproductOf.has(id)) return false;
       if (state.revFilter === "unreach" && (a.stepOf.has(id) || a.chemStepOf.has(id) || !a.items[id])) return false;
       if (state.revFilter === "nolex" && (!a.items[id] || a.lexicon[id])) return false;
       if (state.revTemp && ![...cr.map((c) => c.recipe), ...us].some((r) => String(r.minTemp ?? "") === String(state.revTemp))) return false;
-      if (!q) return true;
-      return [id, it.ja, it.en, it.zh, lex.ja?.word, lex.en?.word, lex.zh?.word, ...cr.map((c) => `${c.recipe.a} ${c.recipe.b} ${c.recipe.note || ""}`)].filter(Boolean).join(" ").toLowerCase().includes(q);
+      return !q || [id, it.ja, it.en, it.zh, lex.ja?.word, lex.en?.word, lex.zh?.word, ...cr.map((c) => `${c.recipe.a} ${c.recipe.b} ${c.recipe.note || ""}`)].filter(Boolean).join(" ").toLowerCase().includes(q);
     });
     body.innerHTML = ids.length ? `<div class="table-scroll"><table><thead><tr><th>要素</th><th>到達</th><th>作</th><th>使</th><th>温度枠</th></tr></thead><tbody>${ids.map((id) => {
       const d = itemDisplay(id, a.items, a.lexicon), it = a.items[id];
       const st = a.stepOf.has(id) ? `<span class="pill ok">Step ${a.stepOf.get(id)}</span>` : (a.chemStepOf.has(id) ? `<span class="pill info">化学</span>` : (it ? `<span class="pill err">不可</span>` : `<span class="pill indigo">lex</span>`));
       const tBadge = it?.tempSlot ? `<span class="mb temp">${esc(it.tempSlot)}: ${it.tempSlot === "base" ? fmtTemp(it.tempBonus || 0) : fmtDelta(it.tempBonus || 0)}</span>` : "—";
-      return `<tr class="row-click ${state.selected?.kind === "item" && state.selected.id === id ? "selected" : ""}" data-select-item="${esc(id)}">
-        <td><strong>${esc(d.emoji)} ${esc(d.ja)}</strong><div class="card-id">#${esc(id)}</div></td>
-        <td>${st}</td><td>${(a.createdBy.get(id) || []).length + (a.eqById.has(id) ? 1 : 0)}</td>
-        <td>${(a.usedIn.get(id) || []).length + (a.decomposeBySource.get(id) || []).length}</td><td>${tBadge}</td>
-      </tr>`;
+      return `<tr class="row-click ${state.selected?.kind === "item" && state.selected.id === id ? "selected" : ""}" data-select-item="${esc(id)}"><td><strong>${esc(d.emoji)} ${esc(d.ja)}</strong><div class="card-id">#${esc(id)}</div></td><td>${st}</td><td>${(a.createdBy.get(id) || []).length + (a.eqById.has(id) ? 1 : 0)}</td><td>${(a.usedIn.get(id) || []).length + (a.decomposeBySource.get(id) || []).length}</td><td>${tBadge}</td></tr>`;
     }).join("")}</tbody></table></div>` : `<div class="empty">一致なし</div>`;
   }
 
-  // --- TAB 6: Issues ---
+  // --- TAB 7: Issues ---
   function renderIssues(a) {
-    $("issue-sev-chips").innerHTML = [
-      ["all", `すべて (${a.issues.length})`],
-      ["error", `エラー (${a.issues.filter((i) => i.sev === "error").length})`],
-      ["warn", `警告 (${a.issues.filter((i) => i.sev === "warn").length})`],
-      ["info", `情報 (${a.issues.filter((i) => i.sev === "info").length})`]
-    ].map(([k, lbl]) => `<button type="button" class="fchip ${state.issueSev === k ? "active" : ""}" data-issue-sev="${k}">${lbl}</button>`).join("");
+    $("issue-sev-chips").innerHTML = [["all", `すべて (${a.issues.length})`], ["error", `エラー (${a.issues.filter((i) => i.sev === "error").length})`], ["warn", `警告 (${a.issues.filter((i) => i.sev === "warn").length})`], ["info", `情報 (${a.issues.filter((i) => i.sev === "info").length})`]].map(([k, lbl]) => `<button type="button" class="fchip ${state.issueSev === k ? "active" : ""}" data-issue-sev="${k}">${lbl}</button>`).join("");
     const cats = ["all", "到達不能", "温度不足", "ID漏れ", "重複", "lexicon漏れ", "行き止まり"];
     $("issue-cat-chips").innerHTML = cats.map((c) => `<button type="button" class="fchip ${state.issueCat === c ? "active" : ""}" data-issue-cat="${c}">${c === "all" ? "全カテゴリ" : c} (${c === "all" ? a.issues.length : a.issues.filter((i) => i.cat === c).length})</button>`).join("");
     const filtered = a.issues.filter((i) => (state.issueSev === "all" || i.sev === state.issueSev) && (state.issueCat === "all" || i.cat === state.issueCat));
     const cls = { error: "err", warn: "warn", info: "info" };
-    $("issues-body").innerHTML = filtered.length ? filtered.map((it) => `
-      <div class="issue-item ${it.sev}" data-orig="${a.issues.indexOf(it)}">
-        <div class="issue-top"><span class="pill ${cls[it.sev]}">${it.sev.toUpperCase()}</span><span class="pill">${esc(it.cat)}</span></div>
-        <div class="issue-msg">${esc(it.msg)}</div>
-        ${it.detail ? `<div class="issue-det">${esc(it.detail)}</div>` : ""}
-      </div>`).join("") : `<div class="empty">指摘なし！クリーンです。</div>`;
+    $("issues-body").innerHTML = filtered.length ? filtered.map((it) => `<div class="issue-item ${it.sev}" data-orig="${a.issues.indexOf(it)}"><div class="issue-top"><span class="pill ${cls[it.sev]}">${it.sev.toUpperCase()}</span><span class="pill">${esc(it.cat)}</span></div><div class="issue-msg">${esc(it.msg)}</div>${it.detail ? `<div class="issue-det">${esc(it.detail)}</div>` : ""}</div>`).join("") : `<div class="empty">指摘なし！クリーンです。</div>`;
   }
 
   // --- Inspector ---
@@ -2155,17 +1634,12 @@
     const d = itemDisplay(id, a.items, a.lexicon);
     return `<button type="button" class="item-link ${!d.exists && !d.lexOnly ? "missing" : ""}" data-select-item="${esc(id)}">${esc(d.emoji)} ${esc(d.ja)}</button>`;
   };
-
   function renderInspector(a) {
     const el = $("inspector");
-    if (!state.selected) {
-      el.innerHTML = `<div class="empty">行の「詳細」やカード・警告をクリックすると、<br />作り方・使い道・温度・語源チェックを表示します。</div>`;
-      return;
-    }
+    if (!state.selected) { el.innerHTML = `<div class="empty">行の「詳細」やカード・警告をクリックすると、<br />作り方・使い道・温度・語源チェックを表示します。</div>`; return; }
     if (state.selected.kind === "morph") {
       const { lang, id } = state.selected, m = a.rootMaps[lang].get(id), users = a.morphUsedBy[lang].get(id) || [];
-      el.innerHTML = `<div><span class="pill indigo">${lang.toUpperCase()} パーツ</span><h2 style="margin:6px 0 2px;">${esc(id)}</h2><div class="c-muted" style="font-size:12px;">${esc(m?.meaning || "")}</div></div>
-        <div class="insp-sec"><div class="insp-h"><span>使用語彙</span><span>${users.length}</span></div>${users.map((u) => `<div class="rec-line">${linkChip(u.id, a)}</div>`).join("") || `<div class="c-rose">未使用</div>`}</div>`;
+      el.innerHTML = `<div><span class="pill indigo">${lang.toUpperCase()} パーツ</span><h2 style="margin:6px 0 2px;">${esc(id)}</h2><div class="c-muted" style="font-size:12px;">${esc(m?.meaning || "")}</div>${m?.unlockLabel ? `<div class="c-muted" style="font-size:11px; margin-top:3px;">解放: ${esc(m.unlockLabel)}</div>` : ""}<div style="margin-top:7px;"><button type="button" class="btn sm indigo" data-jump-morph="${esc(lang)}:${esc(id)}">パーツを編集</button></div></div><div class="insp-sec"><div class="insp-h"><span>使用語彙</span><span>${users.length}</span></div>${users.map((u) => `<div class="rec-line">${u.role === "related" ? `<span class="mb by" style="margin-right:4px;">関連</span>` : ""}${linkChip(u.id, a)}</div>`).join("") || `<div class="c-rose">未使用</div>`}</div>`;
       return;
     }
     const id = state.selected.id, d = itemDisplay(id, a.items, a.lexicon), it = a.items[id], lex = a.lexicon[id];
@@ -2181,97 +1655,71 @@
         <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:7px;">
           ${!it ? `<button type="button" class="btn sm sky" data-reg-el="${esc(id)}">＋ 要素管理で登録</button>` : `<button type="button" class="btn sm" data-jump-el="${esc(id)}">要素を編集</button>`}
           <button type="button" class="btn sm" data-jump-editor="${esc(id)}">レシピ絞込</button>
+          ${!lex ? `<button type="button" class="btn sm indigo" data-reg-lex="${esc(id)}">＋ lexicon登録</button>` : `<button type="button" class="btn sm indigo" data-jump-lex="${esc(id)}">lexicon編集</button>`}
         </div>
       </div>
-      <div class="insp-sec"><div class="insp-h"><span>作り方</span><span>${cr.length + (eq ? 1 : 0)}</span></div>
-        ${a.stepOf.get(id) === 0 ? `<div class="rec-line">初期要素</div>` : ""}
-        ${cr.map((c) => line(c.recipe, c.kind === "byproduct" ? `<span class="mb by" style="margin-right:4px;">副</span>` : "")).join("")}
-        ${eq ? `<div class="rec-line">⚗ <strong>${esc(eq.eq || "")}</strong></div>` : ""}
-      </div>
-      <div class="insp-sec"><div class="insp-h"><span>使い道</span><span>${us.length + dc.length}</span></div>
-        ${us.map((r) => line(r)).join("")}
-        ${dc.map((x) => `<div class="rec-line">🧪 分解: ${esc(x.label || (x.out || []).join(", "))}</div>`).join("")}
-        ${!us.length && !dc.length ? `<div class="card-id">未使用</div>` : ""}
-      </div>
-      <div class="insp-sec"><div class="insp-h"><span>lexicon</span><span>${lex ? "登録済" : "未登録"}</span></div>
-        ${lex ? ["en", "ja", "zh"].map((l) => lex[l] ? `<div class="rec-line"><strong>${l.toUpperCase()}: ${esc(lex[l].word)}</strong><div class="rec-note">${(lex[l].parts || []).join(" + ")}</div></div>` : "").join("") : `<div class="c-amber" style="font-size:11px;">未登録</div>`}
-      </div>`;
+      <div class="insp-sec"><div class="insp-h"><span>作り方</span><span>${cr.length + (eq ? 1 : 0)}</span></div>${a.stepOf.get(id) === 0 ? `<div class="rec-line">初期要素</div>` : ""}${cr.map((c) => line(c.recipe, c.kind === "byproduct" ? `<span class="mb by" style="margin-right:4px;">副</span>` : "")).join("")}${eq ? `<div class="rec-line">⚗ <strong>${esc(eq.eq || "")}</strong></div>` : ""}</div>
+      <div class="insp-sec"><div class="insp-h"><span>使い道</span><span>${us.length + dc.length}</span></div>${us.map((r) => line(r)).join("")}${dc.map((x) => `<div class="rec-line">🧪 分解: ${esc(x.label || (x.out || []).join(", "))}</div>`).join("")}${!us.length && !dc.length ? `<div class="card-id">未使用</div>` : ""}</div>
+      <div class="insp-sec"><div class="insp-h"><span>lexicon</span><span>${lex ? "登録済" : "未登録"}</span></div>${lex ? ["en", "ja", "zh"].map((l) => lex[l] ? `<div class="rec-line"><strong>${l.toUpperCase()}: ${esc(lex[l].word)}</strong><div class="rec-note">${(lex[l].parts || []).join(" + ")}</div></div>` : "").join("") : `<div class="c-amber" style="font-size:11px;">未登録</div>`}</div>`;
   }
 
   function refreshDerived(a) {
-    renderTempStrip(a);
-    renderDiffBar();
-    renderStats(a);
-    renderTempTab(a);
-    renderSteps(a);
-    renderReverse(a);
-    renderIssues(a);
-    renderInspector(a);
-    buildElChips(a);
-    buildEdChips(a);
+    renderTempStrip(a); renderDiffBar(); renderStats(a);
+    renderTempTab(a); renderSteps(a); renderReverse(a); renderIssues(a); renderInspector(a);
+    buildElChips(a); buildEdChips(a);
   }
-
   function refreshAll() {
     state.analysis = analyze();
     refreshDerived(state.analysis);
     renderElements(state.analysis);
     renderEditor(state.analysis);
+    renderRootsTab(state.analysis);
     document.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.tab));
-    ["elements", "editor", "temp", "steps", "reverse", "issues"].forEach((t) => $(`view-${t}`).classList.toggle("hidden", state.tab !== t));
+    ["elements", "editor", "temp", "roots", "steps", "reverse", "issues"].forEach((t) => $(`view-${t}`).classList.toggle("hidden", state.tab !== t));
   }
 
   // --- Data Loading ---
   function applyLoaded(name, json) {
     if (name === "elements") {
       if (json && typeof json === "object" && !Array.isArray(json) && json.items && typeof json.items === "object" && !json.items.ja) {
-        state.elementsWrapKey = "items";
-        state.raw.elements = clone(json.items);
+        state.elementsWrapKey = "items"; state.raw.elements = clone(json.items);
       } else {
-        state.elementsWrapKey = null;
-        state.raw.elements = (json && typeof json === "object" && !Array.isArray(json)) ? clone(json) : {};
+        state.elementsWrapKey = null; state.raw.elements = (json && typeof json === "object" && !Array.isArray(json)) ? clone(json) : {};
       }
       state.originElements = clone(state.raw.elements);
     } else if (name === "recipes") {
       state.recipesIsArrayRoot = Array.isArray(json);
       const wrap = state.recipesIsArrayRoot ? { intuitive: clone(json) } : clone(json || {});
       wrap.intuitive = ensureUids(wrap.intuitive);
-      state.raw.recipes = wrap;
-      state.originRecipes = clone(wrap);
+      state.raw.recipes = wrap; state.originRecipes = clone(wrap);
     } else {
-      state.raw.roots = json;
+      state.raw.roots = clone(json); state.originRoots = clone(json);
     }
-    state.undoStack = [];
-    state.redoStack = [];
-    updateUndoBtns();
+    state.undoStack = []; state.redoStack = []; updateUndoBtns();
     setPill(name, true, `${name}.json ✓`);
   }
 
   async function tryFetchAll() {
-    showError("");
-    const errs = []; let ok = 0;
+    showError(""); const errs = []; let ok = 0;
     await Promise.all(["elements", "recipes", "roots"].map(async (name) => {
       try {
         const res = await fetch(`./data/${name}.json`, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        applyLoaded(name, await res.json());
-        ok++;
+        applyLoaded(name, await res.json()); ok++;
       } catch (e) { setPill(name, false, `${name}.json ✗`); errs.push(`data/${name}.json: ${e.message}`); }
     }));
     const t = new Date().toLocaleTimeString("ja-JP", { hour12: false });
     if (ok === 3) $("load-status").innerHTML = `<code>./data/</code> から 3ファイル読込完了（${t}）`;
     else if (location.protocol === "file:") $("load-status").innerHTML = `<code>file://</code> 直開きのため自動読込をスキップ。3つの JSON をここへドラッグ＆ドロップしてください。`;
     else { $("load-status").innerHTML = `${ok}/3 ファイル読込完了（${t}）`; showError(errs.join("\n")); }
-    refreshAll();
-    checkDraft();
+    refreshAll(); checkDraft();
   }
 
   async function handleFiles(fileList) {
-    showError("");
-    const errs = []; let n = 0;
+    showError(""); const errs = []; let n = 0;
     for (const file of fileList) {
       try {
-        const json = JSON.parse(await file.text());
-        const l = file.name.toLowerCase();
+        const json = JSON.parse(await file.text()), l = file.name.toLowerCase();
         const k = l.includes("element") ? "elements" : l.includes("recipe") ? "recipes" : l.includes("root") ? "roots"
           : (Array.isArray(json) || Array.isArray(json?.intuitive)) ? "recipes"
           : (json?.lexicon || json?.etymRoots) ? "roots" : "elements";
@@ -2280,26 +1728,36 @@
     }
     $("load-status").textContent = `${n} ファイルを読込完了`;
     if (errs.length) showError(errs.join("\n"));
-    refreshAll();
-    checkDraft();
+    refreshAll(); checkDraft();
   }
 
+  // --- Jump Helpers ---
   function jumpToCreateElement(id) {
-    state.tab = "elements";
-    refreshAll();
-    $("new-el-id").value = id;
-    $("new-el-ja").value = "";
-    validateNewElementForm();
+    state.tab = "elements"; refreshAll();
+    $("new-el-id").value = id; $("new-el-ja").value = ""; validateNewElementForm();
     $("view-elements").scrollIntoView({ behavior: "smooth", block: "start" });
     setTimeout(() => $("new-el-ja").focus(), 80);
   }
+  function jumpToCreateMorph(lang, id) {
+    state.tab = "roots"; state.rootsSub = lang; state.rtFilter = "all"; refreshAll();
+    const el = $("new-morph-id");
+    if (el) { el.value = id; validateNewMorphForm(); $("view-roots").scrollIntoView({ behavior: "smooth", block: "start" }); setTimeout(() => $("new-morph-meaning")?.focus(), 80); }
+  }
+  function jumpToCreateLex(id) {
+    state.tab = "roots"; state.rootsSub = "lexicon"; state.rtFilter = "all"; refreshAll();
+    const pick = $("new-lex-pick"); if (pick && [...pick.options].some((o) => o.value === id)) pick.value = id;
+    if ($("new-lex-id")) $("new-lex-id").value = id;
+    const it = getItems()[id];
+    if (it) { if ($("new-lex-ja")) $("new-lex-ja").value = it.ja || ""; if ($("new-lex-en")) $("new-lex-en").value = it.en || ""; if ($("new-lex-zh")) $("new-lex-zh").value = it.zh || ""; }
+    validateNewLexForm(); $("view-roots").scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(() => $("new-lex-desc")?.focus(), 80);
+  }
 
-  // --- Events: Element Creation & Editing ---
+  // --- Events: Elements ---
   ["new-el-id", "new-el-ja", "new-el-slot"].forEach((id) => {
     $(id).addEventListener("input", validateNewElementForm);
     $(id).addEventListener("change", validateNewElementForm);
   });
-
   $("btn-create-el").addEventListener("click", () => {
     const id = $("new-el-id").value.trim(), ja = $("new-el-ja").value.trim();
     if (!id || !ID_RE.test(id) || !ja || id in getItems()) return;
@@ -2307,17 +1765,10 @@
     pushUndo();
     const obj = { emoji: $("new-el-emoji").value.trim() || "🔹", ja, en: $("new-el-en").value.trim(), zh: $("new-el-zh").value.trim() };
     const slot = $("new-el-slot").value;
-    if (slot) {
-      obj.tempSlot = slot;
-      const b = $("new-el-bonus").value.trim();
-      if (b !== "" && Number.isFinite(Number(b))) obj.tempBonus = Number(b);
-    }
+    if (slot) { obj.tempSlot = slot; const b = $("new-el-bonus").value.trim(); if (b !== "" && Number.isFinite(Number(b))) obj.tempBonus = Number(b); }
     state.raw.elements[id] = obj;
     ["new-el-id", "new-el-emoji", "new-el-ja", "new-el-en", "new-el-zh", "new-el-bonus"].forEach((x) => { $(x).value = ""; });
-    $("new-el-slot").value = "";
-    validateNewElementForm();
-    saveDraft();
-    refreshAll();
+    $("new-el-slot").value = ""; validateNewElementForm(); saveDraft(); refreshAll();
     showToast(`要素「${ja} (#${id})」を登録しました`, "レシピ編集へ →", () => { state.tab = "editor"; refreshAll(); });
   });
 
@@ -2325,36 +1776,20 @@
   elList.addEventListener("focusin", (e) => { if (e.target.matches("[data-ef]")) e.target.dataset.preSnap = captureSnap(); });
   const handleElEdit = (e) => {
     const inp = e.target; if (!inp.matches("[data-ef]")) return;
-    const row = inp.closest("[data-el-id]"); if (!row) return;
-    const id = row.dataset.elId, it = getItems()[id]; if (!it) return;
+    const id = inp.closest("[data-el-id]")?.dataset.elId, it = id ? getItems()[id] : null; if (!it) return;
     const f = inp.dataset.ef;
-    if (f === "tempSlot") {
-      if (inp.value) it.tempSlot = inp.value;
-      else { delete it.tempSlot; delete it.tempBonus; }
-    } else if (f === "tempBonus") {
-      const v = inp.value.trim();
-      if (v === "") delete it.tempBonus;
-      else if (Number.isFinite(Number(v))) it.tempBonus = Number(v);
-    } else it[f] = inp.value;
-    state.analysis = analyze();
-    updateElRowInPlace(id, state.analysis);
-    renderTempStrip(state.analysis);
-    renderDiffBar();
-    renderStats(state.analysis);
-    renderTempTab(state.analysis);
-    scheduleDraftSave();
+    if (f === "tempSlot") { if (inp.value) it.tempSlot = inp.value; else { delete it.tempSlot; delete it.tempBonus; } }
+    else if (f === "tempBonus") { const v = inp.value.trim(); if (v === "") delete it.tempBonus; else if (Number.isFinite(Number(v))) it.tempBonus = Number(v); }
+    else it[f] = inp.value;
+    state.analysis = analyze(); updateElRowInPlace(id, state.analysis);
+    renderTempStrip(state.analysis); renderDiffBar(); renderStats(state.analysis); renderTempTab(state.analysis); scheduleDraftSave();
   };
   elList.addEventListener("input", handleElEdit);
   elList.addEventListener("change", (e) => {
     handleElEdit(e);
     if (e.target.dataset.preSnap && e.target.dataset.preSnap !== captureSnap()) {
-      pushUndo(e.target.dataset.preSnap);
-      delete e.target.dataset.preSnap;
-      saveDraft();
-      renderEditor(state.analysis);
-      renderSteps(state.analysis);
-      renderReverse(state.analysis);
-      renderIssues(state.analysis);
+      pushUndo(e.target.dataset.preSnap); delete e.target.dataset.preSnap; saveDraft();
+      renderEditor(state.analysis); renderSteps(state.analysis); renderReverse(state.analysis); renderIssues(state.analysis);
     }
   });
   elList.addEventListener("click", (e) => {
@@ -2363,55 +1798,31 @@
     if (btn.dataset.elAct === "detail") { state.selected = { kind: "item", id }; renderInspector(state.analysis); return; }
     const refs = state.analysis.elRefCount.get(id) || 0;
     if (refs && !confirm(`"${id}" はレシピ・反応式で ${refs} 箇所参照されています。削除しますか？`)) return;
-    pushUndo();
-    delete state.raw.elements[id];
-    if (state.simToggles) state.simToggles.delete(id);
-    saveDraft();
-    refreshAll();
+    pushUndo(); delete state.raw.elements[id]; if (state.simToggles) state.simToggles.delete(id);
+    saveDraft(); refreshAll();
   });
 
-  // --- Events: Recipe Editor ---
+  // --- Events: Recipes ---
   const edList = $("ed-list");
-  edList.addEventListener("change", (e) => {
-    const inp = e.target; if (!inp.matches("[data-field]")) return;
-    const row = inp.closest("[data-row-uid]"); if (!row) return;
-    const r = getIntuitive().find((x) => x._uid === row.dataset.rowUid); if (!r) return;
-    const pre = captureSnap(), f = inp.dataset.field;
-    if (f === "minTemp") {
-      const v = inp.value.trim();
-      if (v === "") delete r.minTemp;
-      else if (Number.isFinite(Number(v))) r.minTemp = Number(v);
-    } else if (f === "note") {
-      if (inp.value.trim() === "") delete r.note;
-      else r.note = inp.value;
-    } else r[f] = inp.value;
-    pushUndo(pre);
-    saveDraft();
-    state.analysis = analyze();
-    refreshRecipeRowStatuses(state.analysis);
-    refreshDerived(state.analysis);
-  });
-
-  edList.addEventListener("focusin", (e) => {
-    if (e.target.matches('input[data-field]')) e.target.dataset.preSnap = captureSnap();
-  });
+  edList.addEventListener("focusin", (e) => { if (e.target.matches("[data-field]")) e.target.dataset.preSnap = captureSnap(); });
   edList.addEventListener("input", (e) => {
     const inp = e.target; if (!inp.matches('input[data-field]')) return;
     const r = getIntuitive().find((x) => x._uid === inp.closest("[data-row-uid]")?.dataset.rowUid); if (!r) return;
-    if (inp.dataset.field === "minTemp") {
-      const v = inp.value.trim();
-      if (v === "") delete r.minTemp;
-      else if (Number.isFinite(Number(v))) r.minTemp = Number(v);
-    } else if (inp.dataset.field === "note") {
-      if (inp.value.trim() === "") delete r.note;
-      else r.note = inp.value;
-    }
-    state.analysis = analyze();
-    refreshRecipeRowStatuses(state.analysis);
-    refreshDerived(state.analysis);
-    scheduleDraftSave();
+    if (inp.dataset.field === "minTemp") { const v = inp.value.trim(); if (v === "") delete r.minTemp; else if (Number.isFinite(Number(v))) r.minTemp = Number(v); }
+    else if (inp.dataset.field === "note") { if (inp.value.trim() === "") delete r.note; else r.note = inp.value; }
+    state.analysis = analyze(); refreshRecipeRowStatuses(state.analysis); refreshDerived(state.analysis); scheduleDraftSave();
   });
-
+  edList.addEventListener("change", (e) => {
+    const inp = e.target; if (!inp.matches("[data-field]")) return;
+    const r = getIntuitive().find((x) => x._uid === inp.closest("[data-row-uid]")?.dataset.rowUid); if (!r) return;
+    const pre = inp.dataset.preSnap || captureSnap(), f = inp.dataset.field;
+    if (f === "minTemp") { const v = inp.value.trim(); if (v === "") delete r.minTemp; else if (Number.isFinite(Number(v))) r.minTemp = Number(v); }
+    else if (f === "note") { if (inp.value.trim() === "") delete r.note; else r.note = inp.value; }
+    else r[f] = inp.value;
+    if (pre !== captureSnap()) pushUndo(pre);
+    delete inp.dataset.preSnap; saveDraft();
+    state.analysis = analyze(); refreshRecipeRowStatuses(state.analysis); refreshDerived(state.analysis);
+  });
   edList.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-act]"); if (!btn) return;
     const row = btn.closest("[data-row-uid]"); if (!row) return;
@@ -2419,19 +1830,13 @@
     const act = btn.dataset.act;
     if (act === "detail") { state.selected = { kind: "item", id: list[idx].out || list[idx].a }; renderInspector(state.analysis); return; }
     if (act === "bp-add") {
-      const val = row.querySelector("[data-bp-sel]")?.value;
-      if (!val || !getItems()[val]) return;
-      const cur = Array.isArray(list[idx].byproducts) ? list[idx].byproducts : [];
-      if (cur.includes(val)) return;
-      pushUndo();
-      list[idx].byproducts = [...cur, val];
-      saveDraft(); refreshAll(); return;
+      const val = row.querySelector("[data-bp-sel]")?.value; if (!val || !getItems()[val]) return;
+      const cur = Array.isArray(list[idx].byproducts) ? list[idx].byproducts : []; if (cur.includes(val)) return;
+      pushUndo(); list[idx].byproducts = [...cur, val]; saveDraft(); refreshAll(); return;
     }
     if (act === "bp-del") {
-      pushUndo();
-      list[idx].byproducts.splice(Number(btn.dataset.bpIdx), 1);
-      if (!list[idx].byproducts.length) delete list[idx].byproducts;
-      saveDraft(); refreshAll(); return;
+      pushUndo(); list[idx].byproducts.splice(Number(btn.dataset.bpIdx), 1);
+      if (!list[idx].byproducts.length) delete list[idx].byproducts; saveDraft(); refreshAll(); return;
     }
     pushUndo();
     if (act === "up" && idx > 0) [list[idx - 1], list[idx]] = [list[idx], list[idx - 1]];
@@ -2441,47 +1846,137 @@
     saveDraft(); refreshAll();
   });
 
-  // --- Events: Global / Tabs / Simulator / Exports ---
-  document.addEventListener("change", (e) => {
-    if (e.target.matches("[data-sim-id]")) {
-      const id = e.target.dataset.simId;
-      const cur = new Set(getActiveSimIds(state.analysis));
-      if (e.target.checked) cur.add(id); else cur.delete(id);
-      state.simToggles = cur;
-      renderTempStrip(state.analysis);
-      renderTempTab(state.analysis);
-    } else if (e.target.id === "sim-cap") {
-      state.masteryCap = Math.max(0, Number(e.target.value) || 0);
-      saveDraft();
-      refreshDerived(state.analysis);
+  // --- Events: Roots & Lexicon ---
+  const rtView = $("view-roots");
+  rtView.addEventListener("focusin", (e) => { if (e.target.matches("[data-mf], [data-lf]")) e.target.dataset.preSnap = captureSnap(); });
+  rtView.addEventListener("input", (e) => {
+    const t = e.target;
+    if (t.id === "rt-search") { state.rtSearch = t.value; renderRootsList(state.analysis); return; }
+    if (t.id === "new-morph-id" || t.id === "new-morph-meaning") { validateNewMorphForm(); return; }
+    if (t.id === "new-lex-id") { validateNewLexForm(); return; }
+    if (t.matches("[data-mf]")) {
+      const id = t.closest("[data-morph-id]")?.dataset.morphId;
+      const m = state.raw.roots?.[MORPH_META[state.rootsSub].key]?.find((x) => x.id === id); if (!m) return;
+      if (t.dataset.mf === "unlockLabel" && t.value.trim() === "") delete m.unlockLabel; else m[t.dataset.mf] = t.value;
+      state.analysis = analyze();
+      const row = t.closest("[data-morph-id]"), d = getMorphDiffKind(state.rootsSub, id);
+      row.classList.toggle("is-new", d === "new"); row.classList.toggle("is-mod", d === "mod");
+      const st = row.querySelector("[data-morph-status]"); if (st) st.innerHTML = morphRowStatusHtml(state.rootsSub, id, state.analysis);
+      renderDiffBar(); renderStats(state.analysis); scheduleDraftSave(); return;
+    }
+    if (t.matches("[data-lf]")) {
+      const id = t.closest("[data-lex-id]")?.dataset.lexId, lex = id ? state.raw.roots?.lexicon?.[id] : null; if (!lex) return;
+      const f = t.dataset.lf, lang = t.dataset.lang;
+      if (lang && lex[lang]) { if (f === "note" && t.value.trim() === "") delete lex[lang].note; else lex[lang][f] = t.value; }
+      else if (f === "kpBonus") { const v = t.value.trim(); if (v === "") delete lex.kpBonus; else if (Number.isFinite(Number(v))) lex.kpBonus = Number(v); }
+      else if (["emoji", "desc", "history", "targetItem", "disciplineId"].includes(f)) { if (t.value.trim() === "") delete lex[f]; else lex[f] = t.value; }
+      state.analysis = analyze();
+      const row = t.closest("[data-lex-id]"), d = getLexDiffKind(id);
+      row.classList.toggle("is-new", d === "new"); row.classList.toggle("is-mod", d === "mod");
+      const st = row.querySelector("[data-lex-status]"); if (st) st.innerHTML = lexRowStatusHtml(id, state.analysis);
+      renderDiffBar(); renderStats(state.analysis); scheduleDraftSave();
     }
   });
+  rtView.addEventListener("change", (e) => {
+    const t = e.target;
+    if (t.id === "new-lex-pick") {
+      const id = t.value; $("new-lex-id").value = id; const it = getItems()[id];
+      if (it) { $("new-lex-ja").value = it.ja || ""; $("new-lex-en").value = it.en || ""; $("new-lex-zh").value = it.zh || ""; }
+      validateNewLexForm(); return;
+    }
+    if (t.matches("[data-lf='type']")) {
+      const id = t.closest("[data-lex-id]")?.dataset.lexId, lex = id ? state.raw.roots?.lexicon?.[id] : null; if (!lex) return;
+      const pre = t.dataset.preSnap || captureSnap(); delete t.dataset.preSnap;
+      lex.type = t.value; if (pre !== captureSnap()) pushUndo(pre); saveDraft(); refreshAll(); return;
+    }
+    if (t.matches("[data-mf], [data-lf]") && t.dataset.preSnap && t.dataset.preSnap !== captureSnap()) {
+      pushUndo(t.dataset.preSnap); delete t.dataset.preSnap; saveDraft();
+      renderReverse(state.analysis); renderIssues(state.analysis); renderInspector(state.analysis);
+    }
+  });
+  rtView.addEventListener("click", (e) => {
+    const subBtn = e.target.closest("[data-rt-sub]");
+    if (subBtn) { state.rootsSub = subBtn.dataset.rtSub; state.rtFilter = "all"; state.rtSearch = ""; $("rt-search").value = ""; renderRootsTab(state.analysis); return; }
+    const fBtn = e.target.closest("[data-rt-filter]");
+    if (fBtn) { state.rtFilter = fBtn.dataset.rtFilter; renderRootsList(state.analysis); return; }
+    const regM = e.target.closest("[data-reg-morph]");
+    if (regM) { const i = regM.dataset.regMorph.indexOf(":"); jumpToCreateMorph(regM.dataset.regMorph.slice(0, i), regM.dataset.regMorph.slice(i + 1)); return; }
+    if (e.target.id === "btn-create-morph") {
+      const lang = state.rootsSub, meta = MORPH_META[lang], id = $("new-morph-id").value.trim(), meaning = $("new-morph-meaning").value.trim(), roots = ensureRootsObj();
+      if (!id || !meaning || roots[meta.key].some((m) => m.id === id)) return;
+      pushUndo(); const obj = { id, lang, meaning }; const ul = $("new-morph-unlock")?.value.trim(); if (meta.hasUnlock && ul) obj.unlockLabel = ul;
+      roots[meta.key].push(obj); saveDraft(); refreshAll(); showToast(`${meta.label} に「${id}」を登録しました`); return;
+    }
+    if (e.target.id === "btn-create-lex") {
+      const id = $("new-lex-id").value.trim(), roots = ensureRootsObj(); if (!id || /\s/.test(id) || id in roots.lexicon) return;
+      pushUndo(); const entry = { type: $("new-lex-type").value || "concept" };
+      const kp = $("new-lex-kp").value.trim(); if (kp !== "" && Number.isFinite(Number(kp))) entry.kpBonus = Number(kp);
+      const em = $("new-lex-emoji").value.trim(); if (em) entry.emoji = em;
+      const ds = $("new-lex-desc").value.trim(); if (ds) entry.desc = ds;
+      const wEn = $("new-lex-en").value.trim(), wJa = $("new-lex-ja").value.trim(), wZh = $("new-lex-zh").value.trim();
+      if (wEn || (!wEn && !wJa && !wZh)) entry.en = { word: wEn, parts: [] };
+      if (wJa) entry.ja = { word: wJa, parts: [] };
+      if (wZh) entry.zh = { word: wZh, parts: [] };
+      roots.lexicon[id] = entry; saveDraft(); refreshAll(); showToast(`lexicon に「${id}」を登録しました`); return;
+    }
+    const actBtn = e.target.closest("[data-rt-act]"); if (!actBtn) return;
+    const act = actBtn.dataset.rtAct;
+    if (act === "morph-detail" || act === "morph-del") {
+      const id = actBtn.closest("[data-morph-id]")?.dataset.morphId; if (!id) return;
+      const lang = state.rootsSub;
+      if (act === "morph-detail") { state.selected = { kind: "morph", lang, id }; renderInspector(state.analysis); return; }
+      const used = (state.analysis.morphUsedBy[lang].get(id) || []).length;
+      if (used && !confirm(`"${id}" は lexicon で ${used} 件参照されています。削除しますか？`)) return;
+      pushUndo(); const k = MORPH_META[lang].key; state.raw.roots[k] = state.raw.roots[k].filter((m) => m.id !== id);
+      if (state.selected?.kind === "morph" && state.selected.lang === lang && state.selected.id === id) state.selected = null;
+      saveDraft(); refreshAll(); return;
+    }
+    const row = actBtn.closest("[data-lex-id]"), id = row?.dataset.lexId, lex = id ? state.raw.roots?.lexicon?.[id] : null; if (!lex) return;
+    if (act === "lex-detail") { state.selected = { kind: "item", id }; renderInspector(state.analysis); return; }
+    if (act === "lex-del") { if (!confirm(`lexicon "${id}" を削除しますか？`)) return; pushUndo(); delete state.raw.roots.lexicon[id]; saveDraft(); refreshAll(); return; }
+    if (act === "rel-add") {
+      const v = row.querySelector("[data-lex-rel-sel]")?.value; if (!v) return;
+      const cur = Array.isArray(lex.relatedRoots) ? lex.relatedRoots : []; if (cur.includes(v)) return;
+      pushUndo(); lex.relatedRoots = [...cur, v]; saveDraft(); refreshAll(); return;
+    }
+    if (act === "rel-del") { pushUndo(); lex.relatedRoots.splice(Number(actBtn.dataset.idx), 1); if (!lex.relatedRoots.length) delete lex.relatedRoots; saveDraft(); refreshAll(); return; }
+    const lang = actBtn.dataset.lang;
+    if (act === "lang-add") { pushUndo(); lex[lang] = { word: getItems()[id]?.[lang] || "", parts: [] }; saveDraft(); refreshAll(); return; }
+    if (act === "lang-del") { if ((lex[lang]?.word || lex[lang]?.parts?.length) && !confirm(`${lang.toUpperCase()} 欄を削除しますか？`)) return; pushUndo(); delete lex[lang]; saveDraft(); refreshAll(); return; }
+    if (act === "part-add") {
+      const v = row.querySelector(`[data-lex-part-sel="${lang}"]`)?.value; if (!v || !lex[lang]) return;
+      const cur = Array.isArray(lex[lang].parts) ? lex[lang].parts : []; if (cur.includes(v)) return;
+      pushUndo(); lex[lang].parts = [...cur, v]; saveDraft(); refreshAll(); return;
+    }
+    if (act === "part-del") { pushUndo(); lex[lang].parts.splice(Number(actBtn.dataset.idx), 1); saveDraft(); refreshAll(); }
+  });
 
+  // --- Global Events ---
+  document.addEventListener("change", (e) => {
+    if (e.target.matches("[data-sim-id]")) {
+      const id = e.target.dataset.simId, cur = new Set(getActiveSimIds(state.analysis));
+      if (e.target.checked) cur.add(id); else cur.delete(id);
+      state.simToggles = cur; renderTempStrip(state.analysis); renderTempTab(state.analysis);
+    } else if (e.target.id === "sim-cap") {
+      state.masteryCap = Math.max(0, Number(e.target.value) || 0); saveDraft(); refreshDerived(state.analysis);
+    }
+  });
   document.addEventListener("click", (e) => {
-    const tabBtn = e.target.closest("[data-tab]");
-    if (tabBtn) { state.tab = tabBtn.dataset.tab; refreshAll(); return; }
-    const regEl = e.target.closest("[data-reg-el]");
-    if (regEl) { jumpToCreateElement(regEl.dataset.regEl); return; }
-    const jumpEl = e.target.closest("[data-jump-el]");
-    if (jumpEl) { state.tab = "elements"; state.elFilter = "all"; state.elSearch = jumpEl.dataset.jumpEl; $("el-search").value = state.elSearch; refreshAll(); return; }
-    const jumpEd = e.target.closest("[data-jump-editor]");
-    if (jumpEd) { state.tab = "editor"; state.edFilter = "all"; state.edSearch = jumpEd.dataset.jumpEditor; $("ed-search").value = state.edSearch; refreshAll(); return; }
-    const ef = e.target.closest("[data-el-filter]");
-    if (ef) { state.elFilter = ef.dataset.elFilter; renderElements(state.analysis); return; }
-    const edf = e.target.closest("[data-ed-filter]");
-    if (edf) { state.edFilter = edf.dataset.edFilter; renderEditor(state.analysis); return; }
-    const rf = e.target.closest("[data-rev-filter]");
-    if (rf) { state.revFilter = rf.dataset.revFilter; renderReverse(state.analysis); return; }
-    const sev = e.target.closest("[data-issue-sev]");
-    if (sev) { state.issueSev = sev.dataset.issueSev; renderIssues(state.analysis); return; }
-    const cat = e.target.closest("[data-issue-cat]");
-    if (cat) { state.issueCat = cat.dataset.issueCat; renderIssues(state.analysis); return; }
-    const selItem = e.target.closest("[data-select-item]");
-    if (selItem) { state.selected = { kind: "item", id: selItem.dataset.selectItem }; renderSteps(state.analysis); renderReverse(state.analysis); renderInspector(state.analysis); return; }
-    const selMorph = e.target.closest("[data-select-morph]");
-    if (selMorph) { const i = selMorph.dataset.selectMorph.indexOf(":"); state.selected = { kind: "morph", lang: selMorph.dataset.selectMorph.slice(0, i), id: selMorph.dataset.selectMorph.slice(i + 1) }; renderInspector(state.analysis); return; }
-    const issueRow = e.target.closest("[data-orig]");
-    if (issueRow) { const it = state.analysis.issues[Number(issueRow.dataset.orig)]; if (it?.target) { state.selected = it.target; renderInspector(state.analysis); } return; }
+    const tabBtn = e.target.closest("[data-tab]"); if (tabBtn) { state.tab = tabBtn.dataset.tab; refreshAll(); return; }
+    const regEl = e.target.closest("[data-reg-el]"); if (regEl) { jumpToCreateElement(regEl.dataset.regEl); return; }
+    const regLex = e.target.closest("[data-reg-lex]"); if (regLex) { jumpToCreateLex(regLex.dataset.regLex); return; }
+    const jumpEl = e.target.closest("[data-jump-el]"); if (jumpEl) { state.tab = "elements"; state.elFilter = "all"; state.elSearch = jumpEl.dataset.jumpEl; $("el-search").value = state.elSearch; refreshAll(); return; }
+    const jumpEd = e.target.closest("[data-jump-editor]"); if (jumpEd) { state.tab = "editor"; state.edFilter = "all"; state.edSearch = jumpEd.dataset.jumpEditor; $("ed-search").value = state.edSearch; refreshAll(); return; }
+    const jumpLex = e.target.closest("[data-jump-lex]"); if (jumpLex) { state.tab = "roots"; state.rootsSub = "lexicon"; state.rtFilter = "all"; state.rtSearch = jumpLex.dataset.jumpLex; $("rt-search").value = state.rtSearch; refreshAll(); return; }
+    const jumpM = e.target.closest("[data-jump-morph]"); if (jumpM) { const i = jumpM.dataset.jumpMorph.indexOf(":"); state.tab = "roots"; state.rootsSub = jumpM.dataset.jumpMorph.slice(0, i); state.rtFilter = "all"; state.rtSearch = jumpM.dataset.jumpMorph.slice(i + 1); $("rt-search").value = state.rtSearch; refreshAll(); return; }
+    const ef = e.target.closest("[data-el-filter]"); if (ef) { state.elFilter = ef.dataset.elFilter; renderElements(state.analysis); return; }
+    const edf = e.target.closest("[data-ed-filter]"); if (edf) { state.edFilter = edf.dataset.edFilter; renderEditor(state.analysis); return; }
+    const rf = e.target.closest("[data-rev-filter]"); if (rf) { state.revFilter = rf.dataset.revFilter; renderReverse(state.analysis); return; }
+    const sev = e.target.closest("[data-issue-sev]"); if (sev) { state.issueSev = sev.dataset.issueSev; renderIssues(state.analysis); return; }
+    const cat = e.target.closest("[data-issue-cat]"); if (cat) { state.issueCat = cat.dataset.issueCat; renderIssues(state.analysis); return; }
+    const selItem = e.target.closest("[data-select-item]"); if (selItem) { state.selected = { kind: "item", id: selItem.dataset.selectItem }; renderSteps(state.analysis); renderReverse(state.analysis); renderInspector(state.analysis); return; }
+    const selMorph = e.target.closest("[data-select-morph]"); if (selMorph) { const i = selMorph.dataset.selectMorph.indexOf(":"); state.selected = { kind: "morph", lang: selMorph.dataset.selectMorph.slice(0, i), id: selMorph.dataset.selectMorph.slice(i + 1) }; renderInspector(state.analysis); return; }
+    const issueRow = e.target.closest("[data-orig]"); if (issueRow) { const it = state.analysis.issues[Number(issueRow.dataset.orig)]; if (it?.target) { state.selected = it.target; renderInspector(state.analysis); } return; }
     const preset = e.target.closest("[data-sim-preset]");
     if (preset) {
       const p = preset.dataset.simPreset;
@@ -2495,66 +1990,48 @@
 
   $("btn-add-recipe").addEventListener("click", () => {
     if (!state.raw.recipes) { state.raw.recipes = { intuitive: [] }; state.originRecipes = { intuitive: [] }; }
-    pushUndo();
-    const uid = `r_${uidSeq++}`;
+    pushUndo(); const uid = `r_${uidSeq++}`;
     state.raw.recipes.intuitive.push({ _uid: uid, a: "", b: "", out: "" });
     state.edFilter = "all"; state.edSearch = ""; $("ed-search").value = "";
     saveDraft(); refreshAll();
     document.querySelector(`.ed-row[data-row-uid="${uid}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" });
   });
-
-  $("btn-undo").addEventListener("click", () => {
-    if (!state.undoStack.length) return;
-    state.redoStack.push(captureSnap());
-    applySnap(state.undoStack.pop());
-  });
-  $("btn-redo").addEventListener("click", () => {
-    if (!state.redoStack.length) return;
-    state.undoStack.push(captureSnap());
-    applySnap(state.redoStack.pop());
-  });
+  $("btn-undo").addEventListener("click", () => { if (!state.undoStack.length) return; state.redoStack.push(captureSnap()); applySnap(state.undoStack.pop()); });
+  $("btn-redo").addEventListener("click", () => { if (!state.redoStack.length) return; state.undoStack.push(captureSnap()); applySnap(state.redoStack.pop()); });
   $("btn-reset-origin").addEventListener("click", () => {
-    if (!confirm("編集中のすべての変更（要素・レシピ）を破棄し、読み込んだ元データに戻しますか？")) return;
+    if (!confirm("編集中のすべての変更（要素・レシピ・語源辞書）を破棄し、読み込んだ元データに戻しますか？")) return;
     pushUndo();
     state.raw.elements = state.originElements ? clone(state.originElements) : null;
     state.raw.recipes = state.originRecipes ? clone(state.originRecipes) : null;
-    state.simToggles = null;
-    localStorage.removeItem(DRAFT_KEY);
-    refreshAll();
+    state.raw.roots = state.originRoots ? clone(state.originRoots) : null;
+    state.simToggles = null; localStorage.removeItem(DRAFT_KEY); refreshAll();
   });
-
   $("btn-restore-draft").addEventListener("click", () => {
-    if (!state.pendingDraft) return;
-    pushUndo();
+    if (!state.pendingDraft) return; pushUndo();
     if (state.pendingDraft.elements) state.raw.elements = clone(state.pendingDraft.elements);
-    if (Array.isArray(state.pendingDraft.intuitive)) {
-      if (!state.raw.recipes) state.raw.recipes = { intuitive: [] };
-      state.raw.recipes.intuitive = ensureUids(state.pendingDraft.intuitive);
-    }
+    if (Array.isArray(state.pendingDraft.intuitive)) { if (!state.raw.recipes) state.raw.recipes = { intuitive: [] }; state.raw.recipes.intuitive = ensureUids(state.pendingDraft.intuitive); }
+    if (state.pendingDraft.roots) state.raw.roots = clone(state.pendingDraft.roots);
     if (typeof state.pendingDraft.masteryCap === "number") state.masteryCap = state.pendingDraft.masteryCap;
-    $("draft-bar").classList.remove("show");
-    refreshAll();
+    state.pendingDraft = null; state.simToggles = null; $("draft-bar").classList.remove("show"); refreshAll();
   });
-  $("btn-discard-draft").addEventListener("click", () => {
-    localStorage.removeItem(DRAFT_KEY); state.pendingDraft = null; $("draft-bar").classList.remove("show");
-  });
+  $("btn-discard-draft").addEventListener("click", () => { localStorage.removeItem(DRAFT_KEY); state.pendingDraft = null; $("draft-bar").classList.remove("show"); });
 
   $("btn-preview-el").addEventListener("click", () => openModal("elements.json プレビュー", formatElementsJson()));
-  $("btn-copy-el").addEventListener("click", (e) => copyText(formatElementsJson(), e.currentTarget, "コピー完了 ✓"));
+  $("btn-copy-el").addEventListener("click", (e) => copyText(formatElementsJson(), e.currentTarget));
   $("btn-dl-el").addEventListener("click", () => downloadFile("elements.json", formatElementsJson()));
   $("btn-preview-rec").addEventListener("click", () => openModal("recipes.json 全体プレビュー", formatRecipesJson(false)));
-  $("btn-copy-int").addEventListener("click", (e) => copyText(formatRecipesJson(true), e.currentTarget, "コピー完了 ✓"));
+  $("btn-copy-int").addEventListener("click", (e) => copyText(formatRecipesJson(true), e.currentTarget));
   $("btn-copy-rec").addEventListener("click", (e) => copyText(formatRecipesJson(false), e.currentTarget, "全体コピー ✓"));
   $("btn-dl-rec").addEventListener("click", () => downloadFile("recipes.json", formatRecipesJson(false)));
-
+  $("btn-preview-rt").addEventListener("click", () => openModal("roots.json プレビュー", formatRootsJson()));
+  $("btn-copy-rt").addEventListener("click", (e) => copyText(formatRootsJson(), e.currentTarget));
+  $("btn-dl-rt").addEventListener("click", () => downloadFile("roots.json", formatRootsJson()));
   $("btn-copy-issues").addEventListener("click", (e) => {
-    const t = state.analysis.issues.length
-      ? state.analysis.issues.map((i) => `[${i.sev.toUpperCase()}][${i.cat}] ${i.msg}${i.detail ? ` — ${i.detail}` : ""}`).join("\n")
-      : "指摘なし（クリーン）";
-    copyText(t, e.currentTarget, "コピー完了 ✓");
+    const t = state.analysis.issues.length ? state.analysis.issues.map((i) => `[${i.sev.toUpperCase()}][${i.cat}] ${i.msg}${i.detail ? ` — ${i.detail}` : ""}`).join("\n") : "指摘なし（クリーン）";
+    copyText(t, e.currentTarget);
   });
 
-  $("btn-modal-copy").addEventListener("click", (e) => copyText($("modal-textarea").value, e.currentTarget, "コピー完了 ✓"));
+  $("btn-modal-copy").addEventListener("click", (e) => copyText($("modal-textarea").value, e.currentTarget));
   $("btn-modal-close").addEventListener("click", () => $("json-modal").classList.remove("show"));
   $("json-modal").addEventListener("click", (e) => { if (e.target.id === "json-modal") e.currentTarget.classList.remove("show"); });
 
@@ -2565,7 +2042,7 @@
   $("rev-temp").addEventListener("change", (e) => { state.revTemp = e.target.value; renderReverse(state.analysis); });
   $("initial-input").addEventListener("input", () => refreshAll());
   $("btn-fetch").addEventListener("click", () => {
-    if ((calcElDiff().total + calcRecDiff().total) > 0 && !confirm("未反映の変更があります。再読み込みしますか？")) return;
+    if (calcElDiff().total + calcRecDiff().total + calcRootsDiff().total > 0 && !confirm("未反映の変更があります。再読み込みしますか？")) return;
     tryFetchAll();
   });
   $("file-input").addEventListener("change", (e) => { if (e.target.files?.length) handleFiles(e.target.files); e.target.value = ""; });
