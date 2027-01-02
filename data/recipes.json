@@ -18,7 +18,7 @@
     {"a":"human","b":"stone","out":"record","note":"石に記号を刻むことで『記録』が始まりました！"},
     {"a":"science","b":"record","out":"periodic_table","note":"発見した元素を性質通りに並べてみると、整頓された表が出来上がりました！"},
     {"a":"observation","b":"record","out":"science","note":"観察と記録が積み重なり、ついに『科学』が誕生しました！"},
-    {"a":"air","b":"air","out":"atmosphere","byproducts":["wind"],"note":"空気が集まって、大気が風が生まれました！"},
+    {"a":"air","b":"air","out":"atmosphere","byproducts":["wind"],"note":"空気が集まって、大気や風が生まれました！"},
     {"a":"steam","b":"water","out":"cloud","note":"水蒸気が上昇し、空に大きな雲ができました！"},
     {"a":"cloud","b":"water","out":"rain","note":"雲が地表にたくさんの雨を降らせました！"},
     {"a":"rain","b":"stone","out":"sand","note":"石が長い時間をかけて、とても細かい粒になりました！"},
